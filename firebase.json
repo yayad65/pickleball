@@ -14,7 +14,8 @@
       "tests/**",
       "**/*.md",
       "google sheet data/**",
-      "**/*.@(xlsx|xls|csv|log)"
+      "**/*.@(xlsx|xls|csv|log)",
+      "**/pickleball-backup*.json"
     ],
     "headers": [
       {

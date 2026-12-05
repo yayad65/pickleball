@@ -46,9 +46,23 @@ services such as Cloud Run are used in it.
    - Field: `role`, type **string**, value `owner`.
    - Save, then **Add document** in the `access` collection for the second owner.
    - Everyone else is added **in the app** by an owner: **Setup > App > Manage who has access**.
-     Roles there: **Owner** (edits and manages access), **Editor** (can change the league),
-     **Viewer** (can look). An owner can't change or remove their own record, so the league can
-     never be left with no owner. Changes apply the next time that person opens the app.
+     Roles there, and who sees what:
+     - **Owner** (league-wide): sees and changes everything, manages access, new sessions, emails,
+       restore.
+     - **Editor** (picked per session): sees and runs every game day of their sessions only.
+     - **Spectator** (picked per session): sees their sessions, changes nothing.
+     - **Player** (automatic, not in the list): anyone whose Google email is on a session's roster
+       (Setup > Emails) gets their own page: their games, partners, opponents and scores, their own
+       numbers (private to them), the session ranking and the game-day rankings (names and ranks
+       only).
+     - **Substitute** (automatic): someone added as a sub on a game day, with an email, gets that
+       day's games and that day's ranking (regulars and subs in separate lists, like the old site),
+       not the session ranking.
+
+     One person can hold several roles and sees all of them. An owner can't change or remove their
+     own record, so the league can never be left with no owner. Changes apply the next time that
+     person opens the app. Old "viewer"/"editor" records from before sessions were picked give
+     nothing until an owner picks sessions for them.
 
 ## Part 2: on this PC (Claude can do these with you)
 
@@ -81,10 +95,24 @@ services such as Cloud Run are used in it.
     changes take 5 minutes to a few hours. (Button labels not confirmed.)
 10. Open `https://<project-id>.web.app` on a phone and sign in. Then move the existing league:
     on the **old** site (`yayad65.github.io/pickleball`) your father taps **Setup > Backup > Save
-    backup**; on the **new** site, as an owner or editor, **Setup > App > Restore** and picks
-    that file.
+    backup**; on the **new** site, as an owner, **Setup > App > Restore** and picks that file.
+    (Done 2026-12-05.)
 11. Claude checks the live site sends the "don't cache the pages" header (the local test emulator
     didn't), so phones pick up updates.
+
+## Updating to per-player privacy (version 2026.12.05-4)
+
+This version stores the league in pieces (one record per session, one page per player) so the
+rules can show each person only their part. To switch over:
+
+1. Deploy as in step 9 (website and rules together).
+2. **Everyone with the site open reloads it** (or taps "New version available" at the bottom).
+   The new rules refuse saves from the old version, so an old open copy can't save into the
+   old record by mistake; it shows the save failed instead.
+3. **An owner opens the site once.** Their app splits the old all-in-one record into the new
+   pieces and builds every player's page. The old record stays as a read-only backup.
+4. Players without an email on the roster (Setup > Emails) get no page until one is added; the
+   same goes for subs.
 
 ## Not done yet, on purpose
 

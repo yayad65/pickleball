@@ -8,3 +8,5 @@ google sheet data/
 *.xlsx
 *.xls
 *.csv
+# App backups (Setup > App > Save backup): the whole league, names and emails included.
+pickleball-backup*.json

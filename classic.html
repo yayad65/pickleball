@@ -808,7 +808,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.05-3';
+const APP_VERSION='2026.12.05-4';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 let updateReady=false;
@@ -917,6 +917,17 @@ function cloudDelete(path){
   if(mode!=='db'||readOnly||!db) return;
   clearTimeout(timers[path]); delete pend[path];
   db.doc(path).delete().catch(()=>setSync('Not saved. Check connection.',true));
+}
+/* Shared league roles (cloud.js): owners create and delete sessions, restore backups and hold the Sheet link;
+   editors run the sessions they're given; spectators look. On this device alone, you're the owner. */
+const isManager=()=>mode!=='db'||!!(account&&account.owner);
+function roleText(){
+  if(!account) return ''; const r=account.roles;
+  if(!r) return account.role==='owner'?' (owner)':readOnly?' (view only)':'';
+  const nm=id=>{ const S=cfg.seasons.find(x=>x.id===id); return S?S.name:'a session'; }, b=[];
+  if(r.owner) b.push('owner');
+  else { if(r.editor&&r.editor.length) b.push('runs '+r.editor.map(nm).join(', ')); if(r.spectator&&r.spectator.length) b.push('watches '+r.spectator.map(nm).join(', ')); }
+  return b.length?' ('+b.join('; ')+')':'';
 }
 const saveCfg=()=>queueWrite('league/config',cfg);
 const saveSession=()=>{ const s=sess(); queueWrite('sessions/'+s.date,s); availChanged(s.date); };
@@ -1172,6 +1183,38 @@ function playerGames(pid,list){
   }));
   return out;
 }
+/* Shared league (cloud.js): what each player may see of one session, worked out with the same functions as
+   the Standings screen, so the numbers always match. cloud.js publishes it to players whenever an owner
+   or editor saves. Names only in rankings; a player's own numbers and games only on their own page. */
+function leagueViews(seasonId){
+  const S=cfg.seasons.find(x=>x.id===seasonId); if(!S) return null;
+  const list=Object.values(sessions).filter(x=>sid(x)===seasonId), nm=id=>shortName(id);
+  const sd=standData(list,false,S), regSet=sd.regSet;
+  const ranking={seasonName:S.name, regulars:sd.regRows.map(t=>({rank:t.rank,name:nm(t.id)}))};
+  const days={};
+  list.filter(d=>liveRounds(d).length).forEach(d=>{
+    const D=standData([d],true,S), old=!!d.halfBye, dp=dayPrize(d), pz=t=>old?t.prize:(dp.score[t.id]||0);
+    const top=Math.max(0,...D.rows.map(pz));
+    days[d.date]={seasonName:S.name, regulars:D.regRows.map(t=>({rank:t.rank,name:nm(t.id)})), subs:D.subRows.map(t=>({rank:t.rank,name:nm(t.id)})),
+      prize:top>0?D.rows.filter(t=>pz(t)===top).map(t=>({name:nameOf(t.id),sub:!regSet.has(t.id)})):[]};
+  });
+  const emails=cfg.emails||{}, views={}, ids=new Set(regSet);
+  list.forEach(d=>(d.players||[]).forEach(id=>ids.add(id)));
+  const num=v=>typeof v==='number'&&isFinite(v)?v:null;
+  for(const id of ids){
+    const em=String(emails[id]||'').trim().toLowerCase(); if(!/^[^@\/~\s]+@[^@\/~\s]+\.[^@\/~\s]+$/.test(em)) continue;
+    const regular=regSet.has(id), mine=list.filter(d=>(d.players||[]).includes(id)&&!(d.out||[]).includes(id)).sort((a,b)=>a.date<b.date?-1:1);
+    if(!regular&&!mine.length) continue;
+    const t=regular?sd.rows.find(r=>r.id===id):tally(mine).find(r=>r.id===id);
+    views[em]={name:nameOf(id), short:nm(id), seasonName:S.name, seasonStart:S.startDate, regular, days:mine.map(d=>d.date),
+      games:playerGames(id,mine).map(g=>({date:g.date,round:g.round,partner:g.partner?nm(g.partner):'',opp:g.opp.map(nm),f:num(g.f),a:num(g.a)})),
+      sits:mine.flatMap(d=>(d.rounds||[]).map((r,ri)=>(r.sits||[]).includes(id)?{date:d.date,round:ri+1}:null)).filter(Boolean),
+      stats:t?{g:t.g,w:t.w,l:t.l,t:t.t,pct:t.pct,pf:t.pf,pa:t.pa,diff:t.diff,avg:t.avg,rk:regular?num(t.rk):null,miss:regular?(t.miss||0):0}:null};
+    if(views[em].stats&&!views[em].stats.g&&!views[em].stats.miss) views[em].stats=null;
+  }
+  return {ranking,days,views};
+}
+window.pickleballLeague={views:leagueViews, regulars:id=>{ const S=cfg.seasons.find(x=>x.id===id); return S?regularsOf(S):[]; }};
 function viewStandings(){
   if(ui.sub==='history') return viewHistory();
   const list=scopeList(), S=season(), day=ui.scope==='day', {regSet,regRows,subRows,rows}=standData(list,day,S);
@@ -1529,10 +1572,10 @@ function viewSetup(){
     : `<div class="wkrow off"><span class="wkn">Skipped</span><span class="wkd note">Week of ${esc(fmtDate(r.dates[0],{month:'short',day:'numeric'}))}</span>${ro?'':`<button type="button" class="skipb" data-skip="${r.o}">Undo</button>`}</div>`).join('')
     + (extra.length?`<div class="wkrow"><span class="wkn">Extra</span><div class="wkd">${extra.map(chip).join('')}</div></div>`:'');
   const dayBtns=`<div class="dows" role="group" aria-label="Game days">${DOW.map((n,k)=>`<button type="button" data-dow="${k}" aria-pressed="${daysOf(S).includes(k)}"${dis}>${n}</button>`).join('')}</div>`;
-  const delOK=!ro&&cfg.seasons.length>1&&!seasonWeeks().some(x=>(x.rounds||[]).length);
+  const delOK=!ro&&isManager()&&cfg.seasons.length>1&&!seasonWeeks().some(x=>(x.rounds||[]).length);
   const S2=S, regs=regularsOf(S2).slice().sort(byName);
   const setting=!!S.setup&&!ro;
-  const P1=`    ${ro||setting?'':`<button type="button" class="btn ghost dash" data-act="newSeason">${IC.plus}Start a new session</button>`}
+  const P1=`    ${ro||setting||!isManager()?'':`<button type="button" class="btn ghost dash" data-act="newSeason">${IC.plus}Start a new session</button>`}
     <section class="card">
       ${setting?`<h2 style="font-size:20px">${esc(S.name)}</h2>`:`<h2 style="font-size:20px">Current session</h2>
       <div class="field"><label class="label" for="seasonPick">Showing</label><select id="seasonPick">${opts}</select></div>`}
@@ -1568,11 +1611,12 @@ function viewSetup(){
   const P4=`    ${mode==='local'?`<section class="card"><h2 style="font-size:20px">Backup</h2><p class="note">Your sessions are saved on this device only. Save a backup after each week so you can restore it if this app's data is ever cleared.</p>
       <div class="row2"><button type="button" class="btn ghost" data-act="backup">Save backup</button><button type="button" class="btn ghost" data-act="restore">Restore</button></div>
       ${restoreData?`<div class="confirm"><span>${esc(restoreInfo)}</span><div class="row2"><button type="button" class="btn danger" data-act="restoreYes">Replace with backup</button><button type="button" class="btn ghost small" data-act="restoreNo">Cancel</button></div></div>`:''}</section>`
-    :mode==='db'&&account?`<section class="card"><h2 style="font-size:20px">Account &amp; backup</h2><p class="note">Signed in as <b>${esc(account.email||'')}</b>${account.role==='owner'?' (owner)':ro?' (view only)':''}. The league is saved online and stays the same on every signed-in phone and computer.</p>
+    :mode==='db'&&account?`<section class="card"><h2 style="font-size:20px">Account &amp; backup</h2><p class="note">Signed in as <b>${esc(account.email||'')}</b>${roleText()}. The league is saved online and stays the same on every signed-in phone and computer.</p>
+      ${account.myGames?'<button type="button" class="btn" data-act="myGames">My games</button>':''}
       ${account.manageAccess?'<button type="button" class="btn" data-act="manageAccess">Manage who has access</button>':''}
-      ${ro?'':`<p class="note">Save a backup now and then as a spare copy. Restore replaces the online league for everyone.</p>
-      <div class="row2"><button type="button" class="btn ghost" data-act="backup">Save backup</button><button type="button" class="btn ghost" data-act="restore">Restore</button></div>
-      ${restoreData?`<div class="confirm"><span>${esc(restoreInfo)}</span><div class="row2"><button type="button" class="btn danger" data-act="restoreYes">Replace online league</button><button type="button" class="btn ghost small" data-act="restoreNo">Cancel</button></div></div>`:''}`}
+      ${ro?'':`<p class="note">Save a backup now and then as a spare copy.${isManager()?' Restore replaces the online league for everyone.':''}</p>
+      <div class="row2"><button type="button" class="btn ghost" data-act="backup">Save backup</button>${isManager()?'<button type="button" class="btn ghost" data-act="restore">Restore</button>':''}</div>
+      ${restoreData&&isManager()?`<div class="confirm"><span>${esc(restoreInfo)}</span><div class="row2"><button type="button" class="btn danger" data-act="restoreYes">Replace online league</button><button type="button" class="btn ghost small" data-act="restoreNo">Cancel</button></div></div>`:''}`}
       <button type="button" class="btn ghost" data-act="signOut">Sign out</button></section>`:''}`;
   if(!setting&&!ro) return setupTabs({S,regs,opts,dayBtns,weeks,dis,delOK,P2,P4,listBox});
   const steps=[[setting?'Game days & weeks':'Session',P1,setting?'Days':'Session',IC.cal],['Courts & timing',P2,'Courts',IC.court],['Regular players',PR,'Players',IC.people]];
@@ -1599,7 +1643,7 @@ function setupTabs(o){
       <div class="field"><label class="label" for="seasonPick">Showing</label><select id="seasonPick">${opts}</select></div>
       ${delOK?(ui.confirm==='delSeason'?`<div class="confirm"><b>Delete ${esc(S.name)}?</b><div class="row2"><button type="button" class="btn danger" data-act="delSeasonYes">Delete</button><button type="button" class="btn ghost small" data-act="cancelConfirm">Keep it</button></div></div>`:`<button type="button" class="btn danger" data-act="delSeason">Delete this empty session</button>`):''}
     </section>
-    <button type="button" class="btn ghost dash" data-act="newSeason">${IC.plus}Start a new session</button>`;
+    ${isManager()?`<button type="button" class="btn ghost dash" data-act="newSeason">${IC.plus}Start a new session</button>`:''}`;
   const regRows=regs.map(id=>{ const em=emailOf(id), open=ui.regEdit===id;
     return `<div class="regwrap"><button type="button" class="regl" data-regedit="${open?'':id}" aria-expanded="${open}"><span class="nm">${esc(nameOf(id))}<small class="${em?'':'miss'}">${em?esc(em):'No email yet'}</small></span><span class="chev">${open?'▾':'›'}</span></button>
       ${open?`<div class="regedit"><input class="eminp${em?'':' missing'}" type="email" inputmode="email" autocomplete="off" data-email="${id}" value="${esc(em)}" placeholder="Add email" aria-label="Email for ${esc(nameOf(id))}">
@@ -1621,7 +1665,7 @@ function setupTabs(o){
   const nextPane=code?nextGameCard():`<section class="card"><p class="note">Connect your Google Sheet first, then approve each game day’s emails here.</p><button type="button" class="btn" data-ssub="sheet">Connect the Sheet</button></section>`;
   const T=[['schedule','Schedule',[['days','Days',daysPane],['weeks','Weeks',weeksPane],['courts','Courts & time',P2],['session','Session',sessPane]]],
     ['players','Players',[['regs','Regulars',regsPane],['add','Add players',addPane]]],
-    ['emails','Emails',[['next','Next game',nextPane],['keeper','Scorekeeper',keeperPane()],['sheet','Sheet',sheetPane]]]];
+    ...(isManager()?[['emails','Emails',[['next','Next game',nextPane],['keeper','Scorekeeper',keeperPane()],['sheet','Sheet',sheetPane]]]]:[])];
   if(P4.trim()) T.push(['app','App',[['backup','Backup',P4]]]);
   ui.ssub=ui.ssub||{};
   const tk=T.some(t=>t[0]===ui.stab)?ui.stab:'schedule', tab=T.find(t=>t[0]===tk), subs=tab[2];
@@ -2404,6 +2448,7 @@ document.addEventListener('click',e=>{
       if(mode==='db'&&!readOnly){ queueWrite('league/config',cfg); for(const id of Object.keys(sessions)) queueWrite('sessions/'+id,sessions[id]); for(const id of before) if(!sessions[id]) cloudDelete('sessions/'+id); }
       render(); toast('Backup restored'); return; }
     case 'manageAccess': if(account&&account.manageAccess) account.manageAccess(); return;
+    case 'myGames': if(account&&account.myGames) account.myGames(); return;
     case 'signOut': if(Object.keys(pend).length||Object.values(busy).some(Boolean)){ toast('Still saving. Try again in a moment.'); return; } if(account&&account.signOut) account.signOut(); return;
   }
 });
@@ -2431,7 +2476,7 @@ document.addEventListener('change',e=>{
   if(t.id==='restoreFile'){ const f=t.files&&t.files[0]; t.value=''; if(!f) return;
     f.text().then(txt=>{ const v=JSON.parse(txt); if(!v||typeof v.cfg!=='object'||typeof v.sessions!=='object') throw 0;
       const c=migrate(clone(v.cfg)), wk=Object.values(v.sessions).filter(x=>(x.rounds||[]).length).length;
-      restoreData=v; restoreInfo=`Backup from ${v.savedAt?new Date(v.savedAt).toLocaleString():'an unknown date'}: ${c.seasons.length} session${c.seasons.length>1?'s':''}, ${wk} scheduled week${wk===1?'':'s'}. Restoring replaces everything on this device.`; render(); })
+      restoreData=v; restoreInfo=`Backup from ${v.savedAt?new Date(v.savedAt).toLocaleString():'an unknown date'}: ${c.seasons.length} session${c.seasons.length>1?'s':''}, ${wk} scheduled week${wk===1?'':'s'}. ${mode==='db'?'Restoring replaces the online league for everyone.':'Restoring replaces everything on this device.'}`; render(); })
     .catch(()=>toast('That file isn’t a Pickleball backup.')); return; }
 });
 document.addEventListener('keydown',e=>{
@@ -2445,7 +2490,7 @@ document.addEventListener('keydown',e=>{
 
 /* ---------- start ---------- */
 async function checkUpdate(){
-  if(mode!=='local'||!/^https?:$/.test(location.protocol)) return;
+  if(mode==='loading'||!/^https?:$/.test(location.protocol)) return; // shared mode too: an open phone learns of a new version
   try{ const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const t=await r.text();
     const m=t.match(/APP_VERSION='([^']+)'/); if(m&&m[1]!==APP_VERSION){ updateReady=true; render(); } }catch(e){}
 }
@@ -2472,7 +2517,7 @@ function hideSplash(){ const sp=document.getElementById('splash'); if(!sp||sp.cl
   let d=null,u=null;
   try{ [d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]); }catch(e){}
   if(!d){ startLocal(); return; }
-  db=d; mode='db'; account=u||null;
+  db=d; mode='db'; account=u||null; setTimeout(checkUpdate,1500);
   if(u&&u.can){ try{ if(await u.can('data.write')===false) readOnly=true; }catch(e){} }
   let gotCfg=false,gotSess=false;
   const loadTimer=setTimeout(()=>{ if(!(gotCfg&&gotSess)) setSync('Can’t reach saved data yet',true); },10000);
