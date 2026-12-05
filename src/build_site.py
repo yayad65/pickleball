@@ -34,4 +34,9 @@ open(os.path.join(OUT,'classic.html'),'w',encoding='utf-8').write(site(src,'Pick
 open(os.path.join(OUT,'index.html'),'w',encoding='utf-8').write(site(paperify(src),'Dink &amp; Drive','#EEF0F4'))
 open(os.path.join(OUT,'dink.html'),'w',encoding='utf-8').write(site(dinkify(src),'Dink &amp; Drive','#3D8279'))
 open(os.path.join(OUT,'paper.html'),'w',encoding='utf-8').write(site(paperify(src),'Dink &amp; Drive','#EEF0F4'))
+# Scorekeeper page: src/keeper.html with the app's own pairing engine copied in, so stand-ins get the same fair rounds.
+eng=src[src.index('/*ENGINE*/'):src.index('/*END*/')]
+kp=open(os.path.join(HERE,'keeper.html'),encoding='utf-8').read()
+assert '/*ENGINE*/' in kp
+open(os.path.join(OUT,'keeper.html'),'w',encoding='utf-8').write(kp.replace('/*ENGINE*/',eng,1))
 print('built')

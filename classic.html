@@ -649,6 +649,9 @@ html.dink .teambtn{border-radius:10px}
 html.dink table.st tr.top3 th,html.dink table.st tr.top3 td{background:#EEF6F4}
 html.dink .top3 .badge{background:var(--blue)}
 html.dink .finished{background:var(--blue-soft)}
+.keepban{display:grid;gap:10px}
+.keepban b{font-size:17px}
+#keepLink{font-size:15px;color:var(--muted);background:var(--line2);border:1px solid var(--edge);border-radius:12px;min-height:48px;padding:0 12px;width:100%}
 </style>
 </head>
 <body>
@@ -803,7 +806,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.11.25-5';
+const APP_VERSION='2026.12.05-1';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 let updateReady=false;
@@ -978,7 +981,7 @@ function courtHTML(s,ri,ci,g,editable,to,target){
 }
 const sitHTML=(s,R)=>R.sits.length?`<p class="sit">Sitting out: <b>${R.sits.map(x=>nmHtml(s,x)).join(', ')}</b></p>`:'';
 function emptyWeek(){
-  return `<div class="card empty"><h2 style="font-size:22px">No schedule for this week yet</h2>
+  return `${keeperBanner()}<div class="card empty"><h2 style="font-size:22px">No schedule for this week yet</h2>
     <p class="muted">${readOnly?'The organizer hasn’t built this week’s rounds yet.':'Pick who’s playing this week, then build the rounds.'}</p>
     ${readOnly?'':'<button type="button" class="btn" data-goto="players">Choose who’s playing</button>'}</div>`;
 }
@@ -999,7 +1002,7 @@ function viewToday(){
     : `<button type="button" class="btn" data-act="advance" data-r="${i}">${nextLbl} ${IC.arrow}</button>
        <button type="button" class="linkrow" data-act="skip" data-r="${i}" style="justify-content:center;border:0;padding:6px;color:var(--muted);font-size:16px">Skip scores for this round</button>`;
   const anim= ui.slide ? ` slide-${ui.slide}` : ''; ui.slide=null;
-  return `${finished}
+  return `${keeperBanner()}${finished}
     <div class="railwrap"><div class="rail" id="rail" role="group" aria-label="Rounds">${rail}</div></div>
     <section class="card roundcard${isNow&&!done?' now':''}${anim}" id="swipe">
       <div class="rhead">
@@ -1604,7 +1607,7 @@ function setupTabs(o){
   const nextPane=code?nextGameCard():`<section class="card"><p class="note">Connect your Google Sheet first, then approve each game day’s emails here.</p><button type="button" class="btn" data-ssub="sheet">Connect the Sheet</button></section>`;
   const T=[['schedule','Schedule',[['days','Days',daysPane],['weeks','Weeks',weeksPane],['courts','Courts & time',P2],['session','Session',sessPane]]],
     ['players','Players',[['regs','Regulars',regsPane],['add','Add players',addPane]]],
-    ['emails','Emails',[['next','Next game',nextPane],['sheet','Sheet',sheetPane]]]];
+    ['emails','Emails',[['next','Next game',nextPane],['keeper','Scorekeeper',keeperPane()],['sheet','Sheet',sheetPane]]]];
   if(P4.trim()) T.push(['app','App',[['backup','Backup',P4]]]);
   ui.ssub=ui.ssub||{};
   const tk=T.some(t=>t[0]===ui.stab)?ui.stab:'schedule', tab=T.find(t=>t[0]===tk), subs=tab[2];
@@ -1630,12 +1633,118 @@ function nextGameCard(){
     <a class="linkrow" href="${esc(cfg.invite.code)}" target="_blank" rel="noopener">Open replies page ${IC.go}</a>`;
 }
 
+/* ---------- scorekeeper: a stand-in keeps score when you can't be there ----------
+   The app sends that day's players and rounds to the Sheet and gets a link (keeper.html). The stand-in's
+   scores are saved in the Sheet as they go; "Load scores" brings them into that day here. */
+ui.keep=ui.keep||{};
+function keeperDays(){ const t=todayISO(), K=cfg.keeper||{}, L=planDates(season()).map(x=>x.date).filter(d=>d>=t||K[d]);
+  Object.keys(K).forEach(d=>{ if(!L.includes(d)) L.push(d); }); return L.sort(); }
+function keeperDay(){ const L=keeperDays(), K=cfg.keeper||{};
+  if(ui.keepDay&&L.includes(ui.keepDay)) return ui.keepDay;
+  const open=L.filter(d=>K[d]&&!K[d].loaded); return ui.keepDay= open[0] || L.find(d=>d>=todayISO()) || L[L.length-1] || ''; }
+function keeperSetup(d,who){
+  const S=season(), regs=regularsOf(S), x0=sessions[d], x=x0&&inSeason(x0)&&(x0.players||[]).length?x0:null;
+  let players, here, subs={};
+  if(x){ players=x.players.slice(); regs.forEach(id=>{ if(!players.includes(id)) players.push(id); }); here=hereIds(x); subs=x.subs||{}; }
+  else { const A=cfg.avail&&cfg.avail[d], byName={}; Object.keys(cfg.roster).forEach(id=>byName[nameOf(id)]=id);
+    const out=new Set(((A&&A.out)||[]).map(n=>byName[n]).filter(Boolean)), sb=((A&&A.subs)||[]).map(v=>byName[v.name]).filter(Boolean);
+    players=regs.concat(sb.filter(id=>!regs.includes(id))); here=players.filter(id=>!out.has(id)); sb.forEach(id=>{ subs[id]='none'; }); }
+  const rounds= x&&(x.rounds||[]).length ? x.rounds.map(R=>({games:R.games.map(g=>({a:g.a,b:g.b})),sits:R.sits||[],to:targetOf(R),wb2:!!R.wb2})) : null;
+  const total= rounds?rounds.length:Math.max(1,totalRounds()+((x&&x.extra)||0));
+  return {v:1,keeper:who?nameOf(who):'',players:players.map(id=>({id,name:shortName(id),sub:!!subs[id]&&!regs.includes(id)})),here,rounds,total,
+    courts:+cfg.courts||2,to:11,times:Array.from({length:total},(_,i)=>clock(i)),prior:[...priorPairs(d)]};
+}
+function keeperErr(j){ return j&&j.error==='Unknown request' ? 'Your Google Sheet script needs the new version first.' : (j&&j.error)||'The Sheet didn’t accept that.'; }
+async function keeperMake(d,fresh){
+  const K=(cfg.keeper=cfg.keeper||{}), who=ui.keepWho!=null?ui.keepWho:((K[d]&&K[d].who)||''), had=!!K[d];
+  ui.confirm=null; ui.keep[d]=Object.assign({},ui.keep[d],{busy:true}); render();
+  try{ const j=await sheetCall({api:'kset',d,setup:keeperSetup(d,who),fresh:!!fresh});
+    if(!j.ok) toast(keeperErr(j));
+    else { K[d]=Object.assign({},K[d],{link:j.link,who,made:new Date().toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})});
+      if(fresh) delete K[d].loaded; ui.keepWho=null; saveCfg();
+      toast(fresh?'New link made. The old link no longer works.':had?'Players and rounds updated. The link stays the same.':'Scorekeeper link ready. Tap Send link.'); }
+  }catch(e){ toast('Couldn’t reach the Sheet. Check your connection.'); }
+  ui.keep[d]=Object.assign({},ui.keep[d],{busy:false,at:0}); keeperCheck(d,true); render();
+}
+function keeperCheck(d,force){
+  const U=ui.keep[d]||{}; if(!force&&(U.busy||Date.now()-(U.at||0)<30000)) return;
+  ui.keep[d]=Object.assign({},U,{busy:true,at:Date.now()});
+  sheetCall({api:'kget',d}).then(j=>{ ui.keep[d]=Object.assign({},ui.keep[d],{busy:false,data:j&&j.ok?j:null,err:j&&!j.ok?keeperErr(j):''}); })
+    .catch(()=>{ ui.keep[d]=Object.assign({},ui.keep[d],{busy:false,err:'Couldn’t reach the Sheet.'}); })
+    .then(()=>{ if(ui.tab==='setup'||(ui.tab==='today'&&sel===d)) render(); });
+}
+function keeperLoad(d){
+  const D=ui.keep[d]&&ui.keep[d].data, K=D&&D.scores;
+  if(!K||!(K.rounds||[]).length){ toast('No scores to load yet.'); return; }
+  const x=sessions[d]; if(x&&(x.rounds||[]).some(hasScores)&&ui.confirm!=='keepLoad'){ ui.confirm='keepLoad'; render(); return; }
+  ui.confirm=null; sel=d; userPicked=true; snap();
+  const s=sess(), regs=regularsOf(season()), map={};
+  (K.added||[]).forEach(p=>{ map[p.id]=idFor(String(p.name||'').trim()||'Guest'); });
+  const idm=id=>map[id]||id, here=(K.here||[]).map(idm), base=(s.players||[]).length?s.players.slice():regs.slice();
+  here.forEach(id=>{ if(!base.includes(id)) base.push(id); });
+  s.players=base; s.out=base.filter(id=>!here.includes(id)); s.subs=s.subs||{};
+  Object.values(map).forEach(id=>{ if(!regs.includes(id)&&!s.subs[id]) s.subs[id]='none'; });
+  s.rounds=K.rounds.map(R=>({games:(R.games||[]).map(g=>{ const o={a:g.a.map(idm),b:g.b.map(idm),sa:g.sa==null?null:+g.sa,sb:g.sb==null?null:+g.sb}; if(g.tie) o.tie=true; return o; }),
+    sits:(R.sits||[]).map(idm),to:+R.to||11,wb2:!!R.wb2,done:false}));
+  s.rounds.forEach(R=>{ R.done=R.games.length>0&&R.games.every(scored); });
+  s.extra=s.rounds.length-totalRounds();
+  cfg.keeper[d].loaded=new Date().toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  saveCfg(); saveSession(); ui.round=null; render();
+  toast(`Scores loaded for ${fmtDate(d)}. See Rounds and Standings.`,true);
+}
+async function keeperShare(d){
+  const K=(cfg.keeper||{})[d]; if(!K) return; const first=K.who?nameOf(K.who).split(/\s+/)[0]:'';
+  const txt=`${first?'Hi '+first+', t':'T'}hanks for keeping score on ${fmtDate(d,{weekday:'long',month:'long',day:'numeric'})}. Open this link on game day: ${K.link}`;
+  if(navigator.share){ try{ await navigator.share({text:txt}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
+  copy(txt);
+}
+function keeperBanner(){
+  const K=(cfg.keeper||{})[sel]; if(!K||K.loaded||readOnly) return '';
+  return `<section class="card keepban"><b>A scorekeeper has the link for this day.</b><button type="button" class="btn small" data-act="keepGo">Check and load their scores</button></section>`;
+}
+function keeperPane(){
+  const code=(cfg.invite&&cfg.invite.code)||'';
+  if(!code) return `<section class="card"><p class="note">Connect your Google Sheet first. The scorekeeper’s scores come back through it.</p><button type="button" class="btn" data-ssub="sheet">Connect the Sheet</button></section>`;
+  const L=keeperDays(); if(!L.length) return '<section class="card"><p class="note">No game days left in this session.</p></section>';
+  const d=keeperDay(), KK=cfg.keeper||{}, K=KK[d], U=ui.keep[d]||{}, D=U.data; if(K) keeperCheck(d);
+  const regs=regularsOf(season()), who=ui.keepWho!=null?ui.keepWho:((K&&K.who)||'');
+  const top=`<div class="field"><label class="label" for="keepDay">Game day</label><select id="keepDay">${L.map(x=>`<option value="${x}"${x===d?' selected':''}>${esc(fmtDate(x,{weekday:'short',month:'short',day:'numeric'}))}${KK[x]?(KK[x].loaded?' · loaded':' · link made'):''}</option>`).join('')}</select></div>`;
+  const whoSel=`<div class="field"><label class="label" for="keepWho">Who keeps score <span style="font-weight:400;color:var(--muted)">(optional)</span></label><select id="keepWho"><option value="">Not chosen yet</option>${regs.map(id=>`<option value="${id}"${id===who?' selected':''}>${esc(nameOf(id))}</option>`).join('')}</select></div>`;
+  if(!K) return `<section class="card setcard">${top}
+      <p class="note" style="margin:0">Can’t be there? Send a link to someone who will be. On their phone they check who came, tap the winners and scores for each round, and send them. You load them here afterwards.</p>
+      ${whoSel}
+      <button type="button" class="btn" data-act="keepMake"${U.busy?' disabled':''}>${U.busy?'Making the link…':'Make scorekeeper link'}</button>
+      <p class="note" style="margin:0">${sessions[d]&&(sessions[d].rounds||[]).length?'It uses the rounds you already built for this day.':'If you build this day’s rounds first, the link uses them. Otherwise rounds are made on the day for whoever comes.'}</p></section>`;
+  const sc=D&&D.scores, RS=(sc&&sc.rounds)||[], nDone=RS.filter(r=>(r.games||[]).length&&r.games.every(g=>g.tie||(g.sa!=null&&g.sb!=null))).length;
+  const status= U.err&&!D ? esc(U.err) : !D ? 'Checking…' : !D.exists ? 'The Sheet doesn’t have this link any more. Make a new link.'
+    : D.sent ? `<b>✓ Sent ${esc(D.sent)}</b> · ${nDone} of ${RS.length} rounds have scores` : RS.length ? `${nDone} of ${RS.length} rounds have scores so far · saved ${esc(D.updated)}` : 'No scores yet.';
+  const confirm= ui.confirm==='keepLoad'?`<div class="confirm"><b>This day already has scores in the app. Replace them with the scorekeeper’s?</b><div class="row2"><button type="button" class="btn danger" data-act="keepLoad">Replace</button><button type="button" class="btn ghost small" data-act="cancelConfirm">Keep mine</button></div></div>`:'';
+  const fresh= ui.confirm==='keepFresh'?`<div class="confirm"><b>Make a new link? The old link stops working, and any scores saved with it are cleared.</b><div class="row2"><button type="button" class="btn danger" data-act="keepFreshYes">New link</button><button type="button" class="btn ghost small" data-act="cancelConfirm">Cancel</button></div></div>`:'';
+  return `<section class="card setcard">${top}
+      <div class="field"><label class="label" for="keepLink">Scorekeeper link${K.who?' for '+esc(nameOf(K.who)):''}</label><input id="keepLink" type="url" readonly value="${esc(K.link)}"></div>
+      <div class="row2"><button type="button" class="btn" data-act="keepShare">${IC.share}Send link</button><button type="button" class="btn ghost small" data-act="keepCopy">${IC.copy}Copy</button></div>
+      <p class="note" style="margin:0">Opens on any phone, no app needed. Made ${esc(K.made||'')}.</p>
+    </section>
+    <section class="card setcard"><span class="label">Scores</span>
+      <p style="margin:0">${status}</p>
+      ${confirm}
+      ${confirm?'':`<button type="button" class="btn" data-act="keepLoad"${RS.length?'':' disabled'}>Load scores into the app</button>`}
+      ${K.loaded?`<p class="note" style="margin:0">✓ Loaded ${esc(K.loaded)}. Load again to pick up later changes.</p>`:''}
+      <button type="button" class="btn ghost small" data-act="keepCheck"${U.busy?' disabled':''}>${U.busy?'Checking…':'Check again'}</button>
+    </section>
+    <section class="card setcard">${whoSel}
+      ${fresh||`<div class="row2"><button type="button" class="btn ghost small" data-act="keepMake"${U.busy?' disabled':''}>Send updated players</button><button type="button" class="btn ghost small" data-act="keepFresh">New link</button></div>`}
+      <p class="note" style="margin:0">Changed who’s coming, the rounds or the scorekeeper? Tap Send updated players. The link stays the same.</p>
+    </section>`;
+}
+
 /* ---------- help: how to use + rule book ---------- */
 const HELP_USE=`
 <section><h3>Before game day</h3><ol>
 <li><b>Setup › Schedule</b>: game days, weeks (Skip a holiday week), courts, start time and round length.</li>
 <li><b>Setup › Players</b>: your regular players. Tap a name to add or fix their email.</li>
-<li><b>Setup › Emails</b>: tap <b>Update sheet</b> after changing players or dates. Under <b>Next game</b>, approve the emails for the next game day.</li></ol></section>
+<li><b>Setup › Emails</b>: tap <b>Update sheet</b> after changing players or dates. Under <b>Next game</b>, approve the emails for the next game day.</li>
+<li>Can’t be there? <b>Setup › Emails › Scorekeeper</b> makes a link for a stand-in to enter the scores on their phone. Load their scores there afterwards.</li></ol></section>
 <section><h3>The day before: who’s coming</h3><ul>
 <li>Players get an email at 10 AM with a one-tap reply, and reminders at 3 PM and 6 PM if they haven’t answered (when you approve reminders).</li>
 <li><b>Players</b> tab: <b>✓ Replied yes</b> / <b>Replied no</b> come from the email button. If someone tells you another way, tap <b>Said yes</b>.</li>
@@ -2256,6 +2365,14 @@ document.addEventListener('click',e=>{
     case 'reshuffleYes': { ui.confirm=null; if(hereIds(sess()).length<4){ toast('Mark at least 4 players Here first.'); render(); return; } snap(); const {f,total}=rebuild(); toast(f?`Rounds ${f+1}–${total} reshuffled`:'All rounds reshuffled',true); setTimeout(()=>goTab('today'),600); return; }
     case 'resetYes': ui.confirm=null; snap(); sess().rounds=[]; ui.pickMode=false; rebuild(); toast('This week was rebuilt from scratch',true); return;
     case 'cancelConfirm': ui.confirm=null; render(); return;
+    case 'keepMake': keeperMake(keeperDay(),false); return;
+    case 'keepFresh': ui.confirm='keepFresh'; render(); return;
+    case 'keepFreshYes': keeperMake(keeperDay(),true); return;
+    case 'keepCheck': keeperCheck(keeperDay(),true); render(); return;
+    case 'keepLoad': keeperLoad(keeperDay()); return;
+    case 'keepShare': keeperShare(keeperDay()); return;
+    case 'keepCopy': { const K=(cfg.keeper||{})[keeperDay()]; if(K) copy(K.link); return; }
+    case 'keepGo': ui.keepDay=sel; ui.stab='emails'; ui.ssub=ui.ssub||{}; ui.ssub.emails='keeper'; goTab('setup'); return;
     case 'newSeason': ui.modal='new'; render(); setTimeout(()=>{ const f=$('#nsName'); if(f){ f.focus(); f.select(); } },50); return;
     case 'openNew': ui.modal=d.first?'first':'new'; render(); return;
     case 'nsCancel': ui.modal=null; render(); return;
@@ -2284,6 +2401,8 @@ document.addEventListener('change',e=>{
     const next=COLS.map(c=>c.id).filter(x=>x===id?on:cur.includes(x)); cfg.cols=next; saveCfg(); render(); return; }
   if(t.dataset&&t.dataset.subfor){ setSubFor(t.dataset.subfor,t.value); render(); availChanged(); return; }
   if(t.classList.contains('tosel')){ const s=sess(), R=s.rounds[+t.dataset.r]; if(!R) return; R.to=+t.value; saveSession(); t.blur(); render(); toast(`Round ${+t.dataset.r+1} is played to ${R.to}.`); return; }
+  if(t.id==='keepDay'){ ui.keepDay=t.value; ui.keepWho=null; ui.confirm=null; t.blur(); render(); return; }
+  if(t.id==='keepWho'){ ui.keepWho=t.value; t.blur(); render(); return; }
   if(t.id==='seasonPick'){ ui.season=t.value; sel=null; userPicked=false; ui.player=null; t.blur(); render(); return; }
   if(t.id==='startDate'){ if(!t.value) return; season().startDate=t.value; userPicked=false; sel=null; saveCfg(); render(); return; }
   if(t.id==='seasonName'){ const v=t.value.trim(); if(!v){ render(); return; } season().name=v; saveCfg(); render(); return; }

@@ -6,6 +6,8 @@
  *    reminds anyone who hasn't replied at 3 PM and 6 PM, and sends Yasser a summary at 6 PM.
  *  - Nothing goes to players until Yasser approves that game day.
  *  - Test mode (on at first) sends every player email to Yasser instead.
+ *  - Scorekeeper: when Yasser can't be there, the app sends that day's players and rounds here and gets a link
+ *    for a stand-in. The stand-in's scores are saved in the Keeper tab and the app loads them afterwards.
  */
 var TZ = 'America/New_York';
 var TABS = {
@@ -276,6 +278,76 @@ function sendTestNow(k) {
   return 'Sent you 3 test emails (the invite and both reminders) for ' + niceDate(d) + '.';
 }
 
+/* ---------- scorekeeper (a stand-in keeps score when Yasser can't be there) ---------- */
+var KEEPER_PAGE = 'https://yayad65.github.io/pickleball/keeper.html';
+var KEEP_HEAD = ['Date', 'Token', 'Setup', 'Scores', 'Updated', 'Sent'];
+function keepSheet() {
+  var sh = sheet('Keeper');
+  if (!sh) { sh = SpreadsheetApp.getActive().insertSheet('Keeper'); sh.appendRow(KEEP_HEAD); sh.getRange(1, 1, 1, KEEP_HEAD.length).setFontWeight('bold'); sh.setFrozenRows(1); }
+  return sh;
+}
+function keepRow(d) {
+  var sh = keepSheet(), rows = sh.getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) if (cellISO(rows[i][0]) === d) return { row: i + 1, token: String(rows[i][1]), setup: String(rows[i][2] || ''), scores: String(rows[i][3] || ''), updated: rows[i][4], sent: rows[i][5] };
+  return null;
+}
+function keeperLink(token, d) { return String(setting('Scorekeeper page') || KEEPER_PAGE) + '?s=' + encodeURIComponent(scriptId()) + '&t=' + encodeURIComponent(token) + '&d=' + d; }
+function stampText(v) {
+  if (!v) return '';
+  if (v instanceof Date) return Utilities.formatDate(v, TZ, 'EEE, MMM d, h:mm a');
+  var m = String(v).replace(/^'/, '').match(/^(\d{4}-\d{2}-\d{2}) (\d{1,2}):(\d{2})$/);
+  if (!m) return String(v).replace(/^'/, '');
+  var h = +m[2]; return niceDate(m[1], 'short') + ', ' + (h % 12 || 12) + ':' + m[3] + ' ' + (h < 12 ? 'AM' : 'PM');
+}
+function parseOr(s, dflt) { try { return s ? JSON.parse(s) : dflt; } catch (x) { return dflt; } }
+function newToken() { return Utilities.getUuid().replace(/-/g, '').slice(0, 20); }
+/* From the app (with the key): save that day's setup and return the link. fresh = a new link (the old one stops working). */
+function keeperSet(b) {
+  var d = String(b.d || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return { ok: false, error: 'Pick a game day first.' };
+  var setupStr = JSON.stringify(b.setup || {}); if (setupStr.length > 45000) return { ok: false, error: 'That day is too big to send.' };
+  if (!scriptId()) return { ok: false, error: 'Tap Update sheet once, then try again.' };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var sh = keepSheet(), r = keepRow(d), token;
+    if (r && !b.fresh) { token = r.token; sh.getRange(r.row, 3).setValue(setupStr); }
+    else if (r) { token = newToken(); sh.getRange(r.row, 2, 1, 5).setValues([[token, setupStr, '', '', '']]); }
+    else { token = newToken(); sh.appendRow(["'" + d, token, setupStr, '', '', '']); }
+    return { ok: true, date: d, link: keeperLink(token, d) };
+  } finally { lock.releaseLock(); }
+}
+function keeperGet(b) {
+  var d = String(b.d || ''), r = keepRow(d);
+  if (!r) return { ok: true, date: d, exists: false };
+  return { ok: true, date: d, exists: true, link: keeperLink(r.token, d), scores: parseOr(r.scores, null), updated: stampText(r.updated), sent: stampText(r.sent) };
+}
+function keeperRowFor(t, d) { var r = /^\d{4}-\d{2}-\d{2}$/.test(d) ? keepRow(d) : null; return r && t && r.token === t ? r : null; }
+/* From the scorekeeper page (with its own token): read the day, or save the scores. */
+function keeperInfo(t, d) {
+  var r = keeperRowFor(t, d); if (!r) return { ok: false, error: 'This scorekeeper link isn\'t valid any more. Please ask ' + String(setting('Your name') || 'Yasser') + ' for a new one.' };
+  return { ok: true, date: d, dateText: niceDate(d), event: String(setting('Event name')), organizer: String(setting('Your name') || 'Yasser'), contact: me(),
+    setup: parseOr(r.setup, {}), scores: parseOr(r.scores, null), sent: stampText(r.sent) };
+}
+function keeperSave(b) {
+  var t = String(b.t || ''), d = String(b.d || ''), r = keeperRowFor(t, d);
+  if (!r) return { ok: false, error: 'This scorekeeper link isn\'t valid any more. Please ask ' + String(setting('Your name') || 'Yasser') + ' for a new one.' };
+  var str = JSON.stringify(b.scores || {}); if (str.length > 45000) return { ok: false, error: 'Too much to save.' };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  var firstSend = false;
+  try {
+    var sh = keepSheet(), now = "'" + nowNY().stamp;
+    sh.getRange(r.row, 4, 1, 2).setValues([[str, now]]);
+    if (b.sent) { firstSend = !r.sent; sh.getRange(r.row, 6).setValue(now); }
+  } finally { lock.releaseLock(); }
+  if (firstSend) {
+    try {
+      var sc = b.scores || {}, rounds = sc.rounds || [], done = rounds.filter(function (R) { return (R.games || []).length && R.games.every(function (g) { return g.tie || (g.sa != null && g.sb != null); }); }).length;
+      var who = String((parseOr(r.setup, {}) || {}).keeper || 'Your scorekeeper');
+      send(me(), 'Scores are in for ' + niceDate(d, 'short'), wrap('<p>' + esc(who) + ' sent the scores for <b>' + esc(niceDate(d)) + '</b>: ' + done + ' of ' + rounds.length + ' rounds have scores.</p><p>Open the app and go to <b>Setup › Emails › Scorekeeper</b> to load them.</p>'), 'scorekeeper sent');
+    } catch (x) {}
+  }
+  return { ok: true, saved: true, sent: !!b.sent };
+}
+
 /* ---------- web app ---------- */
 function json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function findPlayer(t) { if (t === 'TEST') return { name: String(setting('Your name') || 'Yasser') + ' (test)', token: 'TEST' }; return players().filter(function (p) { return p.token === t && p.token; })[0]; }
@@ -299,13 +371,17 @@ function doGet(e) {
     }
     return json({ ok: true, first: first(p.name), organizer: String(setting('Your name') || 'Yasser'), contact: me(), event: String(setting('Event name')), date: d, dateText: niceDate(d), time: startTime(), answer: replies(d)[p.token] || '' });
   }
+  if (q.api === 'kinfo') return json(keeperInfo(String(q.t || ''), String(q.d || '')));
   if (q.k !== key()) return HtmlService.createHtmlOutput('<p style="font-family:Arial,sans-serif">Nothing to see here.</p>');
   if (q.view === 'day' && q.d) return page(dayView(String(q.d)));
   return page(homeView());
 }
 function doPost(e) {
   var b = {}; try { b = JSON.parse(e.postData.contents); } catch (x) { return json({ ok: false, error: 'Bad request' }); }
+  if (b.api === 'ksave') return json(keeperSave(b));
   if (b.k !== key()) return json({ ok: false, error: 'This connection code is wrong. Copy it again from the Sheet.' });
+  if (b.api === 'kset') return json(keeperSet(b));
+  if (b.api === 'kget') return json(keeperGet(b));
   if (b.api === 'replies') { var d = String(b.d || ''); var t = tally(d), rs = replies(d), mk = marks(d), byName = {}; activePlayers().forEach(function (p) { byName[p.name] = mk.out[p.name] ? 'out' : (rs[p.token] || (mk.yes[p.name] ? 'told' : '')); }); return json({ ok: true, date: d, replies: byName, counts: { in: t.yes.length, out: t.no.length + t.marked.length, none: t.none.length, subs: t.subs.length } }); }
   if (b.api === 'day' || b.api === 'approve') {
     var dd = String(b.d || '');
