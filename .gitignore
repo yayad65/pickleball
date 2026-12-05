@@ -1,0 +1,12 @@
+node_modules/
+tests/.jdk/
+tests/.tmp/
+*.log
+.firebase/
+# The father's Google Sheet export and any other spreadsheet: player emails and RSVP link codes.
+google sheet data/
+*.xlsx
+*.xls
+*.csv
+# App backups (Setup > App > Save backup): the whole league, names and emails included.
+pickleball-backup*.json

@@ -1,0 +1,163 @@
+rules_version = '2';
+
+// Who can see and change the pickleball league. Google checks these on its servers for every read and
+// write, so they hold even if someone edits the app in their own browser. Rules decide per whole
+// record (Google: "security rules are not filters"), so each audience gets its own records.
+//
+// Roles (one person can hold several and sees the sum of them). A "session" is the app's multi-week
+// season (e.g. Wednesdays from Nov 18 for 5 weeks); a "game day" is one date in it.
+//   owner      league-wide: sees and changes everything, manages the access list
+//   editor     per session: sees and runs every game day of the sessions they're given
+//   spectator  per session: sees the whole session, changes nothing
+//   player     automatic: anyone whose email is on a session's roster gets their own page
+//              (playerViews) plus the session ranking, names only
+//   substitute automatic: someone subbing on a game day gets their own page for that day plus that
+//              day's ranking, names only
+//
+// Records:
+//   access/<email>                 { owner: bool, editor: [session ids], spectator: [session ids], addedBy }
+//                                  (the first owners, added in the Firebase console, may say { role: "owner" })
+//   league/settings                courts, times, table columns: owners, editors, spectators
+//   league/private                 the Google Sheet link code: owners
+//   league/unassigned              players not in any session yet: owners
+//   league/config                  the pre-split all-in-one record, kept read-only as a backup: owners
+//   seasons/<session>              the session, its attendance and its players' names
+//   seasonEmails/<session>         its players' emails: owners and its editors
+//   sessions/<date>                one game day, with its seasonId
+//   playerViews/<session>~<email>  one player's own games and stats: that player, owners, its editors
+//   rankings/<session>             the session ranking, names only: + its regular players
+//   dayRankings/<date>             one game day's ranking, names only: + whoever played that day
+// Player pages and rankings are written by the owner's or an editor's app whenever they save (the free
+// plan has no server code), so they're always derived from the records above.
+//
+// Tests: tests/rules.test.mjs (run `npm test` in tests/, needs the Firestore emulator).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
+    }
+    function me() { return request.auth.token.email.lower(); }
+    function accPath() { return /databases/$(database)/documents/access/$(me()); }
+    function acc() { return signedIn() && exists(accPath()) ? get(accPath()).data : {}; }
+    function isOwner() { let a = acc(); return a.get('owner', false) == true || a.get('role', '') == 'owner'; }
+    function editsList() { return acc().get('editor', []); }
+    function watchesList() { return acc().get('spectator', []); }
+    function edits(s) { return s is string && editsList() is list && s in editsList(); }
+    function sees(s) { return isOwner() || edits(s) || (s is string && watchesList() is list && s in watchesList()); }
+    function writes(s) { return isOwner() || edits(s); }
+    function anyStaff() {
+      return isOwner()
+        || (editsList() is list && editsList().size() > 0)
+        || (watchesList() is list && watchesList().size() > 0);
+    }
+    function anyEditor() { return isOwner() || (editsList() is list && editsList().size() > 0); }
+
+    // A saved record must be a plain map under Firestore's 1 MiB limit; the app writes whole records.
+    function sane() { return request.resource.data is map && request.resource.data.size() < 200; }
+    function isDate(d) { return d is string && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }
+    function newSeason() { return request.resource.data.get('seasonId', ''); }
+    function oldSeason() { return resource.data.get('seasonId', ''); }
+    function validEmailId(who) {
+      return who is string && who == who.lower() && who.size() <= 254 && who.matches('^[^@/~\\s]+@[^@/~\\s]+[.][^@/~\\s]+$');
+    }
+    // This person's page in a session, if they have one (players and substitutes).
+    function viewPath(s) { return /databases/$(database)/documents/playerViews/$(s + '~' + me()); }
+    function hasView(s) { return signedIn() && s is string && exists(viewPath(s)); }
+
+    // ---- the access list ----
+    function validAccess() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['owner', 'editor', 'spectator', 'addedBy'])
+        && d.get('owner', false) is bool
+        && d.get('editor', []) is list && d.get('editor', []).size() <= 50
+        && d.get('spectator', []) is list && d.get('spectator', []).size() <= 50
+        && d.addedBy == me();
+    }
+    match /access/{who} {
+      // Everyone may read their own record (how the app learns its roles); owners may read all of them.
+      allow get: if signedIn() && (who == me() || isOwner());
+      allow list: if isOwner();
+      // Owners add people and change roles, but never their own record, so the league can't run out of owners.
+      allow create, update: if isOwner() && who != me() && validEmailId(who) && validAccess();
+      allow delete: if isOwner() && who != me();
+    }
+
+    // ---- league-wide records ----
+    match /league/settings {
+      allow read: if anyStaff();
+      allow create, update: if anyEditor() && sane();
+      allow delete: if false;
+    }
+    match /league/private {
+      allow read: if isOwner();
+      allow create, update: if isOwner() && sane();
+      allow delete: if false;
+    }
+    match /league/unassigned {
+      allow read: if isOwner();
+      allow create, update: if isOwner() && sane();
+      allow delete: if isOwner();
+    }
+    // Frozen backup: an app version from before the split that is still open on a phone would keep
+    // saving here while everyone else reads the split records. Refusing the save turns that old app
+    // view-only (it then asks to be reloaded) instead of letting the two copies drift apart.
+    match /league/config {
+      allow read, delete: if isOwner();
+      allow create, update: if false;
+    }
+
+    // ---- one session (season) ----
+    match /seasons/{s} {
+      allow get: if sees(s);
+      allow list: if isOwner();
+      allow create, update: if writes(s) && sane() && request.resource.data.get('def', {}).get('id', '') == s;
+      allow delete: if isOwner();
+    }
+    match /seasonEmails/{s} {
+      allow get: if writes(s);
+      allow list: if isOwner();
+      allow create, update: if writes(s) && sane();
+      allow delete: if isOwner();
+    }
+
+    // ---- one game day, named by its date (2026-12-09) ----
+    match /sessions/{day} {
+      // Editors and spectators read only their sessions' game days: the app asks per session
+      // (where seasonId == ...), which these rules can check before answering.
+      allow read: if isOwner() || sees(oldSeason());
+      allow create: if writes(newSeason()) && sane() && isDate(day);
+      allow update: if writes(newSeason()) && writes(oldSeason()) && sane() && isDate(day);
+      allow delete: if writes(oldSeason());
+    }
+
+    // ---- what players and substitutes see ----
+    match /playerViews/{v} {
+      allow read: if signedIn() && (resource.data.email == me() || writes(oldSeason()));
+      allow create, update: if writes(newSeason()) && (resource == null || writes(oldSeason()))
+        && validEmailId(request.resource.data.get('email', ''))
+        && v == newSeason() + '~' + request.resource.data.email && sane();
+      allow delete: if writes(oldSeason());
+    }
+    match /rankings/{s} {
+      allow get: if sees(s) || (hasView(s) && get(viewPath(s)).data.get('regular', false) == true);
+      allow create, update: if writes(s) && newSeason() == s && sane();
+      allow delete: if writes(s);
+    }
+    match /dayRankings/{day} {
+      allow get: if sees(oldSeason())
+        || (hasView(oldSeason()) && day in get(viewPath(oldSeason())).data.get('days', []));
+      allow list: if writes(oldSeason());
+      allow create: if writes(newSeason()) && isDate(day) && sane();
+      allow update: if writes(newSeason()) && writes(oldSeason()) && isDate(day) && sane();
+      allow delete: if writes(oldSeason());
+    }
+
+    // Anything else is closed.
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}
