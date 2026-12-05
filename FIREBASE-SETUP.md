@@ -52,10 +52,11 @@ services such as Cloud Run are used in it.
      - **Editor** (picked per session): sees and runs every game day of their sessions only.
      - **Spectator** (picked per session): sees their sessions, changes nothing.
      - **Player** (automatic, not in the list): anyone whose Google email is on a session's roster
-       (Setup > Emails) gets their own page: their games, partners, opponents and scores, their own
+       (Setup > Players > Regulars) gets their own page: their games, partners, opponents and scores, their own
        numbers (private to them), the session ranking and the game-day rankings (names and ranks
        only).
-     - **Substitute** (automatic): someone added as a sub on a game day, with an email, gets that
+     - **Substitute** (automatic): someone added as a sub on a game day, with an email (Setup >
+       Players > Subs, or the "Sub's email" box when adding them), gets that
        day's games and that day's ranking (regulars and subs in separate lists, like the old site),
        not the session ranking.
 
@@ -111,8 +112,9 @@ rules can show each person only their part. To switch over:
    old record by mistake; it shows the save failed instead.
 3. **An owner opens the site once.** Their app splits the old all-in-one record into the new
    pieces and builds every player's page. The old record stays as a read-only backup.
-4. Players without an email on the roster (Setup > Emails) get no page until one is added; the
-   same goes for subs.
+4. Players without an email get no page until one is added: regulars in **Setup > Players >
+   Regulars**, subs in **Setup > Players > Subs** (everyone who has subbed in that session), or
+   when adding a sub (the optional "Sub's email" box). Sub emails need version 2026.12.05-5.
 
 ## Not done yet, on purpose
 

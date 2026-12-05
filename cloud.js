@@ -217,7 +217,7 @@
      The app reads and writes one settings object (cfg). It is stored as:
        league/settings        everything not listed below (courts, times, columns, nextId, ...)
        league/private         { invite }: the Google Sheet link code (owners)
-       league/unassigned      { people }: players in no session yet (owners)
+       league/unassigned      { people: { id: { name, hidden?, email? } } }: players in no session yet (owners)
        seasons/<id>           { def: the session, people: { id: { name, hidden? } }, avail, yes } for its dates
        seasonEmails/<id>      { emails: { id: email } } for its players
      A player belongs to a session when they are its regular, played or were marked in/out on one of its
@@ -272,6 +272,7 @@
           var p = /** @type {Obj} */ (people)[id] || {};
           roster[id] = String(p.name || '');
           if (p.hidden) hidden[id] = true;
+          if (typeof p.email === 'string' && p.email) emails[id] = p.email; // only league/unassigned carries these
         });
       }
       seasonParts().forEach(function (p) {
@@ -382,7 +383,14 @@
       });
       if (owner) {
         /** @type {Obj} */ var un = {};
-        loose.forEach(function (id) { un[id] = hidden[id] ? { name: roster[id], hidden: true } : { name: roster[id] }; });
+        // Their emails ride along here (owners only), e.g. a sub picked for a coming week, who joins a
+        // session's records only once that week's schedule is built.
+        loose.forEach(function (id) {
+          /** @type {Obj} */ var p = { name: roster[id] };
+          if (hidden[id]) p.hidden = true;
+          if (emails[id]) p.email = emails[id];
+          un[id] = p;
+        });
         out['league/unassigned'] = { people: un };
       }
       return out;
@@ -581,6 +589,16 @@
       return function () { offs.forEach(function (o) { o(); }); };
     }
 
+    /* Who belongs to a session comes partly from its game days (a sub joins it by playing one), and the app
+       saves its settings just before the day. So after a day is saved or deleted, split the league as it is
+       stored now (merged(), which already holds other phones' changes, so nothing of theirs is undone) again:
+       writeCfg writes only the records that changed, usually none, and otherwise moves a new sub's name and
+       email into that session's records, where its editors can read them. */
+    function resplit() {
+      if (!anyWriter || !parts['league/settings']) return; // nothing to move before the first split
+      writeCfg(merged()).catch(function (e) { console.warn('[cloud] could not update the session players:', e); });
+    }
+
     var db = {
       /** @param {string} path 'league/config' (the whole settings object) or 'sessions/<date>' */
       doc: function (path) {
@@ -602,6 +620,7 @@
             var before = days[date];
             if (date) days[date] = d;
             return F.setDoc(ref, encode(d)).then(function () {
+              resplit();
               schedulePublish(String(d.seasonId || ''));
               if (before && before.seasonId !== d.seasonId) schedulePublish(String(before.seasonId || ''));
             }).catch(rethrow);
@@ -609,7 +628,7 @@
           delete: function () {
             var before = days[date];
             if (date) delete days[date];
-            return F.deleteDoc(ref).then(function () { if (before) schedulePublish(String(before.seasonId || '')); }).catch(rethrow);
+            return F.deleteDoc(ref).then(function () { resplit(); if (before) schedulePublish(String(before.seasonId || '')); }).catch(rethrow);
           },
           /** @param {(snap: Obj) => void} next @param {(e: CodedError) => void} [fail] */
           onSnapshot: function (next, fail) {

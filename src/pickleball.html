@@ -791,7 +791,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.05-4';
+const APP_VERSION='2026.12.05-5';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 let updateReady=false;
@@ -1426,7 +1426,8 @@ function viewPick(){
   const fm=pickFor(), allRegs=regularsOf(S).slice().sort(byName);
   const forOpts=(cur,ex)=>`<option value="">No one in particular</option>${allRegs.filter(r=>!Object.entries(fm).some(([k,v])=>v===r&&k!==ex)).map(r=>`<option value="${r}"${r===cur?' selected':''}>${esc(nameOf(r))}${pk.includes(r)?'':' (not coming)'}</option>`).join('')}`;
   const subRows=subs.map(id=>`<div class="subrow"><div class="pkrow" style="border:0"><span class="pk on sub"><span class="box" aria-hidden="true">${chk}</span><span class="nm">${esc(nameOf(id))}</span><small class="subtag">${fm[id]?'Sub for '+esc(shortName(fm[id])):'Sub · this week'}</small></span><button type="button" class="rm" data-unsub="${id}" aria-label="Remove ${esc(nameOf(id))}">×</button></div>
-      <label class="subfor"><span>Subbing for</span><select data-subfor="${id}" aria-label="Who ${esc(nameOf(id))} is subbing for">${forOpts(fm[id]||'',id)}</select></label></div>`).join('');
+      <label class="subfor"><span>Subbing for</span><select data-subfor="${id}" aria-label="Who ${esc(nameOf(id))} is subbing for">${forOpts(fm[id]||'',id)}</select></label>
+      ${mode==='db'?subEmailBox(id):''}</div>`).join('');
   const recent=recentSubs();
   const total=pk.length+subs.length;
   return `<div class="cardhead"><h2 style="font-size:23px">Who’s playing?</h2><span class="note">${esc(fmtDate(sel,{weekday:'short',month:'short',day:'numeric'}))}</span></div>
@@ -1463,6 +1464,7 @@ function viewPlayers(){
     ${ui.form==='late'?`<div class="card"><label class="label" for="late">Late arrival's name</label><div class="inline"><input id="late" type="text" autocomplete="off" placeholder="Name"><button type="button" class="btn small" data-act="addLate">Add</button></div><p class="note">They join from the next round. Played rounds don't change.</p></div>`:''}
     ${ui.form==='sub'?`<div class="card"><div class="field"><label class="label" for="subFor">Who can't come?</label><select id="subFor"><option value="">Choose a player</option>${hereIds(s).filter(id=>!isSub(s,id)).map(id=>`<option value="${id}">${esc(nameOf(id))}</option>`).join('')}</select></div>
       <div class="field"><label class="label" for="subName">Sub's name</label><input id="subName" type="text" autocomplete="off" placeholder="Name"></div>
+      ${mode==='db'?`<div class="field"><label class="label" for="subEmail">Sub's email (optional)</label><input id="subEmail" type="email" inputmode="email" autocomplete="off" placeholder="So they can see their games"></div>`:''}
       <button type="button" class="btn" data-act="subIn">Swap in the sub</button><p class="note">The sub takes that player's place in every unplayed round. Their scores count for the sub.</p></div>`:''}`;
   return `<div class="cardhead"><h2 style="font-size:23px">Who’s here</h2>${readOnly?'':'<button type="button" class="btn ghost small" data-act="pickMode">Change players</button>'}</div>
     <p class="note">${here} playing today. ${readOnly?'':'Tap Here or Out to change. Unplayed rounds update right away.'}</p>
@@ -1524,6 +1526,8 @@ async function importNamesFile(f){
 }
 function countRegs(){ const ta=$('#regNames'), c=$('#regCount'); if(ta&&c){ const E=parseEntries(ta.value), n=E.length, m=E.filter(e=>e.email).length; c.textContent=n+' name'+(n===1?'':'s')+(m?` · ${m} with email`:''); } }
 const emailOf=id=>(cfg.emails&&cfg.emails[id])||'';
+// A sub's email is optional: with one (shared mode), the sub gets their own page for the days they play.
+const subEmailBox=id=>`<input class="eminp" type="email" inputmode="email" autocomplete="off" data-email="${id}" data-optional="1" value="${esc(emailOf(id))}" placeholder="Sub’s email, to see their games (optional)" aria-label="Email for ${esc(nameOf(id))}, optional">`;
 function setEmail(id,em){ if(!cfg.emails) cfg.emails={}; if(em) cfg.emails[id]=em.toLowerCase(); else delete cfg.emails[id]; }
 function applyRegDraft(replace){
   const ta=$('#regNames'); if(!ta) return true; const names=parseNames(ta.value); if(!names.length) return !replace||regularsOf(season()).length>=4;
@@ -1627,10 +1631,16 @@ function setupTabs(o){
       ${delOK?(ui.confirm==='delSeason'?`<div class="confirm"><b>Delete ${esc(S.name)}?</b><div class="row2"><button type="button" class="btn danger" data-act="delSeasonYes">Delete</button><button type="button" class="btn ghost small" data-act="cancelConfirm">Keep it</button></div></div>`:`<button type="button" class="btn danger" data-act="delSeason">Delete this empty session</button>`):''}
     </section>
     ${isManager()?`<button type="button" class="btn ghost dash" data-act="newSeason">${IC.plus}Start a new session</button>`:''}`;
-  const regRows=regs.map(id=>{ const em=emailOf(id), open=ui.regEdit===id;
-    return `<div class="regwrap"><button type="button" class="regl" data-regedit="${open?'':id}" aria-expanded="${open}"><span class="nm">${esc(nameOf(id))}<small class="${em?'':'miss'}">${em?esc(em):'No email yet'}</small></span><span class="chev">${open?'▾':'›'}</span></button>
-      ${open?`<div class="regedit"><input class="eminp${em?'':' missing'}" type="email" inputmode="email" autocomplete="off" data-email="${id}" value="${esc(em)}" placeholder="Add email" aria-label="Email for ${esc(nameOf(id))}">
-        <div class="row2"><button type="button" class="btn ghost small" data-hide="${id}">Remove player</button><button type="button" class="btn small" data-regedit="">Done</button></div></div>`:''}</div>`; }).join('');
+  // One tap-to-edit row per person. Regulars can be removed here; subs only get their (optional) email.
+  const emRow=(id,isReg)=>{ const em=emailOf(id), open=ui.regEdit===id;
+    return `<div class="regwrap"><button type="button" class="regl" data-regedit="${open?'':id}" aria-expanded="${open}"><span class="nm">${esc(nameOf(id))}<small class="${em||!isReg?'':'miss'}">${em?esc(em):'No email yet'}</small></span><span class="chev">${open?'▾':'›'}</span></button>
+      ${open?`<div class="regedit"><input class="eminp${em||!isReg?'':' missing'}" type="email" inputmode="email" autocomplete="off" data-email="${id}"${isReg?'':' data-optional="1"'} value="${esc(em)}" placeholder="Add email" aria-label="Email for ${esc(nameOf(id))}">
+        <div class="row2">${isReg?`<button type="button" class="btn ghost small" data-hide="${id}">Remove player</button>`:''}<button type="button" class="btn small" data-regedit="">Done</button></div></div>`:''}</div>`; };
+  const regRows=regs.map(id=>emRow(id,true)).join('');
+  // Everyone who has subbed on a game day of this session (not regulars), so their emails can be added later too.
+  const subIds=[...new Set(seasonWeeks().flatMap(x=>Object.keys(x.subs||{})))].filter(id=>cfg.roster[id]&&!regs.includes(id)).sort(byName);
+  const subsPane=subIds.length?`<div class="plist">${subIds.map(id=>emRow(id,false)).join('')}</div><p class="note">${subIds.length} sub${subIds.length===1?' has':'s have'} played in ${esc(S.name)} · tap a name to add their email. A sub with an email can sign in and see their own games and that day’s ranking.</p>`
+    :`<section class="card"><p class="note" style="margin:0">No subs have played in ${esc(S.name)} yet. Add subs on the Players tab, one week at a time.</p></section>`;
   const regsPane=regs.length?`<div class="plist">${regRows}</div><p class="note">${regs.length} regular player${regs.length===1?'':'s'} for ${esc(S.name)} · tap a name to edit</p>`
     :`<section class="card"><p class="note">No regular players yet.</p><button type="button" class="btn" data-ssub="add">Add players</button></section>`;
   const addPane=`<section class="card">
@@ -1647,7 +1657,7 @@ function setupTabs(o){
     </section>`;
   const nextPane=code?nextGameCard():`<section class="card"><p class="note">Connect your Google Sheet first, then approve each game day’s emails here.</p><button type="button" class="btn" data-ssub="sheet">Connect the Sheet</button></section>`;
   const T=[['schedule','Schedule',[['days','Days',daysPane],['weeks','Weeks',weeksPane],['courts','Courts & time',P2],['session','Session',sessPane]]],
-    ['players','Players',[['regs','Regulars',regsPane],['add','Add players',addPane]]],
+    ['players','Players',[['regs','Regulars',regsPane],...(mode==='db'?[['subs','Subs',subsPane]]:[]),['add','Add players',addPane]]],
     ...(isManager()?[['emails','Emails',[['next','Next game',nextPane],['keeper','Scorekeeper',keeperPane()],['sheet','Sheet',sheetPane]]]]:[])];
   if(P4.trim()) T.push(['app','App',[['backup','Backup',P4]]]);
   ui.ssub=ui.ssub||{};
@@ -2260,11 +2270,13 @@ function subIn(){
   const outId=$('#subFor').value, n=$('#subName').value.trim().replace(/\s+/g,' ');
   if(!outId){ toast('Choose the player who can’t come.'); return; }
   if(!n){ toast('Enter the sub’s name.'); return; }
+  const ev=(($('#subEmail')||{}).value||'').trim(); if(ev&&!EMAIL_RE.test(ev)){ toast('That email doesn’t look right.'); return; }
   const s=sess();
   const ex=Object.entries(cfg.roster).find(([,v])=>v.toLowerCase()===n.toLowerCase());
   if(ex&&ex[0]===outId){ toast('The sub needs a different name.'); return; }
   if(ex&&hereIds(s).includes(ex[0])){ toast(`${n} is already playing today.`); return; }
   snap(); const id=idFor(n), f=lockedCount(s);
+  if(ev) setEmail(id,(ev.match(EMAIL_RE)||[''])[0]);
   if(!s.players.includes(id)) s.players.push(id);
   s.out=s.out.filter(x=>x!==id); if(!s.out.includes(outId)) s.out.push(outId);
   s.subs=s.subs||{}; s.subs[id]=outId;
@@ -2453,7 +2465,7 @@ document.addEventListener('change',e=>{
   if(t.id==='startDate'){ if(!t.value) return; season().startDate=t.value; userPicked=false; sel=null; saveCfg(); render(); return; }
   if(t.id==='seasonName'){ const v=t.value.trim(); if(!v){ render(); return; } season().name=v; saveCfg(); render(); return; }
   if(t.id==='start'){ cfg.startTime=t.value||'09:00'; saveCfg(); render(); return; }
-  if(t.dataset&&t.dataset.email){ const v=t.value.trim(); if(v&&!EMAIL_RE.test(v)){ toast('That email doesn’t look right.'); return; } setEmail(t.dataset.email,(v.match(EMAIL_RE)||[''])[0]); saveCfg(); t.classList.toggle('missing',!v); toast(v?'Email saved':'Email removed'); return; }
+  if(t.dataset&&t.dataset.email){ const v=t.value.trim(); if(v&&!EMAIL_RE.test(v)){ toast('That email doesn’t look right.'); return; } setEmail(t.dataset.email,(v.match(EMAIL_RE)||[''])[0]); saveCfg(); t.classList.toggle('missing',!v&&!t.dataset.optional); toast(v?'Email saved':'Email removed'); return; }
   if(t.id==='inviteCode'){ cfg.invite=Object.assign({},cfg.invite,{code:t.value.trim()}); saveCfg(); render(); return; }
   if(t.id==='regFileIn'){ const f=t.files&&t.files[0]; t.value=''; if(f) importNamesFile(f); return; }
   if(t.id==='restoreFile'){ const f=t.files&&t.files[0]; t.value=''; if(!f) return;
@@ -2467,7 +2479,7 @@ document.addEventListener('keydown',e=>{
   if(e.target.id==='late'){ e.preventDefault(); addLate(); }
   else if(e.target.id==='newSub'){ e.preventDefault(); const b=document.querySelector('[data-act="addSub"]'); if(b) b.click(); }
   else if(e.target.id==='newPlayer'){ e.preventDefault(); const b=document.querySelector('[data-act="addPlayer"]'); if(b) b.click(); }
-  else if(e.target.id==='subName'){ e.preventDefault(); subIn(); }
+  else if(e.target.id==='subName'||e.target.id==='subEmail'){ e.preventDefault(); subIn(); }
   else if(e.target.classList&&e.target.classList.contains('score')){ e.preventDefault(); e.target.blur(); }
 });
 
