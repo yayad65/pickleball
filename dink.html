@@ -10,6 +10,8 @@
 <meta name="theme-color" content="#3D8279">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script src="firebase-config.js"></script>
+<script src="cloud.js"></script>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Dink &amp; Drive</title>
 <script>window.__THEME='dink';document.documentElement.classList.add('dink');</script>
@@ -807,11 +809,11 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.05-1';
+const APP_VERSION='2026.12.05-3';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 let updateReady=false;
-let db=null, mode='loading', readOnly=false;
+let db=null, mode='loading', readOnly=false, account=null;
 let cfg=defaultCfg(), sessions={}, sel=null, userPicked=false;
 const ui={tab:'today',scope:'day',player:null,draft:{},season:null,open:null,form:null,confirm:null,pick:{},pickSubs:{},pickFor:{},pickMode:false,editList:false,timer:null,wstep:0};
 let restoreData=null, restoreInfo='';
@@ -911,6 +913,12 @@ async function flush(path,retried){
   busy[path]=false;
   if(pend[path]) flush(path); else if(!Object.keys(pend).length) setSync('Saved');
 }
+/* Remove a record from the shared league (shared mode only). Cancels any save still waiting for it. */
+function cloudDelete(path){
+  if(mode!=='db'||readOnly||!db) return;
+  clearTimeout(timers[path]); delete pend[path];
+  db.doc(path).delete().catch(()=>setSync('Not saved. Check connection.',true));
+}
 const saveCfg=()=>queueWrite('league/config',cfg);
 const saveSession=()=>{ const s=sess(); queueWrite('sessions/'+s.date,s); availChanged(s.date); };
 
@@ -918,7 +926,7 @@ let toastT, undoBuf=null;
 function toast(msg,undoable){ const t=$('#toast'); t.innerHTML=esc(msg)+(undoable&&undoBuf?' <button type="button" data-act="undo">Undo</button>':''); t.classList.toggle('act',!!(undoable&&undoBuf)); t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>{ t.classList.remove('show','act'); },undoable&&undoBuf?6000:2600); }
 function snap(){ undoBuf={sel, s:sessions[sel]?clone(sessions[sel]):null, cfg:clone(cfg), round:ui.round}; }
 function doUndo(){ if(!undoBuf) return; const u=undoBuf; undoBuf=null; if(u.s) sessions[u.sel]=u.s; else delete sessions[u.sel]; cfg=u.cfg; sel=u.sel; ui.round=u.round;
-  saveCfg(); if(sessions[sel]) saveSession(); else saveLocal(); $('#toast').classList.remove('show','act'); render(); toast('Undone'); }
+  saveCfg(); if(sessions[sel]) saveSession(); else { saveLocal(); cloudDelete('sessions/'+sel); } $('#toast').classList.remove('show','act'); render(); toast('Undone'); }
 
 /* ---------- icons ---------- */
 const IC={
@@ -1552,7 +1560,7 @@ function viewSetup(){
       ${regs.length?`<span class="note">${regs.length} regular player${regs.length===1?'':'s'}</span>`:''}
       ${regs.length&&!ro?`<details class="more"${ui.regDraft?' open':''}><summary>Paste a list or open a file</summary>${listBox()}</details>`:''}</section>
     ${ro?'':inviteCard(regs)}`;
-  const P3=`    ${mode==='local'&&/^https?:$/.test(location.protocol)?`<section class="card"><h2 style="font-size:20px">App look</h2><p class="note">All looks use the same saved data.</p>
+  const P3=`    ${mode!=='loading'&&/^https?:$/.test(location.protocol)?`<section class="card"><h2 style="font-size:20px">App look</h2><p class="note">All looks use the same saved data.</p>
       <div class="lookswitch">
         <a class="lookopt" href="index.html"${THEME==='paper'?' aria-current="true"':''}><span class="sw"><i style="background:#22408E"></i><i style="background:#E6B12A"></i></span>Paper Studio</a>
         <a class="lookopt" href="dink.html"${THEME==='dink'?' aria-current="true"':''}><span class="sw"><i style="background:#458F86"></i><i style="background:#F3F7F6;border:1px solid #C9D8D5"></i></span>Dink &amp; Drive</a>
@@ -1560,7 +1568,13 @@ function viewSetup(){
       </div></section>`:''}`;
   const P4=`    ${mode==='local'?`<section class="card"><h2 style="font-size:20px">Backup</h2><p class="note">Your sessions are saved on this device only. Save a backup after each week so you can restore it if this app's data is ever cleared.</p>
       <div class="row2"><button type="button" class="btn ghost" data-act="backup">Save backup</button><button type="button" class="btn ghost" data-act="restore">Restore</button></div>
-      ${restoreData?`<div class="confirm"><span>${esc(restoreInfo)}</span><div class="row2"><button type="button" class="btn danger" data-act="restoreYes">Replace with backup</button><button type="button" class="btn ghost small" data-act="restoreNo">Cancel</button></div></div>`:''}</section>`:''}`;
+      ${restoreData?`<div class="confirm"><span>${esc(restoreInfo)}</span><div class="row2"><button type="button" class="btn danger" data-act="restoreYes">Replace with backup</button><button type="button" class="btn ghost small" data-act="restoreNo">Cancel</button></div></div>`:''}</section>`
+    :mode==='db'&&account?`<section class="card"><h2 style="font-size:20px">Account &amp; backup</h2><p class="note">Signed in as <b>${esc(account.email||'')}</b>${account.role==='owner'?' (owner)':ro?' (view only)':''}. The league is saved online and stays the same on every signed-in phone and computer.</p>
+      ${account.manageAccess?'<button type="button" class="btn" data-act="manageAccess">Manage who has access</button>':''}
+      ${ro?'':`<p class="note">Save a backup now and then as a spare copy. Restore replaces the online league for everyone.</p>
+      <div class="row2"><button type="button" class="btn ghost" data-act="backup">Save backup</button><button type="button" class="btn ghost" data-act="restore">Restore</button></div>
+      ${restoreData?`<div class="confirm"><span>${esc(restoreInfo)}</span><div class="row2"><button type="button" class="btn danger" data-act="restoreYes">Replace online league</button><button type="button" class="btn ghost small" data-act="restoreNo">Cancel</button></div></div>`:''}`}
+      <button type="button" class="btn ghost" data-act="signOut">Sign out</button></section>`:''}`;
   if(!setting&&!ro) return setupTabs({S,regs,opts,dayBtns,weeks,dis,delOK,P2,P4,listBox});
   const steps=[[setting?'Game days & weeks':'Session',P1,setting?'Days':'Session',IC.cal],['Courts & timing',P2,'Courts',IC.court],['Regular players',PR,'Players',IC.people]];
   if(!setting){ if(P3.trim()) steps.push(['App look',P3,'Look',IC.palette]); if(P4.trim()) steps.push(['Backup',P4,'Backup',IC.save]); }
@@ -2387,7 +2401,11 @@ document.addEventListener('click',e=>{
     case 'backup': saveBackup(); return;
     case 'restore': $('#restoreFile').click(); return;
     case 'restoreNo': restoreData=null; render(); return;
-    case 'restoreYes': cfg=migrate(clone(restoreData.cfg)); sessions=clone(restoreData.sessions); restoreData=null; ui.season=null; sel=null; userPicked=false; ui.draft={}; saveLocal(); render(); toast('Backup restored'); return;
+    case 'restoreYes': { const before=Object.keys(sessions); cfg=migrate(clone(restoreData.cfg)); sessions=clone(restoreData.sessions||{}); restoreData=null; ui.season=null; sel=null; userPicked=false; ui.draft={}; saveLocal();
+      if(mode==='db'&&!readOnly){ queueWrite('league/config',cfg); for(const id of Object.keys(sessions)) queueWrite('sessions/'+id,sessions[id]); for(const id of before) if(!sessions[id]) cloudDelete('sessions/'+id); }
+      render(); toast('Backup restored'); return; }
+    case 'manageAccess': if(account&&account.manageAccess) account.manageAccess(); return;
+    case 'signOut': if(Object.keys(pend).length||Object.values(busy).some(Boolean)){ toast('Still saving. Try again in a moment.'); return; } if(account&&account.signOut) account.signOut(); return;
   }
 });
 document.addEventListener('input',e=>{
@@ -2455,7 +2473,7 @@ function hideSplash(){ const sp=document.getElementById('splash'); if(!sp||sp.cl
   let d=null,u=null;
   try{ [d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]); }catch(e){}
   if(!d){ startLocal(); return; }
-  db=d; mode='db';
+  db=d; mode='db'; account=u||null;
   if(u&&u.can){ try{ if(await u.can('data.write')===false) readOnly=true; }catch(e){} }
   let gotCfg=false,gotSess=false;
   const loadTimer=setTimeout(()=>{ if(!(gotCfg&&gotSess)) setSync('Can’t reach saved data yet',true); },10000);

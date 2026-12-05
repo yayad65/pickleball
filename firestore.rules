@@ -1,0 +1,71 @@
+rules_version = '2';
+
+// Who can see and change the pickleball league. Google checks these on its servers for every
+// read and write, so they hold even if someone edits the app in their own browser.
+//
+// The access list is one record per person in the `access` collection:
+//   access/<email in lower case>  { role: "owner" }    editor powers, plus managing the access list
+//   access/<email in lower case>  { role: "editor" }   can see and change the league
+//   access/<email in lower case>  { role: "viewer" }   can see the league, change nothing
+// Owners manage the list in the app (Setup > Account & backup > Manage who has access). The first
+// owners are added in the Firebase console (Firestore > Data > access), which these rules don't limit.
+// Safety: an owner can't change or remove their own record, so the league never runs out of owners.
+//
+// Tests: tests/rules.test.mjs (run `npm test` in tests/, needs the Firestore emulator).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
+    }
+    function me() { return request.auth.token.email.lower(); }
+    function access() { return /databases/$(database)/documents/access/$(me()); }
+    function role() { return signedIn() && exists(access()) ? get(access()).data.get('role', '') : ''; }
+    function isOwner() { return role() == 'owner'; }
+    function canRead() { return role() in ['owner', 'editor', 'viewer']; }
+    function canWrite() { return role() in ['owner', 'editor']; }
+    // A saved record must be a plain map under Firestore's 1 MiB limit; the app writes whole records.
+    function sane() { return request.resource.data is map && request.resource.data.size() < 200; }
+
+    // An access record written from the app: the ID is a lower-case email, the role is one of the
+    // three, and it records which owner wrote it. Nothing else is stored.
+    function validEmailId(who) {
+      return who == who.lower() && who.size() <= 254 && who.matches('^[^@/\\s]+@[^@/\\s]+[.][^@/\\s]+$');
+    }
+    function validAccess() {
+      return request.resource.data.keys().hasOnly(['role', 'addedBy'])
+        && request.resource.data.role in ['owner', 'editor', 'viewer']
+        && request.resource.data.addedBy == me();
+    }
+
+    match /access/{who} {
+      // Everyone may read their own record (how the app learns its role); owners may read all of them.
+      allow get: if signedIn() && (who == me() || isOwner());
+      allow list: if isOwner();
+      // Owners add people and change roles, but never their own record.
+      allow create, update: if isOwner() && who != me() && validEmailId(who) && validAccess();
+      allow delete: if isOwner() && who != me();
+    }
+
+    // League settings, roster and seasons: one record.
+    match /league/config {
+      allow read: if canRead();
+      allow create, update: if canWrite() && sane();
+      allow delete: if false;
+    }
+
+    // One record per game day, named by its date (2026-12-09).
+    match /sessions/{day} {
+      allow read: if canRead();
+      allow create, update: if canWrite() && sane() && day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+      allow delete: if canWrite();
+    }
+
+    // Anything else is closed.
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}

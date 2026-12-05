@@ -25,6 +25,8 @@ def site(s,title,color):
 <meta name="theme-color" content="{color}">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script src="firebase-config.js"></script>
+<script src="cloud.js"></script>
 <style>:root{{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}body{{margin:0}}img{{max-width:100%}}[hidden]{{display:none!important}}</style>
 '''
     s=s.replace('<meta name="claude:viewport-fit-sides" content="cover">\n','')
@@ -39,4 +41,6 @@ eng=src[src.index('/*ENGINE*/'):src.index('/*END*/')]
 kp=open(os.path.join(HERE,'keeper.html'),encoding='utf-8').read()
 assert '/*ENGINE*/' in kp
 open(os.path.join(OUT,'keeper.html'),'w',encoding='utf-8').write(kp.replace('/*ENGINE*/',eng,1))
+# Shared, synced league through Firebase (see cloud.js and firestore.rules): copied as is.
+open(os.path.join(OUT,'cloud.js'),'w',encoding='utf-8').write(open(os.path.join(HERE,'cloud.js'),encoding='utf-8').read())
 print('built')

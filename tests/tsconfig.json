@@ -1,0 +1,23 @@
+{
+  // TypeScript checks the JavaScript (no conversion, no build step): `npm run typecheck` in tests/.
+  // The Firebase addresses cloud.js loads from Google's CDN are mapped to the same version's types,
+  // installed here as the `firebase` package (13.4.0, matching the CDN files).
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "target": "es2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "types": [],
+    "skipLibCheck": true,
+    "paths": {
+      "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js": ["./node_modules/firebase/app"],
+      "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js": ["./node_modules/firebase/auth"],
+      "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js": ["./node_modules/firebase/firestore"]
+    }
+  },
+  "files": ["../src/cloud.js", "./types/globals.d.ts"]
+}
