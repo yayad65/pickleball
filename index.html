@@ -75,6 +75,13 @@ main{max-width:560px;margin:0 auto;padding-block:16px calc(var(--navh) + 28px + 
 .court{background:var(--blue-soft);border-radius:14px;padding:10px 10px 12px;display:grid;gap:8px}
 .courthead{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .courthead .hint{flex:1;text-align:right}
+.swapbtn{justify-self:start;min-height:36px;padding:0 12px;border:0;background:none;color:var(--blue);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.swapbox{display:grid;gap:8px;padding:12px;border-radius:14px;background:var(--surface);border:1px solid var(--edge)}
+.swapbox b{font-size:16px}
+.swaplbl{font-size:13px;font-weight:700;color:var(--muted);margin-top:2px}
+.swapchips{display:flex;flex-wrap:wrap;gap:8px}
+.swapchip{min-height:44px;padding:0 16px;border:1px solid var(--edge);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.swapcancel{justify-self:start;min-height:40px;padding:0 14px;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .tiebtn{flex:none;min-height:36px;padding:0 14px;border:1px solid var(--edge);border-radius:999px;background:var(--surface);color:var(--muted);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
 .tiebtn.on{background:var(--gold,#E6B12A);border-color:transparent;color:#1C2440}
 .tietag{flex:none;font-size:13px;font-weight:800;color:#6B5200;background:#FFF4D6;border-radius:999px;padding:3px 10px}
@@ -807,7 +814,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.05-1';
+const APP_VERSION='2026.12.09-1';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 let updateReady=false;
@@ -978,7 +985,21 @@ function courtHTML(s,ri,ci,g,editable,to,target){
     for(let n=0;n<=top;n++) b+=`<button type="button" class="qk" data-quick="${n}" data-r="${ri}" data-g="${ci}" data-s="${k}">${n}</button>`;
     return `<div class="quick" role="group" aria-label="Losing team's score">${b}</div>`; };
   const tieB= editable?`<button type="button" class="tiebtn${g.tie?' on':''}" data-tie="1" data-r="${ri}" data-g="${ci}" aria-pressed="${!!g.tie}">${g.tie?'✓ Tie':'Tie'}</button>`: (scored(g)&&isTie(g)?'<span class="tietag">Tie</span>':'');
-  return `<div class="court${g.tie?' tied':''}"><div class="courthead"><span class="cl">Court ${ci+1}</span>${hint?`<span class="hint">${hint}</span>`:''}${tieB}</div>${side(g.a,'sa',g.sa)}${quick('sa')}${editable?'':'<div class="net"></div>'}${side(g.b,'sb',g.sb)}${quick('sb')}</div>`;
+  return `<div class="court${g.tie?' tied':''}"><div class="courthead"><span class="cl">Court ${ci+1}</span>${hint?`<span class="hint">${hint}</span>`:''}${tieB}</div>${side(g.a,'sa',g.sa)}${quick('sa')}${editable?'':'<div class="net"></div>'}${side(g.b,'sb',g.sb)}${quick('sb')}${editable?swapPanel(s,ri,ci,g):''}</div>`;
+}
+/* Swap one player in one game for this round only (someone leaves mid-round, a sit-out steps in).
+   Later rounds stay as they are; mark someone Out on the Players tab to rebuild the rounds still to play. */
+function swapPanel(s,ri,ci,g){
+  const U=ui.swap;
+  if(!U||U.r!==ri||U.g!==ci) return `<button type="button" class="swapbtn" data-swap="open" data-r="${ri}" data-g="${ci}">⇄ Swap a player for this round</button>`;
+  const R=s.rounds[ri];
+  const chips=(ids,key)=>`<div class="swapchips">${ids.map(id=>`<button type="button" class="swapchip" data-${key}="${esc(id)}" data-r="${ri}" data-g="${ci}">${esc(nameOf(id))}</button>`).join('')}</div>`;
+  if(!U.out) return `<div class="swapbox"><b>Who’s leaving this game?</b>${chips([...g.a,...g.b],'swapout')}<button type="button" class="swapcancel" data-swap="cancel">Cancel</button></div>`;
+  const others=[]; R.games.forEach((x,k)=>{ if(k!==ci) others.push(...x.a,...x.b); });
+  const inRound=new Set([...R.games.flatMap(x=>[...x.a,...x.b]),...R.sits]);
+  const extra=hereIds(s).filter(id=>!inRound.has(id));
+  const grp=(t,ids)=>ids.length?`<span class="swaplbl">${t}</span>${chips(ids,'swapin')}`:'';
+  return `<div class="swapbox"><b>Who plays for ${esc(nameOf(U.out))} in Round ${ri+1}?</b>${grp('Sitting out this round',R.sits)}${grp('From the other court (they trade places)',others)}${grp('Here, not in this round',extra)}${R.sits.length+others.length+extra.length?'':'<p class="mini">No one else is free this round.</p>'}<button type="button" class="swapcancel" data-swap="cancel">Cancel</button></div>`;
 }
 const sitHTML=(s,R)=>R.sits.length?`<p class="sit">Sitting out: <b>${R.sits.map(x=>nmHtml(s,x)).join(', ')}</b></p>`:'';
 function emptyWeek(){
@@ -1042,7 +1063,7 @@ function timerPause(){ const T=ui.timer; if(!T) return; if(T.paused!=null){ T.en
 function startTick(){ clearInterval(tick); tick=setInterval(()=>{ const T=ui.timer; if(!T){ clearInterval(tick); return; } if(T.paused!=null) return;
   const left=T.end-Date.now(), el=document.getElementById('tmr'); if(el) el.textContent=fmtT(left);
   if(left<=0&&!T.rang){ T.rang=true; clearInterval(tick); beep(); try{ navigator.vibrate&&navigator.vibrate([300,150,300]); }catch(e){} try{ wake&&wake.release(); }catch(e){} toast(`Time! Round ${T.round+1} is over.`); render(); } },500); }
-function goRound(k,dir){ const s=sess(); const N=s.rounds.length; if(!N) return; k=Math.max(0,Math.min(N-1,k)); const cur= ui.round==null?Math.min(firstOpen(s),N-1):ui.round; if(k===cur) return; ui.slide= dir|| (k>cur?'left':'right'); const d2=ui.slide==='left'?1:-1; cardTurn(d2,()=>{ ui.round=k; render(); centerRail(); }); }
+function goRound(k,dir){ ui.swap=null; const s=sess(); const N=s.rounds.length; if(!N) return; k=Math.max(0,Math.min(N-1,k)); const cur= ui.round==null?Math.min(firstOpen(s),N-1):ui.round; if(k===cur) return; ui.slide= dir|| (k>cur?'left':'right'); const d2=ui.slide==='left'?1:-1; cardTurn(d2,()=>{ ui.round=k; render(); centerRail(); }); }
 function centerRail(){ const r=document.getElementById('rail'); const c=r&&r.querySelector('.sel'); if(c) r.scrollLeft=c.offsetLeft-r.clientWidth/2+c.clientWidth/2; }
 function tally(list){
   const m={}, seq={}, part={}, wk={}, sits={};
@@ -1758,6 +1779,7 @@ const HELP_USE=`
 <section><h3>On game day</h3><ol>
 <li><b>Players</b>: mark everyone <b>Here</b> or <b>Out</b>, then build the schedule. To mix the pairings again, tap <b>Reshuffle</b> under the list (rounds with scores stay).</li>
 <li><b>Rounds</b>: tap the winning team, then the losing score. If time runs out level, tap <b>Tie</b>. Use the round timer, then <b>Save &amp; go</b> to the next round.</li>
+<li>Someone leaves mid-round? Tap <b>⇄ Swap a player for this round</b> under that court, pick who left, then who steps in. Only that round changes; mark them Out on the Players tab to rebuild the rounds still to play.</li>
 <li>Late arrival or a sub mid-session: use <b>Late arrival</b> or <b>Swap in a sub</b> on the Players tab. Only unplayed rounds change.</li>
 <li>Add or remove a round at the bottom of Rounds if you finish early or need one more.</li></ol></section>
 <section><h3>Results</h3><ul>
@@ -2277,6 +2299,15 @@ document.addEventListener('click',e=>{
   if(d.rnd!=null){ goRound(+d.rnd); return; }
   if(d.rstep){ const s=sess(), cur= ui.round==null?Math.min(firstOpen(s),s.rounds.length-1):ui.round; goRound(cur+(+d.rstep), +d.rstep>0?'left':'right'); return; }
   if(d.quick!=null){ setScore(+d.r,+d.g,d.s,+d.quick); render(); return; }
+  if(d.swap){ ui.swap= d.swap==='open' ? {r:+d.r,g:+d.g,out:null} : null; render(); return; }
+  if(d.swapout){ if(ui.swap) ui.swap.out=d.swapout; render(); return; }
+  if(d.swapin){ const s=sess(), R=s.rounds[+d.r], g=R&&R.games[+d.g], X=ui.swap&&ui.swap.out, Y=d.swapin; if(!g||!X||X===Y) return; snap();
+    const put=(t,a,b)=>{ const i=t.indexOf(a); if(i>=0) t[i]=b; };
+    const og=R.games.find((x,k)=>k!==+d.g&&(x.a.includes(Y)||x.b.includes(Y)));
+    if(og){ put(og.a,Y,X); put(og.b,Y,X); }
+    else { R.sits=R.sits.filter(z=>z!==Y); if(!R.sits.includes(X)) R.sits.push(X); }
+    put(g.a,X,Y); put(g.b,X,Y);
+    ui.swap=null; saveSession(); render(); toast(`${nameOf(Y)} plays for ${nameOf(X)} in Round ${+d.r+1} only.`,true); return; }
   if(d.tie){ const s=sess(), R=s.rounds[+d.r], g=R&&R.games[+d.g]; if(!g) return; if(g.tie){ g.tie=false; g.sa=null; g.sb=null; } else { g.tie=true; const v=(g.sa!=null&&g.sb!=null&&g.sa===g.sb)?g.sa:null; g.sa=v; g.sb=v; } saveSession(); render(); return; }
   if(d.win){ const s=sess(), R=s.rounds[+d.r], g=R&&R.games[+d.g]; if(!g) return; if(g.tie){ g.tie=false; g.sa=null; g.sb=null; } const k=d.win, o=k==='sa'?'sb':'sa', T=targetOf(R);
     const isWin= g[k]!=null && (g[o]==null ? g[k]>=T : g[k]>g[o]);
