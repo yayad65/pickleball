@@ -814,7 +814,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.09-1';
+const APP_VERSION='2026.12.14-1';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 let updateReady=false;
@@ -842,6 +842,9 @@ const planDates=S=>seasonPlan(S).filter(r=>r.week).flatMap(r=>r.dates.map(date=>
 const seasonEnd=S=>{ const L=planDates(S); return L.length?L[L.length-1].date:S.startDate; };
 function defaultSeason(){ const t=todayISO(), L=seasonsSorted(); return L.find(S=>t<=seasonEnd(S)&&t>=addDays(S.startDate,-7)) || L.filter(S=>S.startDate<=t).pop() || L[0]; }
 function season(){ return cfg.seasons.find(x=>x.id===ui.season) || defaultSeason(); }
+/* The session a game day belongs to (the latest-starting session that plans it), and running code as if that session were selected. */
+function seasonOfDate(d){ const L=seasonsSorted().filter(S=>planDates(S).some(x=>x.date===d)); return L.length?L[L.length-1]:season(); }
+function withSeason(S,fn){ const k=ui.season; ui.season=S.id; try{ return fn(); } finally{ ui.season=k; } }
 const sid=x=>x.seasonId||cfg.seasons[0].id;
 const inSeason=x=>sid(x)===season().id;
 const seasonWeeks=()=>Object.values(sessions).filter(inSeason);
@@ -1321,7 +1324,7 @@ function loadReplies(d,force){
 }
 /* approve the emails for the next game day without leaving the app */
 ui.mail=ui.mail||null;
-function nextMailDay(){ const t=todayISO(); const d=planDates(season()).map(x=>x.date).find(x=>x>t); return d||''; }
+function nextMailDay(){ const t=todayISO(); return cfg.seasons.flatMap(S=>planDates(S).map(x=>x.date)).filter(x=>x>t).sort()[0]||''; }
 function sheetCall(body){
   const m=((cfg.invite&&cfg.invite.code)||'').match(/^(https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec)\?k=([\w]+)$/);
   if(!m) return Promise.reject(new Error('no code'));
@@ -1392,13 +1395,20 @@ function availChanged(d){
 async function syncInvites(quiet){
   const code=(cfg.invite&&cfg.invite.code)||''; const m=code.match(/^(https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec)\?k=([\w]+)$/);
   if(!m){ if(!quiet) toast('That connection code doesn’t look right. Copy it again from the Sheet.'); return; }
-  const S=season(), regs=regularsOf(S), [h,mi]=(cfg.startTime||'09:00').split(':').map(Number);
-  const today=todayISO(), avail={}; planDates(S).forEach(({date})=>{ if(date>=today){ const a=availFor(date); if(a) avail[date]=a; } });
-  const body={api:'sync',k:m[2],url:m[1],players:regs.map(id=>({name:nameOf(id),email:emailOf(id)})),dates:planDates(S).map(x=>x.date),avail,courts:cfg.courts,startTime:`${h%12||12}:${String(mi).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+  /* Every session with game days still to come goes to the Sheet. Each player carries the game days of their own session(s),
+     so each day's invites and reminders go only to that day's session's players. */
+  const [h,mi]=(cfg.startTime||'09:00').split(':').map(Number), today=todayISO(), avail={}, dates=[], byId={};
+  const up=cfg.seasons.filter(S=>planDates(S).some(x=>x.date>=today));
+  (up.length?up:[season()]).forEach(S=>{
+    const ds=planDates(S).map(x=>x.date).filter(d=>d>=today&&seasonOfDate(d).id===S.id);
+    ds.forEach(d=>{ if(!dates.includes(d)) dates.push(d); const a=withSeason(S,()=>availFor(d)); if(a) avail[d]=a; });
+    regularsOf(S).forEach(id=>{ (byId[id]=byId[id]||[]).push(...ds); });
+  });
+  const body={api:'sync',k:m[2],url:m[1],players:Object.keys(byId).map(id=>({name:nameOf(id),email:emailOf(id),days:[...new Set(byId[id])].sort()})),dates:dates.sort(),avail,courts:cfg.courts,startTime:`${h%12||12}:${String(mi).padStart(2,'0')} ${h<12?'AM':'PM'}`};
   try{ const r=await fetch(m[1],{method:'POST',body:JSON.stringify(body),redirect:'follow'}); const j=await r.json();
     if(!j.ok){ toast(j.error||'The Sheet didn’t accept that.'); return; }
     cfg.invite.synced=new Date().toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}); saveCfg(); loadMailDay(true); if(ui.tab==='setup') render();
-    if(!quiet) toast(`Sent ${j.players} players and ${j.dates} game days.${j.noEmail&&j.noEmail.length?` No email for ${j.noEmail.length}.`:''}${j.testMode?' Test mode is on.':''}`);
+    if(!quiet) toast(`Sent ${j.players} players for ${(up.length||1)} session${(up.length||1)===1?'':'s'}. Each game day emails only its own session’s players.${j.noEmail&&j.noEmail.length?` No email for ${j.noEmail.length}.`:''}${j.testMode?' Test mode is on.':''}`);
   }catch(e){ if(!quiet) toast('Couldn’t reach the Sheet. Check the connection code and try again.'); }
 }
 function setSubFor(id,reg){ const fm=pickFor(); Object.keys(fm).forEach(k=>{ if(fm[k]===reg&&k!==id) delete fm[k]; }); if(reg){ fm[id]=reg; const pk=pickSet(), i=pk.indexOf(reg); if(i>=0) pk.splice(i,1); } else delete fm[id]; }
@@ -1646,7 +1656,7 @@ function goSub(k){ const list=setupSubs(), cur=(ui.ssub||{})[ui.stab||'schedule'
 function nextGameCard(){
   loadMailDay(); const M=ui.mail, d=nextMailDay(); if(!d) return '<section class="card"><p class="note">No more game days in this session.</p></section>';
   loadReplies(d);
-  const map=((ui.replies[d]||{}).map)||{}, vals=Object.values(map), av=availFor(d)||{};
+  const map=((ui.replies[d]||{}).map)||{}, vals=Object.values(map), av=withSeason(seasonOfDate(d),()=>availFor(d))||{};
   const nIn=vals.filter(v=>v==='in'||v==='told').length, nNone=vals.filter(v=>v==='').length, nSub=(av.subs||[]).length;
   return `<section class="card"><h2 style="font-size:20px;margin:0">${esc(fmtDate(d,{weekday:'long',month:'long',day:'numeric'}))}</h2>
       <div class="counts"><div class="c-in"><b>${nIn}</b><span>coming</span></div><div><b>${nSub}</b><span>sub${nSub===1?'':'s'}</span></div><div class="c-none"><b>${nNone}</b><span>no reply</span></div></div>
@@ -1659,12 +1669,13 @@ function nextGameCard(){
    The app sends that day's players and rounds to the Sheet and gets a link (keeper.html). The stand-in's
    scores are saved in the Sheet as they go; "Load scores" brings them into that day here. */
 ui.keep=ui.keep||{};
-function keeperDays(){ const t=todayISO(), K=cfg.keeper||{}, L=planDates(season()).map(x=>x.date).filter(d=>d>=t||K[d]);
+function keeperDays(){ const t=todayISO(), K=cfg.keeper||{}, L=[...new Set(cfg.seasons.flatMap(S=>planDates(S).map(x=>x.date)))].filter(d=>d>=t||K[d]);
   Object.keys(K).forEach(d=>{ if(!L.includes(d)) L.push(d); }); return L.sort(); }
 function keeperDay(){ const L=keeperDays(), K=cfg.keeper||{};
   if(ui.keepDay&&L.includes(ui.keepDay)) return ui.keepDay;
   const open=L.filter(d=>K[d]&&!K[d].loaded); return ui.keepDay= open[0] || L.find(d=>d>=todayISO()) || L[L.length-1] || ''; }
-function keeperSetup(d,who){
+function keeperSetup(d,who){ return withSeason(seasonOfDate(d),()=>keeperSetup0(d,who)); }
+function keeperSetup0(d,who){
   const S=season(), regs=regularsOf(S), x0=sessions[d], x=x0&&inSeason(x0)&&(x0.players||[]).length?x0:null;
   let players, here, subs={};
   if(x){ players=x.players.slice(); regs.forEach(id=>{ if(!players.includes(id)) players.push(id); }); here=hereIds(x); subs=x.subs||{}; }
@@ -1699,7 +1710,7 @@ function keeperLoad(d){
   const D=ui.keep[d]&&ui.keep[d].data, K=D&&D.scores;
   if(!K||!(K.rounds||[]).length){ toast('No scores to load yet.'); return; }
   const x=sessions[d]; if(x&&(x.rounds||[]).some(hasScores)&&ui.confirm!=='keepLoad'){ ui.confirm='keepLoad'; render(); return; }
-  ui.confirm=null; sel=d; userPicked=true; snap();
+  ui.confirm=null; ui.season=seasonOfDate(d).id; sel=d; userPicked=true; snap();
   const s=sess(), regs=regularsOf(season()), map={};
   (K.added||[]).forEach(p=>{ map[p.id]=idFor(String(p.name||'').trim()||'Guest'); });
   const idm=id=>map[id]||id, here=(K.here||[]).map(idm), base=(s.players||[]).length?s.players.slice():regs.slice();
@@ -1729,7 +1740,7 @@ function keeperPane(){
   if(!code) return `<section class="card"><p class="note">Connect your Google Sheet first. The scorekeeper’s scores come back through it.</p><button type="button" class="btn" data-ssub="sheet">Connect the Sheet</button></section>`;
   const L=keeperDays(); if(!L.length) return '<section class="card"><p class="note">No game days left in this session.</p></section>';
   const d=keeperDay(), KK=cfg.keeper||{}, K=KK[d], U=ui.keep[d]||{}, D=U.data; if(K) keeperCheck(d);
-  const regs=regularsOf(season()), who=ui.keepWho!=null?ui.keepWho:((K&&K.who)||'');
+  const regs=regularsOf(seasonOfDate(d)), who=ui.keepWho!=null?ui.keepWho:((K&&K.who)||'');
   const top=`<div class="field"><label class="label" for="keepDay">Game day</label><select id="keepDay">${L.map(x=>`<option value="${x}"${x===d?' selected':''}>${esc(fmtDate(x,{weekday:'short',month:'short',day:'numeric'}))}${KK[x]?(KK[x].loaded?' · loaded':' · link made'):''}</option>`).join('')}</select></div>`;
   const whoSel=`<div class="field"><label class="label" for="keepWho">Who keeps score <span style="font-weight:400;color:var(--muted)">(optional)</span></label><select id="keepWho"><option value="">Not chosen yet</option>${regs.map(id=>`<option value="${id}"${id===who?' selected':''}>${esc(nameOf(id))}</option>`).join('')}</select></div>`;
   if(!K) return `<section class="card setcard">${top}
