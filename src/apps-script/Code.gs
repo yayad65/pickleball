@@ -12,7 +12,7 @@
 var TZ = 'America/New_York';
 var TABS = {
   Settings: [['Setting', 'Value']],
-  Players: [['Name', 'Email', 'Token', 'Active']],
+  Players: [['Name', 'Email', 'Token', 'Active', 'Game days']],
   Days: [['Date', 'Approved', 'Approval asked', 'Invite sent', 'Reminder 1 sent', 'Reminder 2 sent', 'Summary sent']],
   Replies: [['Date', 'Token', 'Name', 'Answer', 'When']],
   Marked: [['Date', 'Name', 'Status', 'Sub for']],
@@ -110,10 +110,13 @@ function niceDate(isoDate, opts) {
 }
 function players() {
   var rows = sheet('Players').getDataRange().getValues().slice(1);
-  return rows.map(function (r, i) { return { row: i + 2, name: String(r[0]).trim(), email: String(r[1]).trim(), token: String(r[2]), active: String(r[3]).toUpperCase() !== 'FALSE' }; })
+  return rows.map(function (r, i) { return { row: i + 2, name: String(r[0]).trim(), email: String(r[1]).trim(), token: String(r[2]), active: String(r[3]).toUpperCase() !== 'FALSE',
+      days: (r[4] instanceof Date ? cellISO(r[4]) : String(r[4] || '').replace(/^'/, '')).split(',').map(function (x) { return x.trim(); }).filter(Boolean) }; })
     .filter(function (p) { return p.name; });
 }
-function activePlayers() { return players().filter(function (p) { return p.active && p.email; }); }
+/* A player belongs to a game day when that day is in their "Game days" (their session's days). Blank = every day. */
+function onDay(p, d) { return !d || !p.days || !p.days.length || p.days.indexOf(d) >= 0; }
+function activePlayers(d) { return players().filter(function (p) { return p.active && p.email && onDay(p, d); }); }
 function gameDates() { return sheet('Days').getDataRange().getValues().slice(1).map(function (r) { return cellISO(r[0]); }).filter(Boolean); }
 function dayState(d) {
   var sh = sheet('Days'), rows = sh.getDataRange().getValues();
@@ -191,7 +194,7 @@ function playerEmail(p, d, kind) {
 }
 function sendBatch(d, kind) {
   var rs = replies(d), mk = marks(d), n = 0;
-  activePlayers().forEach(function (p) {
+  activePlayers(d).forEach(function (p) {
     if (mk.out[p.name]) return;
     if (mk.yes[p.name]) return;
     if (kind !== 'invite' && rs[p.token]) return;
@@ -201,7 +204,7 @@ function sendBatch(d, kind) {
 }
 function tally(d) {
   var rs = replies(d), mk = marks(d), out = { yes: [], no: [], marked: [], none: [], subs: mk.subs, told: {} };
-  players().filter(function (p) { return p.active; }).forEach(function (p) {
+  players().filter(function (p) { return p.active && onDay(p, d); }).forEach(function (p) {
     if (mk.out[p.name]) { out.marked.push(p.name); return; }
     var a = rs[p.token];
     if (!a && mk.yes[p.name]) { out.yes.push(p.name); out.told[p.name] = true; return; }
@@ -227,8 +230,8 @@ function sendSummary(d) {
   log('summary', me(), 'Summary ' + d);
 }
 function askApproval(d) {
-  var ev = String(setting('Event name')), ps = activePlayers();
-  var missing = players().filter(function (p) { return p.active && !p.email; }).map(function (p) { return p.name; });
+  var ev = String(setting('Event name')), ps = activePlayers(d);
+  var missing = players().filter(function (p) { return p.active && !p.email && onDay(p, d); }).map(function (p) { return p.name; });
   var html = wrap('<p>Tomorrow is <b>' + esc(ev) + '</b>, ' + esc(niceDate(d)) + '.</p>' +
     '<p>Nothing has been sent yet. Approve to email ' + ps.length + ' player' + (ps.length === 1 ? '' : 's') + ' the reply link at ' + hourText(setting('Invite at (hour)')) +
     ', with reminders at ' + hourText(setting('First reminder at (hour)')) + ' and ' + hourText(setting('Second reminder and summary at (hour)')) + ' to anyone who hasn\'t replied.</p>' +
@@ -382,7 +385,7 @@ function doPost(e) {
   if (b.k !== key()) return json({ ok: false, error: 'This connection code is wrong. Copy it again from the Sheet.' });
   if (b.api === 'kset') return json(keeperSet(b));
   if (b.api === 'kget') return json(keeperGet(b));
-  if (b.api === 'replies') { var d = String(b.d || ''); var t = tally(d), rs = replies(d), mk = marks(d), byName = {}; activePlayers().forEach(function (p) { byName[p.name] = mk.out[p.name] ? 'out' : (rs[p.token] || (mk.yes[p.name] ? 'told' : '')); }); return json({ ok: true, date: d, replies: byName, counts: { in: t.yes.length, out: t.no.length + t.marked.length, none: t.none.length, subs: t.subs.length } }); }
+  if (b.api === 'replies') { var d = String(b.d || ''); var t = tally(d), rs = replies(d), mk = marks(d), byName = {}; activePlayers(d).forEach(function (p) { byName[p.name] = mk.out[p.name] ? 'out' : (rs[p.token] || (mk.yes[p.name] ? 'told' : '')); }); return json({ ok: true, date: d, replies: byName, counts: { in: t.yes.length, out: t.no.length + t.marked.length, none: t.none.length, subs: t.subs.length } }); }
   if (b.api === 'day' || b.api === 'approve') {
     var dd = String(b.d || '');
     if (!dayState(dd)) return json({ ok: false, error: 'That game day is not on the list. Tap Update sheet first.' });
@@ -403,10 +406,12 @@ function doPost(e) {
     var list = (b.players || []).filter(function (p) { return p && p.name; }).slice(0, 60);
     var rows = list.map(function (p) {
       var em = String(p.email || '').trim(), old = byKey[(em || p.name).toLowerCase()] || byKey[String(p.name).toLowerCase()];
-      return [String(p.name).trim(), em, old && old.token ? old.token : Utilities.getUuid().replace(/-/g, '').slice(0, 16), 'TRUE'];
+      var days = (p.days || []).filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d); }).join(', ');
+      return [String(p.name).trim(), em, old && old.token ? old.token : Utilities.getUuid().replace(/-/g, '').slice(0, 16), 'TRUE', days ? "'" + days : ''];
     });
-    if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 4).clearContent();
-    if (rows.length) sh.getRange(2, 1, rows.length, 4).setValues(rows);
+    sh.getRange(1, 5).setValue('Game days');
+    if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 5).clearContent();
+    if (rows.length) sh.getRange(2, 1, rows.length, 5).setValues(rows);
     var ds = sheet('Days'), have = gameDates();
     (b.dates || []).filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d) && have.indexOf(d) < 0; }).forEach(function (d) { ds.appendRow(["'" + d, '', '', '', '', '', '']); });
     if (b.avail && typeof b.avail === 'object') {
