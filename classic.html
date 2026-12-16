@@ -320,6 +320,8 @@ span.yesbtn{display:inline-flex;align-items:center;cursor:default}
 .timer .tval{font-family:var(--display);font-size:46px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .timer.up{background:var(--red-soft)}
 .timer.up .tlabel,.timer.up .tval{color:var(--red)}
+.timer .btn.alarmstop,.timer .btn.alarmstop:hover{background:var(--red)!important;color:#fff!important;border:0;width:100%;min-height:64px;background:var(--red);font-size:22px}
+.timer .tvol{font-size:14px;color:var(--muted);text-align:center}
 .welcome{gap:14px}
 .welcome p{margin:0}
 .wlist{margin:0;padding-left:22px;display:grid;gap:6px}
@@ -813,7 +815,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.14-1';
+const APP_VERSION='2026.12.15-1';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 let updateReady=false;
@@ -1051,21 +1053,37 @@ function timerHTML(i){
   if(!T) return `<button type="button" class="btn ghost small" data-act="timerStart" data-r="${i}">${IC.clock}Start ${cfg.per}-minute round timer</button>`;
   const left=timerLeft(), up=left<=0;
   return `<div class="timer${up?' up':''}"><span class="tlabel">${up?'Time’s up':T.paused!=null?'Paused':'Time left'}</span><span class="tval" id="tmr">${up?'0:00':fmtT(left)}</span>
-    <div class="row2">${up?'':`<button type="button" class="btn ghost small" data-act="timerPause">${T.paused!=null?'Resume':'Pause'}</button>`}<button type="button" class="btn ghost small" data-act="timerReset"${up?' style="grid-column:1/-1"':''}>${up?'Clear':'Reset'}</button></div></div>`;
+    ${up&&ui.ringing?`<button type="button" class="btn alarmstop" data-act="alarmStop">Stop alarm</button>`:''}
+    <div class="row2">${up?'':`<button type="button" class="btn ghost small" data-act="timerPause">${T.paused!=null?'Resume':'Pause'}</button>`}<button type="button" class="btn ghost small" data-act="timerReset"${up?' style="grid-column:1/-1"':''}>${up?'Clear':'Reset'}</button></div>
+    ${up?'':`<span class="tvol">Turn the phone’s volume all the way up for the alarm</span>`}</div>`;
 }
-let audioCtx=null, tick=null, wake=null;
+let audioCtx=null, tick=null, wake=null, alarmEl=null, alarmUrl=null, alarmOff=null;
 function beep(){ try{ if(!audioCtx) return; [0,0.45,0.9].forEach(t=>{ const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.frequency.value=880; o.connect(g); g.connect(audioCtx.destination);
   g.gain.setValueAtTime(0.0001,audioCtx.currentTime+t); g.gain.exponentialRampToValueAtTime(0.4,audioCtx.currentTime+t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+t+0.35); o.start(audioCtx.currentTime+t); o.stop(audioCtx.currentTime+t+0.4); }); }catch(e){} }
+/* Loud alarm-clock sound (beep-beep-beep-beep at ~3 kHz), made once as a WAV and played through an <audio> element,
+   which still plays when the iPhone's ring switch is on silent. Rings until Stop, up to 30 seconds. */
+function alarmWav(){ const R=22050, N=R*4, x=new Int16Array(N); let ph=0;
+  for(let i=0;i<N;i++){ const c=(i/R)%1, on=Math.floor(c/0.13)<4&&(c%0.13)<0.085; ph+=2*Math.PI*2950/R;
+    const v=on?Math.sin(ph)+Math.sin(3*ph)/3+Math.sin(5*ph)/5:0; x[i]=Math.tanh(v*2.2)/Math.tanh(2.2)*0.98*32767; }
+  const b=new ArrayBuffer(44+N*2), d=new DataView(b), w=(o,t)=>{ for(let j=0;j<t.length;j++) d.setUint8(o+j,t.charCodeAt(j)); };
+  w(0,'RIFF'); d.setUint32(4,36+N*2,true); w(8,'WAVE'); w(12,'fmt '); d.setUint32(16,16,true); d.setUint16(20,1,true); d.setUint16(22,1,true);
+  d.setUint32(24,R,true); d.setUint32(28,R*2,true); d.setUint16(32,2,true); d.setUint16(34,16,true); w(36,'data'); d.setUint32(40,N*2,true);
+  new Int16Array(b,44).set(x); return URL.createObjectURL(new Blob([b],{type:'audio/wav'})); }
+function alarmReady(){ try{ alarmUrl=alarmUrl||alarmWav(); alarmEl=alarmEl||new Audio(); alarmEl.src=alarmUrl; alarmEl.muted=true;
+  const p=alarmEl.play(); p&&p.then(()=>{ alarmEl.pause(); alarmEl.currentTime=0; alarmEl.muted=false; }).catch(()=>{ alarmEl.muted=false; }); }catch(e){} }
+function alarmRing(){ ui.ringing=true; try{ alarmEl.muted=false; alarmEl.loop=true; alarmEl.currentTime=0; const p=alarmEl.play(); p&&p.catch(()=>beep()); }catch(e){ beep(); }
+  clearTimeout(alarmOff); alarmOff=setTimeout(alarmStop,30000); }
+function alarmStop(){ clearTimeout(alarmOff); try{ alarmEl&&alarmEl.pause(); alarmEl&&(alarmEl.loop=false); }catch(e){} if(ui.ringing){ ui.ringing=false; render(); } }
 function timerStart(i){
   try{ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)(); audioCtx.resume&&audioCtx.resume(); }catch(e){}
   try{ navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{ wake=w; }).catch(()=>{}); }catch(e){}
-  ui.timer={sel,round:i,end:Date.now()+cfg.per*60000,paused:null,rang:false}; startTick(); render();
+  alarmReady(); ui.timer={sel,round:i,end:Date.now()+cfg.per*60000,paused:null,rang:false}; startTick(); render();
 }
 function timerPause(){ const T=ui.timer; if(!T) return; if(T.paused!=null){ T.end=Date.now()+T.paused; T.paused=null; startTick(); } else { T.paused=T.end-Date.now(); } render(); }
 function startTick(){ clearInterval(tick); tick=setInterval(()=>{ const T=ui.timer; if(!T){ clearInterval(tick); return; } if(T.paused!=null) return;
   const left=T.end-Date.now(), el=document.getElementById('tmr'); if(el) el.textContent=fmtT(left);
-  if(left<=0&&!T.rang){ T.rang=true; clearInterval(tick); beep(); try{ navigator.vibrate&&navigator.vibrate([300,150,300]); }catch(e){} try{ wake&&wake.release(); }catch(e){} toast(`Time! Round ${T.round+1} is over.`); render(); } },500); }
-function goRound(k,dir){ ui.swap=null; const s=sess(); const N=s.rounds.length; if(!N) return; k=Math.max(0,Math.min(N-1,k)); const cur= ui.round==null?Math.min(firstOpen(s),N-1):ui.round; if(k===cur) return; ui.slide= dir|| (k>cur?'left':'right'); const d2=ui.slide==='left'?1:-1; cardTurn(d2,()=>{ ui.round=k; render(); centerRail(); }); }
+  if(left<=0&&!T.rang){ T.rang=true; clearInterval(tick); alarmRing(); try{ navigator.vibrate&&navigator.vibrate([300,150,300]); }catch(e){} try{ wake&&wake.release(); }catch(e){} toast(`Time! Round ${T.round+1} is over.`); render(); } },500); }
+function goRound(k,dir){ ui.swap=null; if(ui.timer&&ui.timer.rang) alarmStop(); const s=sess(); const N=s.rounds.length; if(!N) return; k=Math.max(0,Math.min(N-1,k)); const cur= ui.round==null?Math.min(firstOpen(s),N-1):ui.round; if(k===cur) return; ui.slide= dir|| (k>cur?'left':'right'); const d2=ui.slide==='left'?1:-1; cardTurn(d2,()=>{ ui.round=k; render(); centerRail(); }); }
 function centerRail(){ const r=document.getElementById('rail'); const c=r&&r.querySelector('.sel'); if(c) r.scrollLeft=c.offsetLeft-r.clientWidth/2+c.clientWidth/2; }
 function tally(list){
   const m={}, seq={}, part={}, wk={}, sits={};
@@ -1788,7 +1806,7 @@ const HELP_USE=`
 <li>Subs don’t get the automatic emails. Contact them yourself by email or text.</li></ul></section>
 <section><h3>On game day</h3><ol>
 <li><b>Players</b>: mark everyone <b>Here</b> or <b>Out</b>, then build the schedule. To mix the pairings again, tap <b>Reshuffle</b> under the list (rounds with scores stay).</li>
-<li><b>Rounds</b>: tap the winning team, then the losing score. If time runs out level, tap <b>Tie</b>. Use the round timer, then <b>Save &amp; go</b> to the next round.</li>
+<li><b>Rounds</b>: tap the winning team, then the losing score. If time runs out level, tap <b>Tie</b>. Use the round timer: when time is up a loud alarm rings (even with the phone on silent) until you tap <b>Stop alarm</b>, so turn the volume all the way up. Then <b>Save &amp; go</b> to the next round.</li>
 <li>Someone leaves mid-round? Tap <b>⇄ Swap a player for this round</b> under that court, pick who left, then who steps in. Only that round changes; mark them Out on the Players tab to rebuild the rounds still to play.</li>
 <li>Late arrival or a sub mid-session: use <b>Late arrival</b> or <b>Swap in a sub</b> on the Players tab. Only unplayed rounds change.</li>
 <li>Add or remove a round at the bottom of Rounds if you finish early or need one more.</li></ol></section>
@@ -2397,7 +2415,8 @@ document.addEventListener('click',e=>{
     case 'undo': doUndo(); return;
     case 'timerStart': timerStart(+d.r); return;
     case 'timerPause': timerPause(); return;
-    case 'timerReset': ui.timer=null; render(); return;
+    case 'timerReset': alarmStop(); ui.timer=null; render(); return;
+    case 'alarmStop': alarmStop(); return;
     case 'wNext': welcomeNext(); return;
     case 'wBack': ui.wstep=Math.max(0,(ui.wstep||0)-1); render(); return;
     case 'wSkip': cfg.onboarded=true; saveCfg(); render(); return;
