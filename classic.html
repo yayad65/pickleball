@@ -669,6 +669,7 @@ html .podium .pod.p1 .wl,html .podium .pod.p2 .wl,html .podium .pod.p3 .wl{color
 html .podium .pod.p1 small,html .podium .pod.p2 small,html .podium .pod.p3 small{color:#4F5663}
 html .podium .pod.p1 .prk{color:#8A6300} html .podium .pod.p2 .prk{color:#5C6378} html .podium .pod.p3 .prk{color:#7A4520}
 html .podium{overflow:visible}
+.cnums{flex-wrap:wrap}.cnum{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.cnum input{width:52px;min-height:40px;text-align:center;font-size:17px;padding:4px}
 </style>
 </head>
 <body>
@@ -823,7 +824,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.16-1';
+const APP_VERSION='2026.12.18-1';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 let updateReady=false;
@@ -997,7 +998,7 @@ function courtHTML(s,ri,ci,g,editable,to,target){
     for(let n=0;n<=top;n++) b+=`<button type="button" class="qk" data-quick="${n}" data-r="${ri}" data-g="${ci}" data-s="${k}">${n}</button>`;
     return `<div class="quick" role="group" aria-label="Losing team's score">${b}</div>`; };
   const tieB= editable?`<button type="button" class="tiebtn${g.tie?' on':''}" data-tie="1" data-r="${ri}" data-g="${ci}" aria-pressed="${!!g.tie}">${g.tie?'✓ Tie':'Tie'}</button>`: (scored(g)&&isTie(g)?'<span class="tietag">Tie</span>':'');
-  return `<div class="court${g.tie?' tied':''}"><div class="courthead"><span class="cl">Court ${ci+1}</span>${hint?`<span class="hint">${hint}</span>`:''}${tieB}</div>${side(g.a,'sa',g.sa)}${quick('sa')}${editable?'':'<div class="net"></div>'}${side(g.b,'sb',g.sb)}${quick('sb')}${editable?swapPanel(s,ri,ci,g):''}</div>`;
+  return `<div class="court${g.tie?' tied':''}"><div class="courthead"><span class="cl">${esc(courtName(sess(),ci))}</span>${hint?`<span class="hint">${hint}</span>`:''}${tieB}</div>${side(g.a,'sa',g.sa)}${quick('sa')}${editable?'':'<div class="net"></div>'}${side(g.b,'sb',g.sb)}${quick('sb')}${editable?swapPanel(s,ri,ci,g):''}</div>`;
 }
 /* Swap one player in one game for this round only (someone leaves mid-round, a sit-out steps in).
    Later rounds stay as they are; mark someone Out on the Players tab to rebuild the rounds still to play. */
@@ -1594,10 +1595,11 @@ function viewSetup(){
     </section>`;
   const P2=`    <section class="card setcard">
       <div class="setrow courtrow"><span class="k" id="courtsL">Courts</span><div class="courts" role="group" aria-labelledby="courtsL">${Array.from({length:Math.max(4,cfg.courts)},(_,k)=>`<button type="button" data-c="${k+1}" aria-pressed="${cfg.courts===k+1}"${dis}>${k+1}</button>`).join('')}${cfg.courts<12?`<button type="button" class="addc" data-c="${Math.max(4,cfg.courts)+1}" aria-label="More courts"${dis}>${IC.plus}</button>`:''}</div></div>
+      <div class="setrow cnums"><span class="k" id="cnumL">Court numbers</span><div class="cnum" role="group" aria-labelledby="cnumL">${Array.from({length:cfg.courts},(_,k)=>`<input type="text" inputmode="numeric" maxlength="4" data-cnum="${k}" value="${esc((cfg.courtNums||[])[k]||'')}" placeholder="${k+1}" aria-label="Number of court ${k+1}"${dis}>`).join('')}</div></div>
       <div class="setrow"><label class="k" for="start">Start time</label><input id="start" type="time" value="${cfg.startTime}"${dis}></div>
       <div class="setrow"><span class="k">Play time</span><button type="button" class="step" data-set="session" data-d="-15" aria-label="Less play time"${dis}>−</button><span class="v">${cfg.session} min</span><button type="button" class="step plus" data-set="session" data-d="15" aria-label="More play time"${dis}>+</button></div>
       <div class="setrow"><span class="k">Each round</span><button type="button" class="step" data-set="per" data-d="-1" aria-label="Shorter rounds"${dis}>−</button><span class="v">${cfg.per} min</span><button type="button" class="step plus" data-set="per" data-d="1" aria-label="Longer rounds"${dis}>+</button></div>
-    </section><p class="note">${totalRounds()} rounds per game day. ${cfg.courts} court${cfg.courts>1?'s need':' needs'} ${cfg.courts*4} players to fill.</p>`;
+    </section><p class="note">${totalRounds()} rounds per game day. ${cfg.courts} court${cfg.courts>1?'s need':' needs'} ${cfg.courts*4} players to fill. Court numbers are optional: type the numbers on the courts you play on, in order, and the rounds will call them by those numbers. Game days that already have scores keep the numbers they were played on.</p>`;
   const listBox=(open)=>ro?'':`<div class="field"><label class="label" for="regNames">${regs.length?'Paste more names':'Paste the signup list'}, one per line (emails optional)</label><textarea id="regNames" spellcheck="false" placeholder="Alex Brown, alex@example.com&#10;Beth Green &lt;beth@example.com&gt;&#10;Carlos Diaz&#10;Dana Moore">${esc(ui.regDraft||'')}</textarea></div>
       <div class="row2"><button type="button" class="btn ghost" data-act="regFile">${IC.save}Open file</button><button type="button" class="btn" data-act="saveRegs">${regs.length?'Add these':'Save list'}</button></div>
       <p class="note"><b id="regCount" style="color:var(--ink)">${parseNames(ui.regDraft||'').length} names</b> · Files: Excel (.xlsx), .csv, .txt or contact cards (.vcf). A “Name” column, or First and Last columns, are picked up automatically.</p>`;
@@ -1716,7 +1718,7 @@ function keeperSetup0(d,who){
   const rounds= x&&(x.rounds||[]).length ? x.rounds.map(R=>({games:R.games.map(g=>({a:g.a,b:g.b})),sits:R.sits||[],to:targetOf(R),wb2:!!R.wb2})) : null;
   const total= rounds?rounds.length:Math.max(1,totalRounds()+((x&&x.extra)||0));
   return {v:1,keeper:who?nameOf(who):'',players:players.map(id=>({id,name:shortName(id),sub:!!subs[id]&&!regs.includes(id)})),here,rounds,total,
-    courts:+cfg.courts||2,to:11,times:Array.from({length:total},(_,i)=>clock(i)),prior:[...priorPairs(d)]};
+    courts:+cfg.courts||2,courtNums:Array.from({length:+cfg.courts||2},(_,c)=>courtNo(x,c)),to:11,times:Array.from({length:total},(_,i)=>clock(i)),prior:[...priorPairs(d)]};
 }
 function keeperErr(j){ return j&&j.error==='Unknown request' ? 'Your Google Sheet script needs the new version first.' : (j&&j.error)||'The Sheet didn’t accept that.'; }
 async function keeperMake(d,fresh){
@@ -1933,7 +1935,7 @@ function gameRows(list){
   const out=[]; list.slice().sort((a,b)=>a.date<b.date?-1:1).forEach(x=>{ const S=seasonById(sid(x));
     x.rounds.forEach((r,ri)=>r.games.forEach((g,ci)=>{ if(g.sa==null&&g.sb==null) return;
       const A=g.a.map(nameOf), B=g.b.map(nameOf), w= scored(g)? (isTie(g)?'Tie':g.sa>g.sb?A.join(' & '):B.join(' & ')) : '';
-      out.push([x.date,S.name,weekNoIn(S,x.date),ri+1,ci+1,targetOf(r),A[0],A[1],g.sa==null?'':g.sa,g.sb==null?'':g.sb,B[0],B[1],w]); })); });
+      out.push([x.date,S.name,weekNoIn(S,x.date),ri+1,courtNo(x,ci),targetOf(r),A[0],A[1],g.sa==null?'':g.sa,g.sb==null?'':g.sb,B[0],B[1],w]); })); });
   return out;
 }
 const GAME_HEAD=['Date','Session','Week','Round','Court','Playing to','Team 1 player A','Team 1 player B','Team 1 score','Team 2 score','Team 2 player A','Team 2 player B','Winner'];
@@ -2197,11 +2199,11 @@ async function sessionPDF(list,T){
     const res=g=>{ const ok=scored(g), tie=ok&&isTie(g); return {ok,tie,wa:ok&&!tie&&g.sa>g.sb,wb:ok&&!tie&&g.sb>g.sa,A:pdfTxt(g.a.map(shortName).join(' & ')),B:pdfTxt(g.b.map(shortName).join(' & '))}; };
     const tw=(CW-16)/nc, cs={0:{cellWidth:16,halign:'center',textColor:LIGHT}};
     let head, body;
-    if(!two){ head=[[{content:'Rd',styles:{halign:'center'}},...Array.from({length:nc},(_,c)=>({content:'Court '+(c+1),colSpan:3,styles:{halign:'center'}}))]];
+    if(!two){ head=[[{content:'Rd',styles:{halign:'center'}},...Array.from({length:nc},(_,c)=>({content:courtName(x,c),colSpan:3,styles:{halign:'center'}}))]];
       body=rs.map(({r,ri})=>[String(ri+1),...Array.from({length:nc},(_,c)=>{ const g=r.games[c]; if(!g) return ['','',''];
         const q=res(g); return [{content:q.A,styles:{fontStyle:q.wa?'bold':'normal',textColor:q.wa?INK:MUTE}},{content:q.ok?`${g.sa}-${g.sb}${q.tie?' T':''}`:'-',styles:{halign:'center',fontStyle:'bold'}},{content:q.B,styles:{fontStyle:q.wb?'bold':'normal',textColor:q.wb?INK:MUTE}}]; }).flat()]);
       for(let c=0;c<nc;c++){ cs[1+c*3]={cellWidth:tw*0.41}; cs[2+c*3]={cellWidth:tw*0.18}; cs[3+c*3]={cellWidth:tw*0.41}; } }
-    else { head=[[{content:'Rd',styles:{halign:'center'}},...Array.from({length:nc},(_,c)=>({content:'Court '+(c+1),styles:{halign:'center'}}))]];
+    else { head=[[{content:'Rd',styles:{halign:'center'}},...Array.from({length:nc},(_,c)=>({content:courtName(x,c),styles:{halign:'center'}}))]];
       body=rs.map(({r,ri})=>[String(ri+1),...Array.from({length:nc},(_,c)=>({content:'',g:r.games[c]||null}))]);
       for(let c=0;c<nc;c++) cs[1+c]={cellWidth:tw}; }
     doc.autoTable({startY:y,head,body,margin:{left:M,right:M,top:TOP+12},theme:'grid',styles:{font:'helvetica',fontSize:7,cellPadding:{top:two?1.6:1.05,bottom:two?1.6:1.05,left:3,right:3},textColor:INK,lineColor:LINE,lineWidth:0.4,overflow:'ellipsize',minCellHeight:two?19.5:0,valign:'middle'},
@@ -2322,12 +2324,16 @@ function render(){
   else if(readOnly) setSync('View only');
 }
 
+/* ---------- court numbers: the numbers painted on the club's courts, in the order the app fills them.
+   A game day that already has scores keeps the numbers it was played on (s.courtNums). ---------- */
+function courtNo(s,ci){ const n=((s&&s.courtNums)||cfg.courtNums||[])[ci]; return n!=null&&String(n).trim()!==''?String(n).trim():String(ci+1); }
+const courtName=(s,ci)=>'Court '+courtNo(s,ci);
 /* ---------- text out ---------- */
 function schedText(withScores){
   const s=sess(), L=[`Pickleball, ${fmtDate(sel,{weekday:'long',month:'long',day:'numeric'})}`,''];
   s.rounds.forEach((R,i)=>{ L.push(`Round ${i+1} (${clock(i)})`);
     R.games.forEach((g,c)=>{ const A=nmTxt(s,g.a[0])+' & '+nmTxt(s,g.a[1]), B=nmTxt(s,g.b[0])+' & '+nmTxt(s,g.b[1]);
-      L.push(withScores&&scored(g)?`  Court ${c+1}: ${A}  ${g.sa}–${g.sb}  ${B}`:`  Court ${c+1}: ${A} vs ${B}`); });
+      L.push(withScores&&scored(g)?`  ${courtName(s,c)}: ${A}  ${g.sa}–${g.sb}  ${B}`:`  ${courtName(s,c)}: ${A} vs ${B}`); });
     if(R.sits.length) L.push(`  Sitting out: ${R.sits.map(x=>nmTxt(s,x)).join(', ')}`); L.push(''); });
   return L;
 }
@@ -2651,6 +2657,9 @@ document.addEventListener('change',e=>{
   if(t.id==='seasonPick'){ ui.season=t.value; sel=null; userPicked=false; ui.player=null; t.blur(); render(); return; }
   if(t.id==='startDate'){ if(!t.value) return; season().startDate=t.value; userPicked=false; sel=null; saveCfg(); render(); return; }
   if(t.id==='seasonName'){ const v=t.value.trim(); if(!v){ render(); return; } season().name=v; saveCfg(); render(); return; }
+  if(t.dataset&&t.dataset.cnum!=null){ const old=(cfg.courtNums||[]).slice();
+    Object.values(sessions).forEach(x=>{ if(!x.courtNums&&(x.rounds||[]).some(r=>r.games.some(g=>g.sa!=null||g.sb!=null))){ x.courtNums=old.slice(); queueWrite('sessions/'+x.date,x); } });
+    cfg.courtNums=old; cfg.courtNums[+t.dataset.cnum]=t.value.replace(/[^0-9A-Za-z-]/g,'').slice(0,4); saveCfg(); render(); return; }
   if(t.id==='start'){ cfg.startTime=t.value||'09:00'; saveCfg(); render(); return; }
   if(t.id==='rpTitle'||t.id==='rpSub'||t.id==='rpBy'){ cfg.report=cfg.report||{}; cfg.report[{rpTitle:'title',rpSub:'sub',rpBy:'by'}[t.id]]=t.value.trim(); saveCfg(); render(); return; }
   if(t.dataset&&t.dataset.email){ const v=t.value.trim(); if(v&&!EMAIL_RE.test(v)){ toast('That email doesn’t look right.'); return; } setEmail(t.dataset.email,(v.match(EMAIL_RE)||[''])[0]); saveCfg(); t.classList.toggle('missing',!v); toast(v?'Email saved':'Email removed'); return; }

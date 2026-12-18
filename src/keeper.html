@@ -228,7 +228,7 @@ function courtHTML(R,g,c){
   const hint=g.tie?(g.ls==null?'Tap the score both teams had':'Done'):!g.w?'Tap the winning team':g.ls==null?'Now tap the other team’s score':'Done';
   const step=`<div class="ws"><span>Winning score</span><button type="button" class="arr" data-ws="-1" data-c="${c}" aria-label="Lower the winning score"${W<=1?' disabled':''}>▼</button><b>${W}</b><button type="button" class="arr up" data-ws="1" data-c="${c}" aria-label="Raise the winning score"${W>=top?' disabled':''}>▲</button></div>`;
   const other=g.w?g[g.w==='a'?'b':'a'].map(nm).join(' & '):'';
-  return `<section class="court"><div class="chead"><h3>Court ${c+1}</h3>${g.w||g.tie?`<button type="button" class="pill clr" data-clr="${c}" aria-label="Clear court ${c+1}">Clear</button>`:''}</div>
+  return `<section class="court"><div class="chead"><h3>Court ${esc(String((setup.courtNums||[])[c]||c+1))}</h3>${g.w||g.tie?`<button type="button" class="pill clr" data-clr="${c}" aria-label="Clear court ${esc(String((setup.courtNums||[])[c]||c+1))}">Clear</button>`:''}</div>
     <p class="hint${hint==='Done'?' ok':''}">${hint}</p>
     ${tb('a',g.a)}${g.w==='a'?step:''}
     <div class="vs">${g.tie?'tied with':g.w==='a'?'beat':g.w==='b'?'lost to':'or'}</div>
