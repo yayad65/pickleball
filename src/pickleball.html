@@ -750,6 +750,7 @@ button.frow3{cursor:pointer}.fm{padding:18px}.fmic{width:46px;height:46px;border
 .fval{flex:none;width:auto!important;padding:10px 14px;border-radius:16px;border:0;background:#EEF1F6;box-shadow:inset 0 3px 8px rgba(28,40,80,.12);font:800 20px Outfit,system-ui,sans-serif;color:#22408E}
 .fst2{display:flex;align-items:center;gap:6px}.fst2 button{width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:#22408E;font-size:22px;font-weight:800;cursor:pointer;box-shadow:0 2px 0 #D4D8E0}
 .fsum{padding:20px;display:flex;align-items:center;gap:16px;background:#22408E}.fsum span{font-size:56px;font-weight:800;color:#fff;line-height:1}.fsum p{margin:0;font-size:18px;color:#DDE5F7}
+.fedit{display:flex;flex-direction:column;gap:12px;padding:16px;background:#F6F8FB;border-bottom:1px solid #EEF1F6}.fedit .flbl{margin-bottom:-6px}
 .fbk{padding:26px 22px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.fbk>span{width:64px;height:64px;border-radius:50%;background:#3F8A6B;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #2B654D}.fbk b{font-size:20px}.fbk small{font-size:16px;color:#5C6378}
 html.flow .nav{pointer-events:auto;background:linear-gradient(180deg,#2A4C9F 0%,#1B3577 100%);border:0;border-radius:30px 30px 0 0;box-shadow:0 -10px 24px -12px rgba(20,42,99,.5);transition:transform .4s cubic-bezier(.3,1.3,.5,1);touch-action:none}
 html.flow .nav.hid{transform:translateY(calc(100% - 30px))}
@@ -910,7 +911,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.19-2';
+const APP_VERSION='2026.12.20-1';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1305,6 +1306,7 @@ function viewFlowSetup(){
   if(q==='manage'){ const row=(to,ic,t,sub)=>`<button type="button" class="frow3 fm" data-fs="${to}"><span class="fmic">${FI(FP[ic],24,'#22408E',2.2)}</span><span class="fnm"><b>${t}</b><small>${sub}</small></span>${FI(FP.go,22,'#22408E')}</button>`;
     return `${ftop('Manage session',esc(S.name),'data-fs="setup"')}<div class="fcard flist">
       ${row('emails','mail','Email reminders',cfg.invite&&cfg.invite.code?'On · you approve each one':'Not set up')}
+      ${row('players','players','Registered players',`${regularsOf(S).length} player${regularsOf(S).length===1?'':'s'}`)}
       ${row('weeks','setup','Weeks',`${n?`Week ${n} of ${S.weeks}`:`${S.weeks} weeks`} · skip a week`)}
       ${row('courts','court','Courts',`${cfg.courts} court${cfg.courts>1?'s':''}`)}
       ${row('rounds','clock','Round settings',`${esc(clock(0))} · ${cfg.session} min · ${cfg.per}-min rounds`)}
@@ -1316,6 +1318,18 @@ function viewFlowSetup(){
       if(!r.week) return `<div class="fwk skip"><span class="fwn">–</span><span class="fnm"><s>${esc(fmtDate(d,{weekday:'short',month:'short',day:'numeric'}))}</s><small>Skipped</small></span><button type="button" class="fsm" data-skip="${r.o}">Undo</button></div>`;
       return `<div class="fwk${now?' now':''}"><span class="fwn${played?' done':now?' cur':''}">${r.week}</span><span class="fnm">${esc(fmtDate(d,{weekday:'short',month:'short',day:'numeric'}))}${played?'<small>Played</small>':now?'<small class="gold">This week</small>':''}</span>${played||now?'':`<button type="button" class="fsm" data-skip="${r.o}">Skip</button>`}</div>`; }).join('');
     return `${mTop('Weeks')}<div class="fwks">${rows}</div><p class="fnote" style="text-align:center">Skipping a week moves the last game day back, so you still play ${S.weeks} weeks.</p>`; }
+  if(q==='players'){ const regs=regularsOf(S).slice().sort(byName);
+    const rows=regs.map((id,k)=>{ const em=emailOf(id), open=ui.fregEdit===id;
+      return open ? `<div class="fedit"><label class="flbl" for="fren">Name</label><input class="ffield" id="fren" data-fren="${id}" type="text" autocomplete="off" value="${esc(nameOf(id))}">
+          <label class="flbl" for="fem">Email</label><input class="ffield" id="fem" data-email="${id}" type="email" inputmode="email" autocomplete="off" value="${esc(em)}" placeholder="Add email">
+          <div class="fadd"><button type="button" class="fghost" data-hide="${id}">Remove</button><button type="button" class="fbtn" style="height:54px;font-size:18px" data-fregedit="">Done</button></div></div>`
+        : `<button type="button" class="frow3" data-fregedit="${id}"><span class="fav c${k%4}">${esc(nameOf(id)[0].toUpperCase())}</span><span class="fnm">${esc(nameOf(id))}<small>${em?esc(em):'no email yet'}</small></span>${FI(FP.pen,18,'#22408E',2.2)}</button>`; }).join('');
+    return `${mTop('Registered players')}
+    ${ui.fregPaste?`<textarea class="ffield farea" id="fregList" placeholder="One per line: name, email"></textarea><button type="button" class="fghost" data-act="fregPaste">Add these</button>`
+      :`<div class="fadd"><input class="ffield" id="frN" type="text" autocomplete="off" placeholder="Name" aria-label="Name"><input class="ffield" id="frE" type="email" autocomplete="off" placeholder="Email" aria-label="Email"><button type="button" class="fround" data-act="fregAdd" aria-label="Add player">${FI(FP.plus,24,'#fff',3)}</button></div>`}
+    <div class="fcard flist"><p class="fcount">${regs.length} player${regs.length===1?'':'s'} registered · tap a name to edit</p>${rows}</div>
+    ${ui.fregPaste?'':`<button type="button" class="flink" data-act="fregPasteOn">Paste a whole list instead</button>`}
+    ${todayISO()>S.startDate?`<p class="fnote" style="text-align:center">Players added now count from today, so earlier game days aren’t counted as missed.</p>`:''}`; }
   if(q==='courts') return `${mTop('Courts')}<h1 class="fh1">How many courts?</h1>
     <div class="fstep"><button type="button" class="fround2 big" data-fc="-1" aria-label="One less court">${FI(FP.minus,28,'#22408E',3)}</button><span>${cfg.courts}</span><button type="button" class="fround big" data-fc="1" aria-label="One more court">${FI(FP.plus,28,'#fff',3)}</button></div>
     <div class="fcard flist">${Array.from({length:cfg.courts},(_,k)=>`<label class="frow3"><span class="fcicon c${k%4}">${FI(FP.court,24,'#fff',2.2)}</span><span class="fnm"><b>Court number</b></span><input class="fcnum" type="text" inputmode="numeric" maxlength="4" data-cnum="${k}" value="${esc((cfg.courtNums||[])[k]||'')}" placeholder="${k+1}" aria-label="Number of court ${k+1}"></label>`).join('')}</div>
@@ -1346,6 +1360,7 @@ function flowClick(d,t){
   if(d.nww){ const W=ui.nw; W.weeks=Math.max(1,Math.min(20,W.weeks+(+d.nww))); render(); return true; }
   if(d.nwrm!=null){ ui.nw.players.splice(+d.nwrm,1); render(); return true; }
   if(d.frnd!=null){ ui.round=+d.frnd; render(); window.scrollTo(0,0); return true; }
+  if(d.fregedit!=null){ ui.fregEdit=d.fregedit||null; render(); return true; }
   if(d.fc){ cfg.courts=Math.max(1,Math.min(12,cfg.courts+(+d.fc))); saveCfg(); render(); return true; }
   if(d.fch){ ui.fsc.ch=true; render(); return true; }
   switch(d.act){
@@ -1357,6 +1372,12 @@ function flowClick(d,t){
     case 'nwAdd': { const n=($('#nwN').value||'').trim().replace(/\s+/g,' '), e=($('#nwE').value||'').trim(); if(!n){ toast('Type a name.'); return true; }
       ui.nw.players.unshift({name:n,email:e}); render(); const f2=$('#nwN'); if(f2) f2.focus(); return true; }
     case 'nwPasteOn': ui.nw.paste=true; render(); return true;
+    case 'fregPasteOn': ui.fregPaste=true; render(); return true;
+    case 'fregAdd': case 'fregPaste': { const S=season(), L= d.act==='fregAdd' ? [{name:($('#frN').value||'').trim().replace(/\s+/g,' '),email:($('#frE').value||'').trim()}].filter(x=>x.name) : parseEntries(($('#fregList')||{}).value||'');
+      if(!L.length){ toast('Type a name first.'); return true; } const regs=regularsOf(S).slice(); let added=0;
+      L.forEach(x=>{ const id=idFor(x.name); if(x.email&&EMAIL_RE.test(x.email)) setEmail(id,(x.email.match(EMAIL_RE)||[''])[0]); if(!regs.includes(id)){ regs.push(id); added++; } });
+      setRegulars(S,regs); ui.fregPaste=false; render(); if(cfg.invite&&cfg.invite.code) syncInvites(true);
+      toast(added?`${added} player${added>1?'s':''} added`:'Already registered'); const f=$('#frN'); if(f) f.focus(); return true; }
     case 'nwPaste': { const L=parseEntries(($('#nwPaste').value||'')); const have=new Set(ui.nw.players.map(x=>x.name.toLowerCase())); L.forEach(x=>{ if(!have.has(x.name.toLowerCase())) ui.nw.players.push(x); }); ui.nw.paste=false; render(); toast(`${L.length} added`); return true; }
     case 'nwStart': { const W=ui.nw; if(!W) return true; const S={id:newId(),name:W.name||'Session '+(cfg.seasons.length+1),startDate:W.date,weeks:W.weeks,days:W.days.slice().sort(),skip:[],regulars:[]};
       const ids=W.players.map(x=>{ const id=idFor(x.name); if(x.email) setEmail(id,x.email); return id; });
@@ -2957,6 +2978,7 @@ document.addEventListener('change',e=>{
     cfg.courtNums=old; cfg.courtNums[+t.dataset.cnum]=t.value.replace(/[^0-9A-Za-z-]/g,'').slice(0,4); saveCfg(); render(); return; }
   if(t.id==='start'){ cfg.startTime=t.value||'09:00'; saveCfg(); render(); return; }
   if(t.id==='rpTitle'||t.id==='rpSub'||t.id==='rpBy'){ cfg.report=cfg.report||{}; cfg.report[{rpTitle:'title',rpSub:'sub',rpBy:'by'}[t.id]]=t.value.trim(); saveCfg(); render(); return; }
+  if(t.dataset&&t.dataset.fren){ const v=t.value.trim().replace(/\s+/g,' '); if(!v){ toast('A name is needed.'); return; } cfg.roster[t.dataset.fren]=v; saveCfg(); toast('Name saved'); return; }
   if(t.dataset&&t.dataset.email){ const v=t.value.trim(); if(v&&!EMAIL_RE.test(v)){ toast('That email doesn’t look right.'); return; } setEmail(t.dataset.email,(v.match(EMAIL_RE)||[''])[0]); saveCfg(); t.classList.toggle('missing',!v); toast(v?'Email saved':'Email removed'); return; }
   if(t.id==='inviteCode'){ cfg.invite=Object.assign({},cfg.invite,{code:t.value.trim()}); saveCfg(); render(); return; }
   if(t.id==='regFileIn'){ const f=t.files&&t.files[0]; t.value=''; if(f) importNamesFile(f); return; }
