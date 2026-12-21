@@ -659,6 +659,15 @@ html .podium .pod.p1 .prk{color:#8A6300} html .podium .pod.p2 .prk{color:#5C6378
 html .podium{overflow:visible}
 .cnums{flex-wrap:wrap}.cnum{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.cnum input{width:52px;min-height:40px;text-align:center;font-size:17px;padding:4px}
 
+/* splash in G colors */
+html.flow .splash{background:radial-gradient(130% 70% at 15% 0%,#FFFFFF 0%,#FAF7EB 45%,#EFE8C8 100%);color:#263524}
+html.flow .pdial{background:linear-gradient(160deg,#8DAE83,#456541 70%);box-shadow:0 4px 0 #2F482C,0 26px 32px -14px rgba(38,53,36,.55)}
+html.flow .pdial .r1{background:conic-gradient(from -40deg,#F4DC6E 0 24%,rgba(255,255,255,.85) 24% 52%,rgba(255,255,255,.14) 52% 100%)}
+html.flow .pdial .r2{background:#2F482C}
+html.flow .pdial .orb::after{background:radial-gradient(circle at 35% 30%,#FFF9D6,#F4DC6E 55%,#CDB444)}
+html.flow .pword{font-family:Nunito,system-ui,sans-serif;color:#263524;letter-spacing:-.02em}
+html.flow .pballs .sh{background:radial-gradient(closest-side,rgba(38,53,36,.35),rgba(38,53,36,0))}
+html.flow .ptag{color:#536150;font-family:Nunito,system-ui,sans-serif;font-weight:700}
 /* ---------- FLOW (flow.html): design G, Park UI (cream, fairway green, lemon; Nunito) ---------- */
 html.flow{--gbg:#FAF7EB;--ggr:#456541;--glm:#F4DC6E;--glme:#CDB444;--gin:#263524;--gmu:#536150;--gli:#E2D9A8;--gst:#EFE8C8;--gpa:#FBF5D0;
   --gsh:0 1px 2px rgba(38,53,36,.06),0 4px 10px rgba(38,53,36,.09);--gshg:0 2px 3px rgba(47,72,44,.18),0 6px 14px rgba(47,72,44,.28);--gshl:0 2px 3px rgba(150,125,20,.18),0 6px 14px rgba(150,125,20,.28);
@@ -1021,7 +1030,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.21-1';
+const APP_VERSION='2026.12.21-2';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -3208,7 +3217,7 @@ function hideSplash(){ const sp=document.getElementById('splash'); if(!sp||sp.cl
   if(THEME==='paper'){ paperBits(); const w='Dink & Drive';
     sp.querySelector('.sp-in').outerHTML=`<div class="psp"><div class="pdial" aria-hidden="true"><span class="orb"></span><div class="r1"><div class="r2">06:00</div></div></div>
       <div class="pword" aria-label="Dink and Drive">${[...w].map((c,i)=>`<span aria-hidden="true" style="animation-delay:${700+i*55}ms">${c===' '?'&nbsp;':c}</span>`).join('')}</div>
-      <div class="pballs" aria-hidden="true">${[['#FFF3B0','#E6B12A','#946B07'],['#F7B8D1','#C63A72','#6F1538'],['#E3ECFF','#8DAEE8','#3D5FA3']].map((c,i)=>`<div class="pb"><span class="ball" style="--b1:${c[0]};--b2:${c[1]};--b3:${c[2]};animation-delay:${1150+i*170}ms"></span><span class="sh" style="animation-delay:${1150+i*170}ms"></span></div>`).join('')}</div>
+      <div class="pballs" aria-hidden="true">${(window.__FLOW===1?[['#FFF9D6','#F4DC6E','#B39C2E'],['#C9DCC0','#5B7D55','#2F482C'],['#FFFFFF','#EFE8C8','#B7AC7E']]:[['#FFF3B0','#E6B12A','#946B07'],['#F7B8D1','#C63A72','#6F1538'],['#E3ECFF','#8DAEE8','#3D5FA3']]).map((c,i)=>`<div class="pb"><span class="ball" style="--b1:${c[0]};--b2:${c[1]};--b3:${c[2]};animation-delay:${1150+i*170}ms"></span><span class="sh" style="animation-delay:${1150+i*170}ms"></span></div>`).join('')}</div>
       <div class="ptag">Fair doubles, every week</div></div>`;
     const dial=sp.querySelector('.r2'); if(dial&&PAPER){ const st=performance.now(); let saved=''; try{ saved=JSON.parse(localStorage.getItem('pickleball-league-v2')||'{}').cfg.startTime||''; }catch(e){}
     const tot=()=>{ const [th,tm]=(saved||(cfg&&cfg.startTime)||'09:00').split(':').map(Number); return th*60+tm; };
