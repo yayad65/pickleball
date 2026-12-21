@@ -1032,7 +1032,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.21-3';
+const APP_VERSION='2026.12.21-4';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1342,7 +1342,7 @@ function viewFlowPlayers(){
   let tiles='';
   if(!built){ const pk=pickSet(), regs=regularsOf(S).slice().sort(byName); pk.forEach(id=>{ if(!regs.includes(id)) regs.push(id); });
     tiles=regs.map(id=>tile(id,pk.includes(id),`data-pick="${id}"`)).join('')+pickSubs().map(id=>tile(id,true,`data-unsub="${id}"`,1)).join(''); }
-  else tiles=s.players.map(id=>tile(id,!s.out.includes(id),`data-id="${id}"`,isSub(s,id),' toggle')).join('');
+  else tiles=s.players.map(id=>tile(id,!s.out.includes(id),`data-id="${id}"`,isSub(s,id),' toggle')).join('')+regularsOf(S).filter(id=>!s.players.includes(id)).sort(byName).map(id=>tile(id,false,`data-flate="${id}"`)).join('');
   const n= built ? hereIds(s).length : pickSet().length+pickSubs().length, c=Math.min(cfg.courts,Math.floor(n/4)), so=n-c*4;
   const guest= ui.fguest ? `<div class="gadd"><input class="gfield" id="fgName" type="text" autocomplete="off" placeholder="Guest’s name" aria-label="Guest’s name"><button type="button" class="gbtn lemon gsq" data-act="fguestAdd">Add</button></div>` : '';
   return `${gTop('Players',gChip(`${n} here`))}<p class="ghint">Tap a name to mark who’s here today</p>
@@ -1526,6 +1526,8 @@ function viewFlowSetup(){
   return `${gTop('Setup',has?gChip(esc(S.name)):'')}<div class="gsetup"><div class="gstrip2" role="tablist" aria-orientation="vertical" aria-label="Setup sections">${strip}</div>
     <div class="gpane" role="tabpanel"><div class="gph"><h2>${title}</h2><p>${sub}</p></div>${body}</div></div>`;
 }
+/* Newly registered players count as here on this session's game days that aren't built yet (the Players screen keeps a list per day). */
+function gPickNew(S,ids){ Object.keys(ui.pick).forEach(d=>{ const x=sessions[d], L=ui.pick[d]; if(!L||(x&&(x.rounds||[]).length)||seasonOfDate(d).id!==S.id) return; ids.forEach(id=>{ if(!L.includes(id)) L.push(id); }); }); }
 function fReadInputs(){ const W=ui.nw; if(!W) return; const n=$('#nwName'); if(n) W.name=n.value.trim().replace(/\s+/g,' '); }
 let gSaveT=null;
 function gGo(k){ const s=sess(), i=ui.round==null?firstOpen(s):ui.round, R=s.rounds[i]; if(!R||k<0||k>=R.games.length||k===ui.fsc) return; ui.fslide=k>ui.fsc?'gsr':'gsl'; ui.fsc=k; render(); ui.fslide=''; }
@@ -1549,6 +1551,7 @@ function flowClick(d,t){
   if(d.frnd!=null){ ui.round=+d.frnd; ui.fsc=null; render(); window.scrollTo(0,0); return true; }
   if(d.fregedit!=null){ ui.fregEdit=d.fregedit||null; render(); return true; }
   if(d.fc){ cfg.courts=Math.max(1,Math.min(18,cfg.courts+(+d.fc))); saveCfg(); render(); return true; }
+  if(d.flate){ const s=sess(), id=d.flate; snap(); if(!s.players.includes(id)) s.players.push(id); s.out=s.out.filter(x=>x!==id); saveCfg(); const {f,total}=rebuild(); toast(`${nameOf(id)} is in${f<total?`. Rounds ${f+1}–${total} updated`:''}`,true); return true; }
   if(d.fcourt!=null){ const s0=sess(), i0=ui.round==null?firstOpen(s0):ui.round; if(ui.fdr) delete ui.fdr[sel+':'+i0+':'+d.fcourt]; ui.fsc=+d.fcourt; ui.fslide=''; render(); window.scrollTo(0,0); return true; }
   if(d.fball!=null){ gGo(+d.fball); return true; }
   if(d.fsc==='close'){ clearTimeout(gSaveT); ui.fsc=null; render(); return true; }
@@ -1570,12 +1573,12 @@ function flowClick(d,t){
     case 'fregAdd': case 'fregPaste': { const S=season(), L= d.act==='fregAdd' ? [{name:($('#frN').value||'').trim().replace(/\s+/g,' '),email:($('#frE').value||'').trim()}].filter(x=>x.name) : parseEntries(($('#fregList')||{}).value||'');
       if(!L.length){ toast('Type a name first.'); return true; } const regs=regularsOf(S).slice(); let added=0;
       L.forEach(x=>{ const id=idFor(x.name); if(x.email&&EMAIL_RE.test(x.email)) setEmail(id,(x.email.match(EMAIL_RE)||[''])[0]); if(!regs.includes(id)){ regs.push(id); added++; } });
-      setRegulars(S,regs); ui.fregPaste=false; render(); if(cfg.invite&&cfg.invite.code) syncInvites(true);
+      setRegulars(S,regs); gPickNew(S,L.map(x=>idFor(x.name))); ui.fregPaste=false; render(); if(cfg.invite&&cfg.invite.code) syncInvites(true);
       toast(added?`${added} player${added>1?'s':''} added`:'Already registered'); const f=$('#frN'); if(f) f.focus(); return true; }
     case 'nwStart': { const W=ui.nw; if(!W||!W.date) return true; const S={id:newId(),name:W.name||'Session '+(cfg.seasons.length+1),startDate:W.date,weeks:W.weeks,days:(W.days.length?W.days:[dowOf(W.date)]).slice().sort(),skip:[],regulars:[]};
       const ids=W.players.map(x=>{ const id=idFor(x.name); if(x.email) setEmail(id,x.email); return id; });
       if(!fHas()&&cfg.seasons.length===1&&!Object.values(sessions).length){ Object.assign(cfg.seasons[0],S,{id:cfg.seasons[0].id}); S.id=cfg.seasons[0].id; } else cfg.seasons.push(S);
-      setRegulars(cfg.seasons.find(x=>x.id===S.id),ids); cfg.onboarded=true; ui.season=null; sel=null; userPicked=false; ui.nw=null; ui.stab='weeks'; saveCfg();
+      setRegulars(cfg.seasons.find(x=>x.id===S.id),ids); cfg.onboarded=true; ui.pick={}; ui.pickSubs={}; ui.pickFor={}; ui.season=null; sel=null; userPicked=false; ui.nw=null; ui.stab='weeks'; saveCfg();
       if(cfg.invite&&cfg.invite.code) syncInvites(true); ui.tab='home'; render(); window.scrollTo(0,0); toast(`${S.name} is ready.`); return true; }
   }
   if(ui.fsc==null||ui.tab!=='today') return false;
