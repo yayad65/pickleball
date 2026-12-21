@@ -5,6 +5,7 @@
  *  - The day before each game day it asks Yasser to approve, then emails players a one-tap reply link,
  *    reminds anyone who hasn't replied at 3 PM and 6 PM, and sends Yasser a summary at 6 PM.
  *  - Nothing goes to players until Yasser approves that game day.
+ *  - The invite, the reminders and the 6 PM summary can each be turned off (Settings tab, or the app's Emails switches + Update sheet).
  *  - Test mode (on at first) sends every player email to Yasser instead.
  *  - Scorekeeper: when Yasser can't be there, the app sends that day's players and rounds here and gets a link
  *    for a stand-in. The stand-in's scores are saved in the Keeper tab and the app loads them afterwards.
@@ -30,6 +31,9 @@ var DEFAULTS = [
   ['Invite at (hour)', 10],
   ['First reminder at (hour)', 15],
   ['Second reminder and summary at (hour)', 18],
+  ['Send invites', 'TRUE'],
+  ['Send reminders', 'TRUE'],
+  ['Send summary to me', 'TRUE'],
   ['Web app URL', ''],
   ['App connection code', '(appears after you deploy the web app)']
 ];
@@ -95,6 +99,7 @@ function startTime() {
   if (v instanceof Date) return Utilities.formatDate(v, SpreadsheetApp.getActive().getSpreadsheetTimeZone() || TZ, 'h:mm a');
   return String(v || '').replace(/^'/, '');
 }
+function isOn(label) { var v = String(setting(label)).toUpperCase(); return v !== 'FALSE' && v !== 'NO' && v !== 'OFF' && v !== '0'; }
 function testMode() { var v = String(setting('Test mode (all emails go to you)')).toUpperCase(); return v !== 'FALSE' && v !== 'NO' && v !== 'OFF'; }
 function me() { return String(setting('Your email') || Session.getEffectiveUser().getEmail()); }
 function iso(d) { return Utilities.formatDate(d, TZ, 'yyyy-MM-dd'); }
@@ -253,11 +258,12 @@ function tick() {
     var hInvite = H('Invite at (hour)'), h1 = H('First reminder at (hour)'), h2 = H('Second reminder and summary at (hour)');
     if (!s.asked && n.hour >= H('Ask me to approve at (hour)')) { askApproval(d); markDay(d, COL.asked, n.stamp); s.asked = n.stamp; }
     var ok = s.approved === 'all' || s.approved === 'invite';
-    if (ok && !s.invite && n.hour >= hInvite) { sendBatch(d, 'invite'); markDay(d, COL.invite, n.stamp); s.invite = n.stamp; }
+    var inv = isOn('Send invites'), rem = isOn('Send reminders'), sum = isOn('Send summary to me');
+    if (inv && ok && !s.invite && n.hour >= hInvite) { sendBatch(d, 'invite'); markDay(d, COL.invite, n.stamp); s.invite = n.stamp; }
     var inviteHour = s.invite ? +String(s.invite instanceof Date ? Utilities.formatDate(s.invite, TZ, 'H') : String(s.invite).slice(11, 13)) : 99;
-    if (s.approved === 'all' && s.invite && !s.rem1 && n.hour >= h1 && inviteHour < h1) { sendBatch(d, 'rem1'); markDay(d, COL.rem1, n.stamp); s.rem1 = n.stamp; }
-    if (s.approved === 'all' && s.invite && !s.rem2 && n.hour >= h2 && inviteHour < h2) { sendBatch(d, 'rem2'); markDay(d, COL.rem2, n.stamp); }
-    if (s.invite && !s.summary && n.hour >= h2) { sendSummary(d); markDay(d, COL.summary, n.stamp); }
+    if (rem && s.approved === 'all' && s.invite && !s.rem1 && n.hour >= h1 && inviteHour < h1) { sendBatch(d, 'rem1'); markDay(d, COL.rem1, n.stamp); s.rem1 = n.stamp; }
+    if (rem && s.approved === 'all' && s.invite && !s.rem2 && n.hour >= h2 && inviteHour < h2) { sendBatch(d, 'rem2'); markDay(d, COL.rem2, n.stamp); }
+    if (sum && s.invite && !s.summary && n.hour >= h2) { sendSummary(d); markDay(d, COL.summary, n.stamp); }
   } finally { lock.releaseLock(); }
 }
 function approve(k, d, scope) {
@@ -430,6 +436,7 @@ function doPost(e) {
     }
     if (b.url && URL_RE.test(String(b.url))) { setSetting('Web app URL', String(b.url)); refreshConnectionCode(); }
     if (b.courts) setSetting('Courts', +b.courts);
+    if (b.mail && typeof b.mail === 'object') { setSetting('Send invites', b.mail.inv ? 'TRUE' : 'FALSE'); setSetting('Send reminders', b.mail.rem ? 'TRUE' : 'FALSE'); setSetting('Send summary to me', b.mail.sum ? 'TRUE' : 'FALSE'); }
     if (b.startTime) setSetting('Start time', "'" + String(b.startTime));
     var noEmail = rows.filter(function (r) { return !r[1]; }).map(function (r) { return r[0]; });
     return json({ ok: true, players: rows.length, noEmail: noEmail, dates: gameDates().length, testMode: testMode() });
