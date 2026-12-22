@@ -848,9 +848,10 @@ html.flow #view .gseg2 button[aria-pressed="true"],html.flow #view .gseg3 button
 .gwl{text-align:center;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
 .gdf{text-align:right;font-size:17px;font-weight:900;color:var(--ggr)}.gdf.neg{color:#9A4B2F}
 /* setup */
+html.flow #view .gtset .gback{margin-left:5px}   /* centred over the side tab icons */
 .gsetup{flex:1;min-height:0;display:flex;gap:10px;margin-left:-20px}
 .gstrip2{width:92px;flex:none;display:flex;flex-direction:column;gap:6px;padding:6px 6px 6px 8px;background:var(--gst);border-radius:0 24px 24px 0;box-sizing:border-box;align-self:flex-start;position:sticky;top:12px}
-html.flow #view .gst{position:relative;min-height:58px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--gmu);transition:background .2s,color .2s}
+html.flow #view .gst{position:relative;min-height:clamp(46px,calc((100dvh - 262px)/9),62px);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--gmu);transition:background .2s,color .2s}
 html.flow #view .gst span{font-size:13px;font-weight:800}
 html.flow #view .gst.on{background:#fff;color:var(--ggr);box-shadow:0 1px 2px rgba(38,53,36,.08),0 4px 10px rgba(38,53,36,.12)}
 html.flow #view .gst.on span{font-weight:900;color:var(--gin)}
@@ -936,15 +937,22 @@ html.flow #view .gnx.ask{height:36px;margin-right:6px;padding:0 12px;border-radi
 .gforb{position:relative;flex:none;height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;background:var(--gpa);border:2px solid var(--gli);color:#6A5A10;font-size:15px;font-weight:900;white-space:nowrap}
 .gforb select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
 .gforb:focus-within{border-color:var(--ggr)}
-/* bottom menu: glass, the current page in a raised lemon bubble */
-html.flow .nav{background:rgba(176,201,160,.35);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:0;border-top:1px solid rgba(255,255,255,.6);border-radius:22px 22px 0 0;box-shadow:none}
-html.flow .nav-in{background:transparent;box-shadow:none;margin:0 auto;padding:14px 8px calc(18px + env(safe-area-inset-bottom));display:flex;align-items:flex-start;gap:0;max-width:560px;border:0}
-html.flow .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0;padding:0;background:none;border:0;border-radius:0;font-family:Nunito,sans-serif;color:#2F482C;transform:none;box-shadow:none}
-html.flow .tab .nbw{height:26px;padding-top:8px;display:flex;align-items:center;justify-content:center;color:#2F482C}
-html.flow .tab .nbl{font-size:13px;font-weight:700;color:#2F482C}
-html.flow .tab[aria-current="page"]{background:none;box-shadow:none;transform:none}
-html.flow .tab[aria-current="page"] .nbw{width:60px;height:60px;padding:0;margin-top:-30px;border-radius:50%;background:var(--glm);color:var(--gin);box-shadow:0 6px 16px rgba(0,0,0,.28)}
-html.flow .tab[aria-current="page"] .nbl{font-weight:800;color:var(--gin)}
+/* bottom menu: four circles threaded on a line; the current page's circle grows to lemon, the others shrink to grey and hang from the line by their top quarter (the big one is centred on it). Green fades out just below the line */
+html.flow .nav{background:linear-gradient(to bottom,rgba(69,101,65,.6) 0%,rgba(69,101,65,.2) 20%,rgba(69,101,65,0) 42%),linear-gradient(to bottom,rgba(250,247,235,0) 0%,rgba(250,247,235,.95) 48%);-webkit-backdrop-filter:none;backdrop-filter:none;border:0;border-radius:0;box-shadow:none;padding-bottom:0}
+html.flow .nav::before{content:"";position:absolute;left:0;right:0;top:-1px;height:2px;pointer-events:none;box-shadow:0 1px 3px rgba(38,53,36,.35);
+  background:linear-gradient(90deg,rgba(255,255,255,0),#fff 50%,rgba(255,255,255,0)) no-repeat -90px 0/90px 55%,linear-gradient(90deg,rgba(255,255,255,0) 4%,rgba(255,255,255,.6) 18%,rgba(255,255,255,0) 34%,rgba(255,255,255,0) 62%,rgba(255,255,255,.6) 80%,rgba(255,255,255,0) 96%) no-repeat 0 0/100% 50%,linear-gradient(to bottom,#FFFFFF 0%,#E3E7E9 45%,#A3ABB0 100%);animation:gwire 6s ease-in-out 1s infinite}
+@keyframes gwire{0%{background-position:-90px 0,0 0,0 0}45%,100%{background-position:calc(100% + 90px) 0,0 0,0 0}}
+html.flow .nav-in{position:relative;background:none;box-shadow:none;border:0;max-width:none;margin:0;padding:0 0 calc(9px + env(safe-area-inset-bottom)*.6);display:flex;align-items:flex-start;justify-content:center;gap:2px}
+html.flow .tab,html.flow .tab[aria-current="page"]{flex:none;width:76px;display:flex;flex-direction:column;align-items:center;gap:0;min-height:0;margin-top:-33px;padding:0;background:none;border:0;border-radius:0;box-shadow:none;transform:none;font-family:Nunito,sans-serif;-webkit-tap-highlight-color:transparent}
+html.flow .tab .nbw,html.flow .tab[aria-current="page"] .nbw{height:66px;width:66px;margin:0;padding:0;display:flex;align-items:center;justify-content:center;position:relative;background:none;box-shadow:none;color:#6F7668}
+html.flow .tab .nbw::before{content:"";position:absolute;inset:0;margin:auto;width:42px;height:42px;border-radius:50%;background:#E9E6DA;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(38,53,36,.18);transform:translateY(10.5px);transition:width .4s cubic-bezier(.3,1.5,.5,1),height .4s cubic-bezier(.3,1.5,.5,1),transform .4s cubic-bezier(.3,1.5,.5,1),background .3s,box-shadow .3s}
+html.flow .tab .nbw svg{position:relative;width:21px;height:21px;transform:translateY(10.5px);transition:transform .4s cubic-bezier(.3,1.5,.5,1),width .4s cubic-bezier(.3,1.5,.5,1),height .4s cubic-bezier(.3,1.5,.5,1)}
+html.flow .tab[aria-current="page"] .nbw{color:var(--gin)}
+html.flow .tab[aria-current="page"] .nbw::before{transform:none;width:62px;height:62px;background:var(--glm);box-shadow:0 0 0 2px #fff,0 6px 14px rgba(38,53,36,.3)}
+html.flow .tab[aria-current="page"] .nbw svg{transform:none;width:31px;height:31px}
+html.flow .tab .nbl{font-size:13px;line-height:17px;font-weight:800;color:#4A5746;margin-top:1px;transition:color .3s;text-shadow:0 0 2px #FAF7EB,0 0 3px #FAF7EB,0 0 5px #FAF7EB,0 0 8px #FAF7EB}
+html.flow .tab[aria-current="page"] .nbl{font-weight:900;color:var(--gin)}
+@media (prefers-reduced-motion:reduce){html.flow .tab .nbw::before,html.flow .tab .nbw svg{transition:none}html.flow .nav::before{animation:none}}
 html.flow #toast{background:var(--gin);color:var(--gbg);font-family:Nunito,sans-serif;font-weight:700;border-radius:22px;bottom:calc(112px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){html.flow #view button,.gbt,.gtrack i{transition:none!important}.gball svg.spin,.gball.thump,.gnum.pop,.gbadge,.gcenter b,.gsr,.gsl,html.flow #view .gchip.alarm{animation:none!important}}
 </style>
@@ -1101,7 +1109,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.21-18';
+const APP_VERSION='2026.12.22-1';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1373,7 +1381,7 @@ function startTick(){ clearInterval(tick); tick=setInterval(()=>{ const T=ui.tim
 
 /* ================= FLOW (flow.html): design G from the redesign handout ("Courts first, ball tabs", Park UI).
    Same data, engine and rules as the other looks; only the screens and the look differ. ================= */
-const GP={back:'<path d="M15 5l-7 7 7 7"/>',go:'<path d="M9 5l7 7-7 7"/>',
+const GP={home:'<path d="M4 11.2 12 4l8 7.2V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5V14h5v6.5"/>',back:'<path d="M15 5l-7 7 7 7"/>',go:'<path d="M9 5l7 7-7 7"/>',
   rounds:'<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M12 5v14M3 12h18"/>',
   players:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.9.3 5 2.6 5 5.8"/>',
   standings:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3.5 4M16 6h3a3 3 0 0 1-3.5 4M12 13v4M8.5 20h7"/>',
@@ -1390,7 +1398,7 @@ const gsvg=(p,w=26,sw=2.2,c='currentColor')=>`<svg aria-hidden="true" width="${w
 const fHas=()=>!!(cfg.onboarded||Object.keys(cfg.roster).length||Object.values(sessions).some(x=>(x.rounds||[]).length));
 function fFirst(id,ids){ const f=nameOf(id).trim().split(/\s+/)[0]; return ids.some(x=>x!==id&&nameOf(x).trim().split(/\s+/)[0]===f)?shortName(id):f; }
 const gD=d=>fmtDate(d,{weekday:'short',month:'short',day:'numeric'}).replace(',','');
-function gTop(title,chip,back){ return `<div class="gtop"><button type="button" class="gback" ${back||'data-tab="home"'} aria-label="${back?'Back':'Back to home'}">${gsvg(GP.back,22,2.6,'#263524')}</button><h1 class="gtl">${title}</h1>${chip||''}</div>`; }
+function gTop(title,chip,back){ return `<div class="gtop"><button type="button" class="gback" ${back||'data-tab="home"'} aria-label="${back?'Back':'Home'}">${back?gsvg(GP.back,22,2.6,'#263524'):gsvg(GP.home,24,2.3,'#263524')}</button><h1 class="gtl">${title}</h1>${chip||''}</div>`; }
 const gChip=t=>`<span class="gchip">${t}</span>`;
 const gStep=(attrLess,attrMore,val,sub,lessL,moreL)=>`<div class="gcard gstepper"><button type="button" class="gsb" ${attrLess} aria-label="${lessL}">&#8722;</button><div class="gsv"><b>${val}</b>${sub?`<small>${sub}</small>`:''}</div><button type="button" class="gsb" ${attrMore} aria-label="${moreL}">+</button></div>`;
 const gSwitch=(attr,on,label,sub,locked)=>`<button type="button" role="switch" class="gsw" aria-checked="${on}" ${locked?'aria-disabled="true"':attr}><span class="gswt"><b>${label}</b><small>${sub}</small></span><span class="gtrack${on?' on':''}" aria-hidden="true"><i></i></span></button>`;
@@ -1647,7 +1655,7 @@ function viewFlowSetup(){
       <li><b>Timer</b>: tap the chip at the top to start it. At zero the alarm rings until you tap <b>Stop alarm</b>.</li>
       <li><b>Standings</b>: today’s prize order, or the whole session.</li></ul></div>
       <div class="gcard ghelp">${HELP_RULES}</div><p class="gfoot">Version ${APP_VERSION}${updateReady?' · <button type="button" class="glink sm" data-act="update">New version available. Tap to update</button>':''}</p>`;
-  return `${gTop('Setup',has?gChip(esc(S.name)):'')}<div class="gsetup"><div class="gstrip2" role="tablist" aria-orientation="vertical" aria-label="Setup sections">${strip}</div>
+  return `<div class="gtset">${gTop('Setup',has?gChip(esc(S.name)):'')}</div><div class="gsetup"><div class="gstrip2" role="tablist" aria-orientation="vertical" aria-label="Setup sections">${strip}</div>
     <div class="gpane" role="tabpanel"><div class="gph"><h2>${title}</h2><p>${sub}</p></div>${body}</div></div>`;
 }
 /* Newly registered players count as here on this session's game days that aren't built yet (the Players screen keeps a list per day). */
