@@ -897,6 +897,13 @@ html.flow #view .gwb.toggle{width:auto;min-width:72px;background:var(--ggr);colo
 html.flow #view .gwb.toggle.off{background:#fff;color:var(--gmu);border-color:var(--gli)}
 html.flow #view .gtile.warn small{color:#FFD8C2}
 html.flow #view p.glbl{margin:4px 0 -6px}
+
+/* serve / receive: a round badge on the outer top corner of each team (S left team, R right team); the score badge sits on the other corner */
+.gsr{position:absolute;top:-12px;left:-6px;width:30px;height:30px;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;background:#fff;color:var(--gin);border:2px solid var(--gli);box-shadow:0 1px 3px rgba(38,53,36,.15)}
+.gteam[data-fw="a"] .gsr{background:var(--gball);border-color:var(--glme)}
+.gteam[data-fw="b"] .gsr{left:auto;right:-6px}
+.gteam[data-fw="a"] .gbadge{right:6px}
+.gteam[data-fw="b"] .gbadge{right:auto;left:6px}
 /* bottom menu: glass, the current page in a raised lemon bubble */
 html.flow .nav{background:rgba(176,201,160,.35);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:0;border-top:1px solid rgba(255,255,255,.6);border-radius:22px 22px 0 0;box-shadow:none}
 html.flow .nav-in{background:transparent;box-shadow:none;margin:0 auto;padding:14px 8px calc(18px + env(safe-area-inset-bottom));display:flex;align-items:flex-start;gap:0;max-width:560px;border:0}
@@ -1062,7 +1069,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.21-8';
+const APP_VERSION='2026.12.21-9';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1457,7 +1464,8 @@ function gScore(s,i,R){
   /* team pills */
   const team=k=>{ const on=D.w===k, off=D.w&&!tie&&D.w!==k; let badge='';
     if(on) badge=`<span class="gbadge win">${D.ws}</span>`; else if(off&&D.l!=null) badge=`<span class="gbadge lose">${D.l}</span>`; else if(tie&&D.l!=null) badge=`<span class="gbadge tie">${D.l}</span>`;
-    return `<button type="button" class="gteam${on?' on':''}${tie?' neu':''}${off?' off':''}" data-fw="${k}" aria-pressed="${on}">${nm(k)}${badge}</button>`; };
+    const sr=k==='a'?'S':'R', srL=k==='a'?'serving':'receiving';
+    return `<button type="button" class="gteam${on?' on':''}${tie?' neu':''}${off?' off':''}" data-fw="${k}" aria-pressed="${on}" aria-label="${nm(k).replace(/&amp;/g,'and')}, ${srL}"><span class="gsr" aria-hidden="true">${sr}</span>${nm(k)}${badge}</button>`; };
   /* dial */
   const labels=[0,1,2,3,4,5,6,7,8,9,10]; if(cap) labels.push('Tie');
   const wb=!!(R.wb2||cfg.wb2);
