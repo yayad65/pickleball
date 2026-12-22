@@ -912,6 +912,7 @@ html.flow #view .gdel{position:absolute;right:0;top:0;bottom:0;width:100px;paddi
 .gswipe.drag,.gswipe.open{background:#B4472B}
 html.flow #view .gswipe.far .gdel{width:100%;padding-left:0}
 .gswipe.out .gsubr{background:#F4F0E2}.gswipe.out .gsubt b{color:#6E7A68}.gswipe.out .gsubt small{color:#8C9585}
+.grem{opacity:1}html.flow #view .grem{background:#F4F0E2}.grem b{color:#6E7A68}
 /* bottom menu: glass, the current page in a raised lemon bubble */
 html.flow .nav{background:rgba(176,201,160,.35);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:0;border-top:1px solid rgba(255,255,255,.6);border-radius:22px 22px 0 0;box-shadow:none}
 html.flow .nav-in{background:transparent;box-shadow:none;margin:0 auto;padding:14px 8px calc(18px + env(safe-area-inset-bottom));display:flex;align-items:flex-start;gap:0;max-width:560px;border:0}
@@ -1077,7 +1078,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.21-12';
+const APP_VERSION='2026.12.21-13';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1389,7 +1390,7 @@ const gSwipe=(id,delAttr,inner,out)=>`<div class="gswipe${out?' out':''}" data-s
 function viewFlowPlayers(){
   const s=sess(), S=season(), built=s.rounds.length>0, regsAll=regularsOf(S), fm=pickFor();
   const tile=(id,on,attr,line,cls='')=>`<button type="button" class="gtile${cls}" ${attr} aria-pressed="${on}" aria-label="${esc(nameOf(id))}: ${line}"><b>${esc(fFirst(id,regsAll))}</b><small>${line}</small></button>`;
-  let tiles='', subs='', addSub='', n=0;
+  let tiles='', subs='', addSub='', removedHtml='', n=0;
   if(!built){
     const pk=pickSet(), ps=pickSubs();
     pk.filter(id=>!regsAll.includes(id)).forEach(id=>{ pk.splice(pk.indexOf(id),1); if(!ps.includes(id)) ps.push(id); });   /* only registered players in the list; anyone else is a sub */
@@ -1406,7 +1407,7 @@ function viewFlowPlayers(){
       ${recent.length?`<div class="grecent"><small>Recent subs, tap to add</small>${recent.map(id=>`<button type="button" class="gwb" data-resub="${id}">+ ${esc(nameOf(id))}</button>`).join('')}</div>`:''}</div>`;
     n=pk.length+ps.length;
   } else {
-    const regsIn=s.players.filter(id=>!isSub(s,id)), subIds=s.players.filter(id=>isSub(s,id));
+    const gone=s.removed||[], regsIn=s.players.filter(id=>!isSub(s,id)), subIds=s.players.filter(id=>isSub(s,id)&&!gone.includes(id));
     tiles=regsIn.slice().sort(byName).map(id=>{ const on=!s.out.includes(id), by=Object.entries(s.subs||{}).find(([,o])=>o===id);
       return tile(id,on,`data-id="${id}"`,on?'✓ Here':by?`${esc(fFirst(by[0],s.players))} subbing`:'Out',' toggle'); }).join('')
       + regsAll.filter(id=>!s.players.includes(id)).sort(byName).map(id=>tile(id,false,`data-flate="${id}"`,'Out')).join('');
@@ -1415,14 +1416,15 @@ function viewFlowPlayers(){
     addSub=`<div class="gcard gsubadd"><input class="gfield" id="subName" type="text" autocomplete="off" placeholder="Sub’s name" aria-label="Sub’s name">
       <label class="gsel"><span>Subbing for</span><select id="subFor" aria-label="Who the sub is replacing"><option value="">No one, an extra player</option>${hereIds(s).filter(id=>!isSub(s,id)).sort(byName).map(id=>`<option value="${id}">${esc(nameOf(id))}</option>`).join('')}</select></label>
       <button type="button" class="gbtn dash" data-act="gsubB">+ Add sub</button></div>`;
+    removedHtml= gone.length ? `<p class="glbl">Removed today</p><div class="gpeople">${gone.map(id=>`<div class="gcard gperson grem"><span><b>${esc(nameOf(id))}</b><small>${s.rounds.some(R=>R.games.some(g=>scored(g)&&g.a.concat(g.b).includes(id)))?'Sub · scores kept':'Sub'}</small></span><button type="button" class="gwb" data-gback="${id}">Bring back</button></div>`).join('')}</div>` : '';
     n=hereIds(s).length;
   }
   const c=Math.min(cfg.courts,Math.floor(n/4)), so=n-c*4;
   return `${gTop('Players',gChip(`${n} ${built?'here':'playing'}`))}<p class="ghint">${built?'Tap a name to mark Here or Out':'Tap a name who isn’t coming'}</p>
     <p class="glbl">Registered · ${esc(S.name)}</p>
     ${regsAll.length||built?`<div class="gtiles">${tiles}</div>`:'<p class="ghint">No registered players yet. Add them in Setup › Players.</p>'}
-    <p class="glbl">Subs this week</p>${subs?`<div class="gpeople">${subs}</div>`:''}${addSub}
-    <div class="gfill"></div>
+    <p class="glbl">Subs this week</p>${addSub}${subs?`<div class="gpeople">${subs}</div>`:''}
+    ${removedHtml}<div class="gfill"></div>
     <p class="gsum">${n<4?'Need at least 4 players':`${n} ${built?'here':'playing'} · ${c} court${c===1?'':'s'} · ${so?so+' sit out each round':'nobody sits out'}`}</p>
     <button type="button" class="gbtn lemon" ${built?'data-tab="today"':'data-act="build"'}>Done · go to Rounds</button>`;
 }
@@ -1628,9 +1630,10 @@ function flowClick(d,t){
   if(d.frnd!=null){ ui.round=+d.frnd; ui.fsc=null; render(); window.scrollTo(0,0); return true; }
   if(d.fregedit!=null){ ui.fregEdit=d.fregedit||null; render(); return true; }
   if(d.fc){ cfg.courts=Math.max(1,Math.min(18,cfg.courts+(+d.fc))); saveCfg(); render(); return true; }
-  if(d.gsubdel){ const s=sess(), id=d.gsubdel, played=s.rounds.some(R=>R.games.some(g=>scored(g)&&g.a.concat(g.b).includes(id)));
-    if(played){ toast(`${nameOf(id)} has scores today. Tap Out instead.`); return true; }
-    snap(); s.players=s.players.filter(x=>x!==id); s.out=s.out.filter(x=>x!==id); if(s.subs) delete s.subs[id]; saveCfg(); const {f,total}=rebuild(); toast(`${nameOf(id)} deleted${f<total?`. Rounds ${f+1}–${total} updated`:''}`,true); return true; }
+  if(d.gsubdel){ const s=sess(), id=d.gsubdel; snap(); s.removed=(s.removed||[]).filter(x=>x!==id).concat([id]);
+    if(!s.out.includes(id)) s.out.push(id); saveCfg(); const {f,total}=rebuild(); toast(`${nameOf(id)} removed from today${f<total?`. Rounds ${f+1}–${total} updated`:''}`,true); return true; }
+  if(d.gback){ const s=sess(), id=d.gback; snap(); s.removed=(s.removed||[]).filter(x=>x!==id); s.out=s.out.filter(x=>x!==id); if(!s.players.includes(id)) s.players.push(id);
+    s.subs=s.subs||{}; if(!regularsOf(season()).includes(id)) s.subs[id]=s.subs[id]||'none'; saveCfg(); const {f,total}=rebuild(); toast(`${nameOf(id)} is back${f<total?`. Rounds ${f+1}–${total} updated`:''}`,true); return true; }
   if(d.flate){ const s=sess(), id=d.flate; snap(); if(!s.players.includes(id)) s.players.push(id); s.out=s.out.filter(x=>x!==id); saveCfg(); const {f,total}=rebuild(); toast(`${nameOf(id)} is in${f<total?`. Rounds ${f+1}–${total} updated`:''}`,true); return true; }
   if(d.fcourt!=null){ const s0=sess(), i0=ui.round==null?firstOpen(s0):ui.round; if(ui.fdr) delete ui.fdr[sel+':'+i0+':'+d.fcourt]; ui.fsc=+d.fcourt; ui.fslide=''; render(); window.scrollTo(0,0); return true; }
   if(d.fball!=null){ gGo(+d.fball); return true; }
@@ -1644,7 +1647,7 @@ function flowClick(d,t){
     case '__none': return true;
     case 'gsubB': { if(($('#subFor')||{}).value){ subIn(); return true; }
       const nm=(($('#subName')||{}).value||'').trim().replace(/\s+/g,' '); if(!nm){ toast('Type the sub’s name.'); return true; }
-      const s=sess(), id=idFor(nm); if(hereIds(s).includes(id)){ toast(`${nm} is already playing today.`); return true; }
+      const s=sess(), id=idFor(nm); if(hereIds(s).includes(id)){ toast(`${nm} is already playing today.`); return true; } if(s.removed) s.removed=s.removed.filter(x=>x!==id);
       snap(); if(!s.players.includes(id)) s.players.push(id); s.subs=s.subs||{}; if(!regularsOf(season()).includes(id)) s.subs[id]=s.subs[id]||'none'; s.out=s.out.filter(x=>x!==id); saveCfg(); const {f:ff,total}=rebuild(); toast(`${nm} added${ff<total?`. Rounds ${ff+1}–${total} updated`:''}`,true); return true; }
     case 'fadv': { const s=sess(), R=s.rounds[+d.r]; if(!R||!R.games.every(scored)){ toast('Save every court first.'); return true; }
       snap(); R.done=true; ui.round=null; ui.fsc=null; saveSession(); if(ui.timer&&ui.timer.round===+d.r){ alarmStop(); ui.timer=null; } render(); window.scrollTo(0,0);
