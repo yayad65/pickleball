@@ -1154,7 +1154,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.22-6';
+const APP_VERSION='2026.12.22-7';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -2085,7 +2085,8 @@ function missedInfo(S,list){
   const regs=regularsOf(S), out={}, days=list.filter(x=>liveRounds(x).length).sort((a,b)=>a.date<b.date?-1:1);
   regs.forEach(id=>{ const from=(S.joined&&S.joined[id])||''; let miss=0, pen=0;
     days.forEach(d=>{ if(d.date<from) return; const here=(d.players||[]).includes(id)&&!(d.out||[]).includes(id);
-      if(here) return; miss++; pen+=dayPrize(d).N/2; });
+      if(here||d.rounds.some(r=>r.games.some(g=>scored(g)&&(g.a.includes(id)||g.b.includes(id))))) return;   /* marked out later, but played: not a missed day */
+      miss++; pen+=dayPrize(d).N/2; });
     out[id]={miss,pen}; });
   return out;
 }
@@ -2886,25 +2887,25 @@ async function buildFile(scope,fmt){
   }
   if(scope==='season') return sessionPDF(list,T);
   await loadLibs('pdf'); const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:'pt',format:'letter'});
-  const W=doc.internal.pageSize.getWidth(), M=48, BLUE=[21,89,176], RED=[197,59,59], INK=[21,35,45], MUTE=[79,95,104], SOFT=[228,238,250];
+  const W=doc.internal.pageSize.getWidth(), M=48, G=FLOW, BLUE=G?[69,101,65]:[21,89,176], RED=G?[154,75,47]:[197,59,59], INK=G?[38,53,36]:[21,35,45], MUTE=G?[83,97,80]:[79,95,104], SOFT=G?[239,232,200]:[228,238,250], LINE=G?[229,223,196]:[220,227,225], ALT=G?[252,250,242]:[247,250,253];
   doc.setFillColor(...BLUE); doc.rect(0,0,W,8,'F');
   doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(...BLUE); doc.text('PICKLEBALL ROUND ROBIN',M,40);
   doc.setFontSize(22); doc.setTextColor(...INK); doc.text(T.title,M,64);
   doc.setFont('helvetica','normal'); doc.setFontSize(11); doc.text(pdfTxt(T.sub),M,82);
   doc.setDrawColor(...INK); doc.setLineWidth(1.2); doc.line(M,92,W-M,92);
   let y=110;
-  const day=scope==='day', S=season(), D=standData(list,day,S), PH=doc.internal.pageSize.getHeight(), GOLD=[230,177,42];
+  const day=scope==='day', S=season(), D=standData(list,day,S), PH=doc.internal.pageSize.getHeight(), GOLD=G?[205,180,68]:[230,177,42];
   const need=h=>{ if(y+h>PH-50){ doc.addPage(); y=60; } };
   if(prize){ const d0=list[0], old=!!d0.halfBye, dp=dayPrize(d0), sc=t=>old?t.prize:(dp.score[t.id]||0), top=Math.max(0,...D.rows.map(sc));
     if(top>0){ const names=D.rows.filter(t=>sc(t)===top).map(t=>nameOf(t.id)+(D.regSet.has(t.id)?'':' (sub)'));
-      doc.setFillColor(251,236,236); doc.setDrawColor(...RED); doc.roundedRect(M,y,W-2*M,30,6,6,'FD');
+      doc.setFillColor(...(G?[251,245,208]:[251,236,236])); doc.setDrawColor(...(G?GOLD:RED)); doc.roundedRect(M,y,W-2*M,30,6,6,'FD');
       doc.setFont('helvetica','bold'); doc.setTextColor(...INK); doc.setFontSize(11); doc.text("Today's prize",M+12,y+19);
       const lw=doc.getTextWidth("Today's prize"); doc.setFont('helvetica','normal'); doc.text(pdfTxt(`${old?' (wins + 1/2 per tie + 1/2 per sit-out)':` (each player's first ${dp.N} games)`}: ${names.join(', ')}, ${fmtW(top)} pts`),M+14+lw,y+19,{maxWidth:W-2*M-30-lw}); y+=46; } }
   const H=(txt,sub)=>{ need(40); doc.setFont('helvetica','bold'); doc.setFontSize(13); doc.setTextColor(...INK); doc.text(pdfTxt(txt),M,y);
     if(sub){ doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(...MUTE); doc.text(pdfTxt(sub),M+doc.getTextWidth(pdfTxt(txt))*13/9+10,y,{baseline:'bottom'}); doc.setFontSize(9); } y+=8; };
   const tbl=(head,body,opts)=>{ doc.autoTable(Object.assign({startY:y,head:[head],body:body.map(r=>r.map(pdfTxt)),margin:{left:M,right:M},theme:'grid',
-      styles:{font:'helvetica',fontSize:9,cellPadding:4,textColor:INK,lineColor:[220,227,225],lineWidth:0.5},
-      headStyles:{fillColor:SOFT,textColor:INK,fontStyle:'bold'},alternateRowStyles:{fillColor:[247,250,253]}},opts||{})); y=doc.lastAutoTable.finalY+22; };
+      styles:{font:'helvetica',fontSize:9,cellPadding:4,textColor:INK,lineColor:LINE,lineWidth:0.5},
+      headStyles:{fillColor:SOFT,textColor:INK,fontStyle:'bold'},alternateRowStyles:{fillColor:ALT}},opts||{})); y=doc.lastAutoTable.finalY+22; };
   const wl=t=>`${fmtW(t.w)}/${t.l}${ANY_T?'/'+(t.t||0):''}`, WLH=ANY_T?'W/L/T':'W/L', pct=v=>pctTxt(v), sg=v=>v>0?'+'+v:String(v);
   const dp0=prize?dayPrize(list[0]):null, pz=t=>list[0]&&list[0].halfBye?t.prize:(dp0?dp0.score[t.id]||0:0);
   /* regulars */
@@ -2912,18 +2913,18 @@ async function buildFile(scope,fmt){
   const rr=D.regRows.map(t=>day?[t.rank,nameOf(t.id),...(prize?[fmtW(pz(t))]:[]),t.g,wl(t),t.g?pct(t.pct):'-',t.pf,t.pa,sg(t.diff),t.g?t.avg.toFixed(1):'-']
     :[t.rank,nameOf(t.id),(t.g||t.pen)?pct(t.rk):'-',t.g,wl(t),t.g?pct(t.pct):'-',t.pf,t.pa,sg(t.diff),t.g?t.avg.toFixed(1):'-',t.miss||0]);
   if(rr.length){ H('Regular players',day?'ranked by Win%, then average margin':'ranked by Rank% (missed days count against them), then average margin');
-    tbl(rh,rr,{columnStyles:{1:{fontStyle:'bold'},2:day?{}:{fontStyle:'bold'}},didParseCell:d=>{ if(d.section==='body'&&+d.row.raw[0]<=3) d.cell.styles.fillColor=[251,244,244]; }}); }
+    tbl(rh,rr,{columnStyles:{1:{fontStyle:'bold'},2:day?{}:{fontStyle:'bold'}},didParseCell:d=>{ if(d.section==='body'&&+d.row.raw[0]<=3) d.cell.styles.fillColor=G?[251,245,208]:[251,244,244]; }}); }
   /* subs */
   const subFor=id=>[...new Set(list.map(x=>(x.subs||{})[id]).filter(v=>v&&v!=='none').map(nameOf))].join(', ');
   const subDays=id=>list.filter(x=>(x.players||[]).includes(id)&&liveRounds(x).length).length;
   if(D.subRows.length){ H('Subs','ranked among themselves; they do not affect the regulars');
     tbl(['#','Player','Subbed for',...(prize?['Prize']:[]),...(day?[]:['Days']),'GP',WLH,'Win%','+/-'],
       D.subRows.map(t=>[t.rank,nameOf(t.id),subFor(t.id)||'-',...(prize?[fmtW(pz(t))]:[]),...(day?[]:[subDays(t.id)]),t.g,wl(t),t.g?pct(t.pct):'-',sg(t.diff)]),
-      {columnStyles:{1:{fontStyle:'bold'}},styles:{font:'helvetica',fontSize:9,cellPadding:4,textColor:MUTE,lineColor:[220,227,225],lineWidth:0.5,fillColor:[246,243,236]},alternateRowStyles:{fillColor:[246,243,236]}}); }
+      {columnStyles:{1:{fontStyle:'bold'}},styles:{font:'helvetica',fontSize:9,cellPadding:4,textColor:MUTE,lineColor:LINE,lineWidth:0.5,fillColor:[246,243,236]},alternateRowStyles:{fillColor:[246,243,236]}}); }
   if(!day){ H('Game days'); tbl(DAY_HEAD,dayRows(list));
     /* one section per regular */
     const chart=(x0,y0,w,h,ws)=>{ const L=24, n=ws.length, bw=Math.min(26,(w-L)/n*0.55), X=i=>x0+L+(w-L)*(i+0.5)/n, Y=v=>y0+h*(1-v);
-      doc.setDrawColor(225,229,236); doc.setLineWidth(0.5); doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(...MUTE);
+      doc.setDrawColor(...(G?LINE:[225,229,236])); doc.setLineWidth(0.5); doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(...MUTE);
       [0,0.5,1].forEach(v=>{ doc.line(x0+L,Y(v),x0+w,Y(v)); doc.text(String(v*100),x0+L-4,Y(v)+2.5,{align:'right'}); });
       ws.forEach((q,i)=>{ const cx=X(i); if(q.played){ doc.setFillColor(...BLUE); doc.rect(cx-bw/2,Y(q.pct),bw,Math.max(0.8,Y(0)-Y(q.pct)),'F'); }
         else { doc.setDrawColor(...RED); doc.setLineWidth(1.4); doc.line(cx-4,Y(0)-10,cx+4,Y(0)-2); doc.line(cx-4,Y(0)-2,cx+4,Y(0)-10); }
@@ -2942,13 +2943,13 @@ async function buildFile(scope,fmt){
           body:ws.map(q=>q.played?[fmtDate(q.date,{month:'short',day:'numeric'}),q.g,`${q.w}/${q.l}${ANY_T?'/'+q.t:''}`,pct(q.pct),sg(q.diff)]:[fmtDate(q.date,{month:'short',day:'numeric'}),{content:'Missed',colSpan:4,styles:{textColor:RED}}]),
           styles:{font:'helvetica',fontSize:8,cellPadding:2,textColor:INK},headStyles:{textColor:MUTE,fontStyle:'bold'}});
         y=Math.max(y+96,doc.lastAutoTable.finalY+8); }
-      doc.setDrawColor(230,233,240); doc.setLineWidth(0.6); doc.line(M,y,W-M,y); y+=20; });
+      doc.setDrawColor(...(G?LINE:[230,233,240])); doc.setLineWidth(0.6); doc.line(M,y,W-M,y); y+=20; });
     /* a short table for each sub */
     if(D.subRows.length){ need(60); H('Subs: game by game day');
       D.subRows.forEach(t=>{ const ds=list.filter(x=>liveRounds(x).length&&(x.players||[]).includes(t.id)).sort((a,b)=>a.date<b.date?-1:1);
         need(40+16*ds.length); doc.setFont('helvetica','bold'); doc.setFontSize(10.5); doc.setTextColor(...INK); doc.text(pdfTxt(nameOf(t.id)),M,y+4); y+=10;
         tbl(['Day','Subbing for','GP',WLH,'Win%','+/-'],ds.map(d=>{ const q=tally([d]).find(r=>r.id===t.id)||{g:0,w:0,l:0,t:0,pct:0,diff:0}; const f=(d.subs||{})[t.id];
-          return [fmtDate(d.date,{month:'short',day:'numeric'}),f&&f!=='none'?nameOf(f):'-',q.g,`${q.w}/${q.l}${ANY_T?'/'+(q.t||0):''}`,q.g?pct(q.pct):'-',sg(q.diff)]; }),{styles:{font:'helvetica',fontSize:8.5,cellPadding:3,textColor:MUTE,lineColor:[220,227,225],lineWidth:0.5}}); }); } }
+          return [fmtDate(d.date,{month:'short',day:'numeric'}),f&&f!=='none'?nameOf(f):'-',q.g,`${q.w}/${q.l}${ANY_T?'/'+(q.t||0):''}`,q.g?pct(q.pct):'-',sg(q.diff)]; }),{styles:{font:'helvetica',fontSize:8.5,cellPadding:3,textColor:MUTE,lineColor:LINE,lineWidth:0.5}}); }); } }
   if(!day){ doc.addPage(); y=60; }
   H('Games');
   const gr=gameRows(list).map(r=>[...(scope==='day'?[]:[fmtDate(r[0],{month:'short',day:'numeric'})]),'R'+r[3],r[4],`${r[6]} & ${r[7]}`,`${r[8]}-${r[9]}`,`${r[10]} & ${r[11]}`,r[12]]);
@@ -2979,13 +2980,15 @@ async function sessionPDF(list,T){
   await loadLibs('pdf'); const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:'pt',format:'letter'}), lex=await pdfFonts(doc);
   const XB=()=>lex?doc.setFont('Outfit-K','normal'):doc.setFont('helvetica','bold'), SB=()=>lex?doc.setFont('Outfit-SB','normal'):doc.setFont('helvetica','bold');
   const W=doc.internal.pageSize.getWidth(), PH=doc.internal.pageSize.getHeight(), M=44, CW=W-2*M, TOP=62,
-    MEDAL=[null,[252,242,207],[236,239,243],[244,228,213]], BLUE=[34,64,142], NAVY=[20,42,99], DIAL=[42,74,156], RED=[198,58,114], INK=[28,36,64], MUTE=[92,99,120], LIGHT=[128,134,150], SOFT=[238,241,246], GOLD=[230,177,42], PERI=[141,174,232], LINE=[227,231,239], TOP3=[253,246,226];
+    MEDAL=[null,[252,242,207],[236,239,243],[244,228,213]], G=FLOW, /* the trial look prints in its own greens and yellows; everything else about the report is the same */
+    BLUE=G?[69,101,65]:[34,64,142], NAVY=G?[205,196,150]:[20,42,99], DIAL=G?[69,101,65]:[42,74,156], RED=G?[154,75,47]:[198,58,114], INK=G?[38,53,36]:[28,36,64], MUTE=G?[83,97,80]:[92,99,120], LIGHT=G?[112,122,106]:[128,134,150], SOFT=G?[239,232,200]:[238,241,246], GOLD=G?[205,180,68]:[230,177,42], PERI=[141,174,232], LINE=G?[229,223,196]:[227,231,239], ALT=G?[252,250,242]:[248,249,252],
+    ACC=G?[122,104,24]:RED, STR=G?[[244,220,110],[69,101,65],[181,200,172]]:[GOLD,RED,PERI], SHEET=G?[[255,253,244],[240,233,203]]:[[255,255,255],[217,221,228]], DT=G?[244,220,110]:[255,255,255];
   const S=season(), D=standData(list,false,S), days=list.filter(x=>liveRounds(x).length).sort((a,b)=>a.date<b.date?-1:1);
   const wkOf=d=>{ const n=weekNoIn(S,d); return n?'W'+n:fmtDate(d,{month:'numeric',day:'numeric'}); };
   const wl=t=>`${fmtW(t.w)}/${t.l}${ANY_T?'/'+(t.t||0):''}`, WLH=ANY_T?'W/L/T':'W/L', pct=v=>pctTxt(v), sg=v=>v>0?'+'+v:String(v);
   const title=(cfg.report&&cfg.report.title)||'Get Pickled', first=days[0]?days[0].date:S.startDate, last=days.length?days[days.length-1].date:seasonEnd(S);
   const span=`${S.name} - ${fmtDate(first,{month:'short',day:'numeric'})} to ${fmtDate(last,{month:'short',day:'numeric',year:'numeric'})}`;
-  const BALLS=[[[255,243,176],GOLD,[148,107,7]],[[247,184,209],RED,[111,21,56]],[[227,236,255],PERI,[61,95,163]]];
+  const BALLS=G?[[[255,249,214],[244,220,110],[160,135,32]],[[190,212,180],[88,124,82],[38,62,36]],[[255,249,214],[244,220,110],[160,135,32]]]:[[[255,243,176],GOLD,[148,107,7]],[[247,184,209],RED,[111,21,56]],[[227,236,255],PERI,[61,95,163]]];
   /* realistic balls, drawn on a canvas like the splash screen's (shaded sphere, recessed holes, highlight, soft ground shadow) */
   const ballImg=(c,clear)=>{ const k=c.join()+(clear?'c':''); if(ballImg[k]) return ballImg[k]; const cv=document.createElement('canvas'); cv.width=240; cv.height=300; const g=cv.getContext('2d'), R=104, X=120, Y=116, rgb=a=>`rgb(${a.join(',')})`;
       g.save(); g.translate(X,226); g.scale(1,0.2); const sh=g.createRadialGradient(0,0,4,0,0,96); sh.addColorStop(0,'rgba(28,40,80,.45)'); sh.addColorStop(1,'rgba(28,40,80,0)'); g.fillStyle=sh; g.beginPath(); g.arc(0,0,100,0,7); g.fill(); g.restore();
@@ -3000,18 +3003,18 @@ async function sessionPDF(list,T){
       g.fillStyle=hl; g.beginPath(); g.arc(X,Y,R,0,7); g.fill(); g.restore();
       return ballImg[k]=cv.toDataURL('image/png'); };
   const ball=(cx,cy,r,c,clear)=>{ const k=r/104; try{ doc.addImage(ballImg(c,clear),'PNG',cx-120*k,cy-116*k,240*k,300*k,'ball'+c[1].join('-')+(clear?'c':''),'FAST'); }catch(e){ doc.setFillColor(...c[1]); doc.circle(cx,cy,r,'F'); } };
-  const silver=(h)=>{ for(let i=0;i<h;i+=2){ const t=i/h, c=[0,1,2].map(k=>Math.round([255,255,255][k]+([217,221,228][k]-[255,255,255][k])*t)); doc.setFillColor(...c); doc.rect(0,i,W,2.2,'F'); } };
-  const stripe=(yy,h)=>{ [GOLD,RED,PERI].forEach((c,k)=>{ doc.setFillColor(...c); doc.rect(W*k/3,yy,W/3+1,h,'F'); }); };
+  const silver=(h)=>{ for(let i=0;i<h;i+=2){ const t=i/h, c=[0,1,2].map(k=>Math.round(SHEET[0][k]+(SHEET[1][k]-SHEET[0][k])*t)); doc.setFillColor(...c); doc.rect(0,i,W,2.2,'F'); } };
+  const stripe=(yy,h)=>{ STR.forEach((c,k)=>{ doc.setFillColor(...c); doc.rect(W*k/3,yy,W/3+1,h,'F'); }); };
   const arc=(cx,cy,r,a0,a1)=>{ const n=24, pts=[]; for(let i=0;i<=n;i++){ const a=(a0+(a1-a0)*i/n)*Math.PI/180; pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]); } for(let i=1;i<pts.length;i++) doc.line(pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1]); };
-  const dial=(cx,cy,r,txt)=>{ doc.setFillColor(...NAVY); doc.circle(cx,cy+2,r,'F'); doc.setFillColor(79,111,196); doc.circle(cx,cy,r,'F');
-    doc.setLineWidth(r*0.14); doc.setLineCap&&doc.setLineCap('round'); doc.setDrawColor(...GOLD); arc(cx,cy,r*0.8,-130,-45); doc.setDrawColor(235,240,250); arc(cx,cy,r*0.8,-45,60); doc.setDrawColor(108,136,206); arc(cx,cy,r*0.8,60,230);
+  const dial=(cx,cy,r,txt)=>{ doc.setFillColor(...NAVY); doc.circle(cx,cy+2,r,'F'); doc.setFillColor(...(G?[255,255,255]:[79,111,196])); doc.circle(cx,cy,r,'F');
+    doc.setLineWidth(r*0.14); doc.setLineCap&&doc.setLineCap('round'); doc.setDrawColor(...(G?[244,220,110]:GOLD)); arc(cx,cy,r*0.8,-130,-45); doc.setDrawColor(...(G?[181,200,172]:[235,240,250])); arc(cx,cy,r*0.8,-45,60); doc.setDrawColor(...(G?[239,232,200]:[108,136,206])); arc(cx,cy,r*0.8,60,230);
     doc.setLineCap&&doc.setLineCap('butt'); doc.setFillColor(...DIAL); doc.circle(cx,cy,r*0.64,'F');
-    doc.setFont('helvetica','normal'); doc.setFontSize(r*0.42); doc.setTextColor(255,255,255); doc.text(txt,cx,cy+r*0.15,{align:'center'}); };
+    doc.setFont('helvetica','normal'); doc.setFontSize(r*0.42); doc.setTextColor(...DT); doc.text(txt,cx,cy+r*0.15,{align:'center'}); };
   let y=0; const newPage=()=>{ doc.addPage(); y=TOP+12; }; const need=h=>{ if(y+h>PH-44) newPage(); };
   const H=(txt,sub)=>{ SB(); doc.setFontSize(12); doc.setTextColor(...INK); doc.text(pdfTxt(txt),M,y);
     if(sub){ const w=doc.getTextWidth(pdfTxt(txt)); doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(...LIGHT); doc.text(pdfTxt(sub),M+w+8,y); } y+=7; };
   const base={margin:{left:M,right:M,top:TOP+12},theme:'grid',styles:{font:'helvetica',fontSize:8.5,cellPadding:2.4,textColor:INK,lineColor:LINE,lineWidth:0.5},
-    headStyles:{fillColor:SOFT,textColor:INK,fontStyle:'bold'},alternateRowStyles:{fillColor:[248,249,252]}};
+    headStyles:{fillColor:SOFT,textColor:INK,fontStyle:'bold'},alternateRowStyles:{fillColor:ALT}};
   const tbl=(head,body,opts)=>{ doc.autoTable(Object.assign({},base,{startY:y,head:[head],body:body.map(r=>r.map(c=>typeof c==='object'&&c?c:pdfTxt(c)))},opts||{})); y=doc.lastAutoTable.finalY+16; };
   /* page 1 band, in the splash screen's look: silver sheet, navy lettering, dial and three balls */
   const BH=124; silver(BH); stripe(BH,4);
@@ -3019,7 +3022,7 @@ async function sessionPDF(list,T){
   ball(W-M-74,BH/2+6,15,BALLS[0]); ball(W-M-40,BH/2+6,15,BALLS[1]); ball(W-M-6,BH/2+6,15,BALLS[2]);
   doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(...MUTE); doc.text(pdfTxt(span),W/2,26,{align:'center'});
   XB(); doc.setFontSize(40); doc.setTextColor(...BLUE); doc.text(pdfTxt(title),W/2,64,{align:'center'});
-  SB(); doc.setFontSize(13); doc.setTextColor(...RED); doc.text(pdfTxt(reportSubline(days)),W/2,84,{align:'center'});
+  SB(); doc.setFontSize(13); doc.setTextColor(...ACC); doc.text(pdfTxt(reportSubline(days)),W/2,84,{align:'center'});
   if(reportBy()){ SB(); doc.setFontSize(10.5); doc.setTextColor(...MUTE); doc.text(pdfTxt(reportBy()),W/2,100,{align:'center'}); }
   y=BH+26;
   const intro=`How the standings work: every game counts a win, a loss or a tie (a tie is half a win). Win% is simply wins divided by games played. `+
@@ -3066,7 +3069,7 @@ async function sessionPDF(list,T){
     doc.text('Bars: Win% each week. Gold line: Win% so far. X: missed week.',M,y+4); y+=16;
     const nW=Math.max(1,...D.regRows.map(t=>playerWeeks(t.id,list,S).length)), gap=12, cw=(CW-gap)/2, ch=Math.max(84,40+(nW+1)*8.4);
     const chart=(x0,y0,w,h,ws)=>{ const L=16, n=ws.length, bw=Math.min(14,(w-L)/n*0.6), X=i=>x0+L+(w-L)*(i+0.5)/n, Y=v=>y0+h*(1-v);
-      doc.setDrawColor(228,232,238); doc.setLineWidth(0.4); doc.setFont('helvetica','normal'); doc.setFontSize(6); doc.setTextColor(...LIGHT);
+      doc.setDrawColor(...(G?LINE:[228,232,238])); doc.setLineWidth(0.4); doc.setFont('helvetica','normal'); doc.setFontSize(6); doc.setTextColor(...LIGHT);
       [0,0.5,1].forEach(v=>{ doc.line(x0+L,Y(v),x0+w,Y(v)); doc.text(String(v*100),x0+L-3,Y(v)+2,{align:'right'}); });
       ws.forEach((q,i)=>{ const cx=X(i); if(q.played){ doc.setFillColor(...BLUE); doc.rect(cx-bw/2,Y(q.pct),bw,Math.max(0.6,Y(0)-Y(q.pct)),'F'); }
         else { doc.setDrawColor(...RED); doc.setLineWidth(1); doc.line(cx-3,Y(0)-7,cx+3,Y(0)-1); doc.line(cx-3,Y(0)-1,cx+3,Y(0)-7); }
