@@ -994,6 +994,8 @@ html.flow #view .gsel select{flex:1;min-width:0;height:44px;border-radius:12px;b
 html.flow #view .gwb.toggle{width:auto;min-width:72px;background:var(--ggr);color:#fff;border-color:var(--ggr)}
 html.flow #view .gwb.toggle.off{background:#fff;color:var(--gmu);border-color:var(--gli)}
 html.flow #view .gtile.warn small{color:#FFD8C2}
+html.flow #view .gtile.wait{background:transparent;color:var(--gin);border:2.5px dotted var(--ggr);box-shadow:none}
+html.flow #view .gtile.wait small{color:var(--gmu);font-size:12.5px;white-space:nowrap}
 html.flow #view p.glbl{margin:4px 0 -6px}
 
 /* serve / receive: a round badge on the outer top corner of each team (S left team, R right team); the score badge sits on the other corner */
@@ -1192,7 +1194,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.22-12';
+const APP_VERSION='2026.12.22-13';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1511,7 +1513,7 @@ function viewHome(){   /* option C "Big words, faded icons"; greyed only before 
 
 /* ---- Players: registered players as tiles (tap who isn't coming), email answers on each tile, subs for this week below; Done ---- */
 function gReply(id){ if(!(cfg.invite&&cfg.invite.code)||sel<todayISO()) return ''; loadReplies(sel);
-  const r=((ui.replies[sel]||{}).map||{})[nameOf(id)]; return yesSet(sel).includes(id)?'said':r==='in'?'in':r==='out'?'out':''; }
+  const r=((ui.replies[sel]||{}).map||{})[nameOf(id)]; return yesSet(sel).includes(id)||r==='told'?'said':r==='in'?'in':r==='out'?'out':r===''?'none':''; }
 /* a sub's row: swipe it left to show Delete (Delete is also reachable by keyboard) */
 const gSwipe=(id,delAttr,inner,out)=>`<div class="gswipe${out?' out':''}" data-sw="${id}"><button type="button" class="gdel" ${delAttr} aria-label="Delete ${esc(nameOf(id))}">Delete</button><div class="gcard gsubr">${inner}</div></div>`;
 /* everyone who has subbed before (not registered in this session, not already playing that day), for the name box */
@@ -1545,8 +1547,8 @@ function viewFlowPlayers(){
     const pk=pickSet(), ps=pickSubs();
     pk.filter(id=>!regsAll.includes(id)).forEach(id=>{ pk.splice(pk.indexOf(id),1); if(!ps.includes(id)) ps.push(id); });   /* only registered players in the list; anyone else is a sub */
     tiles=regsAll.slice().sort(byName).map(id=>{ const on=pk.includes(id), r=gReply(id);
-      const line= on ? (r==='in'?'✓ Replied yes':r==='said'?'✓ Said yes':r==='out'?'Replied no':'✓ Coming') : (r==='out'?'Replied no':'Not coming');
-      return tile(id,on,`data-pick="${id}"`,line,r==='out'&&on?' warn':''); }).join('');
+      const line= on ? (r==='in'?'✓ Replied yes':r==='said'?'✓ Said yes':r==='out'?'Replied no':r==='none'?'Not confirmed':'✓ Coming') : (r==='out'?'Replied no':'Not coming');
+      return tile(id,on,`data-pick="${id}"`,line,on&&r==='out'?' warn':on&&r==='none'?' wait':''); }).join('');
     const forOpts=(cur,ex)=>`<option value="">No one in particular</option>${regsAll.slice().sort(byName).filter(r=>!Object.entries(fm).some(([k,v])=>v===r&&k!==ex)).map(r=>`<option value="${r}"${r===cur?' selected':''}>${esc(nameOf(r))}${pk.includes(r)?'':' (not coming)'}</option>`).join('')}`;
     subs=ps.map(id=>gSwipe(id,`data-unsub="${id}"`,`<div class="gsubt"><span><b>${esc(nameOf(id))}</b><small>${fm[id]?'Sub for '+esc(nameOf(fm[id])):'Sub · this week'}</small></span></div>
       <label class="gsel"><span>Subbing for</span><select data-subfor="${id}" aria-label="Who ${esc(nameOf(id))} is subbing for">${forOpts(fm[id]||'',id)}</select></label>`)).join('');
