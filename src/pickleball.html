@@ -687,7 +687,7 @@ html.flow #view h1,html.flow #view h2,html.flow #view p{margin:0}
 /* home */
 .ghome{flex:1;display:flex;flex-direction:column}
 .gbrand svg{display:block;width:320px;max-width:100%;height:auto;margin:0 auto;overflow:visible}
-.ghname{font-family:"Dancing Script",cursive;font-weight:700;font-size:50px;fill:#263524;animation:ghfade .6s ease-out 1.05s backwards}
+.ghname{font-family:"Dancing Script",cursive;font-weight:700;font-size:36px;fill:#76640E;animation:ghfade 2.5s ease-in-out 1.05s backwards}
 .ghball{animation:ghdrop .8s cubic-bezier(.4,0,.6,1) calc(.1s + var(--i)*.13s) backwards}
 .ghsh{animation:ghfade .3s ease-out calc(.4s + var(--i)*.13s) backwards}
 @keyframes ghfade{from{opacity:0}}
@@ -915,8 +915,11 @@ html.flow #view .gswipe.far .gdel{width:100%;padding-left:0}
 .gswipe.out .gsubr{background:#F4F0E2}.gswipe.out .gsubt b{color:#6E7A68}.gswipe.out .gsubt small{color:#8C9585}
 .grem{opacity:1}html.flow #view .grem{background:#F4F0E2}.grem b{color:#6E7A68}
 .gnames{margin-top:6px;max-height:232px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff;border:2px solid var(--glme);border-radius:16px;box-shadow:var(--gsh)}
-html.flow #view .gnames button{display:block;width:100%;min-height:46px;padding:0 14px;text-align:left;font-size:17px;font-weight:800;border-bottom:1px solid var(--gst)}
-html.flow #view .gnames button[hidden],.gnames[hidden]{display:none}
+html.flow #view .gnrow{display:flex;align-items:center;border-bottom:1px solid var(--gst)}
+.gnrow[hidden],.gnames[hidden]{display:none!important}
+html.flow #view .gnrow [data-gname]{flex:1;min-width:0;min-height:48px;padding:0 14px;text-align:left;font-size:17px;font-weight:800}
+html.flow #view .gnx{flex:none;min-width:48px;height:48px;font-size:22px;font-weight:900;color:var(--gmu)}
+html.flow #view .gnx.ask{height:36px;margin-right:6px;padding:0 12px;border-radius:999px;background:#B4472B;color:#fff;font-size:15px}
 .gforb{position:relative;flex:none;height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;background:var(--gpa);border:2px solid var(--gli);color:#6A5A10;font-size:15px;font-weight:900;white-space:nowrap}
 .gforb select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
 .gforb:focus-within{border-color:var(--ggr)}
@@ -1082,7 +1085,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.21-15';
+const APP_VERSION='2026.12.21-16';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1380,9 +1383,9 @@ const gMail=()=>Object.assign({inv:1,rem:1,sum:1},cfg.mail||{});
 /* ---- Home: four big buttons ---- */
 /* Home title: the splash's three balls drop in, then the name fades in under them */
 function gBrand(){ const C=[['#FFF9D6','#F4DC6E','#B39C2E'],['#B5C8AC','#456541','#263524'],['#FFFFFF','#FBF5D0','#CDB444']], H=[[-.45,-.1],[.05,-.1],[.55,-.1],[-.2,.38],[.32,.38],[-.18,-.55],[.34,-.55]], R=20, y=24;
-  return `<h1 class="gbrand"><svg viewBox="0 0 320 112" role="img" aria-label="Dink &amp; Drive"><defs>${C.map((c,i)=>`<radialGradient id="ghb${i}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${c[0]}"/><stop offset=".5" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>`).join('')}<radialGradient id="ghbs"><stop offset="0" stop-color="#263524" stop-opacity=".3"/><stop offset="1" stop-color="#263524" stop-opacity="0"/></radialGradient></defs>
+  return `<h1 class="gbrand"><svg viewBox="0 0 320 98" role="img" aria-label="Dink &amp; Drive"><defs>${C.map((c,i)=>`<radialGradient id="ghb${i}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${c[0]}"/><stop offset=".5" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>`).join('')}<radialGradient id="ghbs"><stop offset="0" stop-color="#263524" stop-opacity=".3"/><stop offset="1" stop-color="#263524" stop-opacity="0"/></radialGradient></defs>
     ${C.map((c,i)=>{ const x=116+i*44; return `<ellipse class="ghsh" style="--i:${i}" cx="${x}" cy="${y+R+2}" rx="18" ry="4" fill="url(#ghbs)"/><g class="ghball" style="--i:${i}"><circle cx="${x}" cy="${y}" r="${R}" fill="url(#ghb${i})"/>${H.map(h=>`<circle cx="${x+h[0]*R}" cy="${y+h[1]*R}" r="2" fill="#263524" fill-opacity=".28"/>`).join('')}<ellipse cx="${x-7}" cy="${y-10}" rx="5.6" ry="3.4" fill="#fff" fill-opacity=".7"/></g>`; }).join('')}
-    <text class="ghname" x="160" y="97" text-anchor="middle">Dink &amp; Drive</text></svg></h1>`; }
+    <text class="ghname" x="160" y="84" text-anchor="middle">Dink &amp; Drive</text></svg></h1>`; }
 function viewHome(){   /* option C "Big words, faded icons"; greyed only before the very first session */
   const has=fHas(), S=season();
   const b=(t,label,sub,ic,on,i)=>`<button type="button" class="ghc h-${ic}${!has&&t==='setup'?' solid':''}" data-tab="${t}" style="--i:${i}"${on?'':' disabled'}><span class="ghi" aria-hidden="true">${gsvg(GP[ic],132,1.8)}</span>${on?'<span class="ghs" aria-hidden="true"></span>':''}<b>${label}</b><small>${sub}</small></button>`;
@@ -1397,11 +1400,11 @@ function gReply(id){ if(!(cfg.invite&&cfg.invite.code)||sel<todayISO()) return '
 const gSwipe=(id,delAttr,inner,out)=>`<div class="gswipe${out?' out':''}" data-sw="${id}"><button type="button" class="gdel" ${delAttr} aria-label="Delete ${esc(nameOf(id))}">Delete</button><div class="gcard gsubr">${inner}</div></div>`;
 /* everyone who has subbed before (not registered in this session, not already playing that day), for the name box */
 function gKnownSubs(){ const s=sess(), regs=regularsOf(season()), busy=s.rounds.length?hereIds(s):pickSubs().concat(pickSet()), ids=new Set();
-  Object.values(sessions).forEach(x=>Object.keys(x.subs||{}).forEach(id=>{ if(cfg.roster[id]&&x.subs[id]&&!regs.includes(id)&&!busy.includes(id)) ids.add(id); }));
+  Object.values(sessions).forEach(x=>Object.keys(x.subs||{}).forEach(id=>{ if(cfg.roster[id]&&x.subs[id]&&!regs.includes(id)&&!busy.includes(id)&&!(cfg.hideSubs||[]).includes(id)) ids.add(id); }));
   return [...ids].sort(byName); }
-const gNameBox=id=>`<div class="gnamebox"><input class="gfield" id="${id}" type="text" autocomplete="off" placeholder="Sub’s name" aria-label="Sub’s name"><div class="gnames" hidden>${gKnownSubs().map(x=>`<button type="button" data-gname="${esc(nameOf(x))}">${esc(nameOf(x))}</button>`).join('')}</div></div>`;
+const gNameBox=id=>`<div class="gnamebox"><input class="gfield" id="${id}" type="text" autocomplete="off" placeholder="Sub’s name" aria-label="Sub’s name"><div class="gnames" hidden>${gKnownSubs().map(x=>`<div class="gnrow"><button type="button" data-gname="${esc(nameOf(x))}">${esc(nameOf(x))}</button><button type="button" class="gnx" data-gnx="${x}" aria-label="Remove ${esc(nameOf(x))} from this list">&#215;</button></div>`).join('')}</div></div>`;
 function gNames(inp,open){ const L=inp&&inp.parentNode.querySelector('.gnames'); if(!L) return; const q=inp.value.trim().toLowerCase(); let n=0;
-  L.querySelectorAll('button').forEach(b=>{ const t=b.dataset.gname.toLowerCase(), on=!q||t.split(' ').some(w=>w.startsWith(q))||t.startsWith(q); b.hidden=!on; if(on&&t!==q) n++; }); L.hidden=!open||!n; }
+  L.querySelectorAll('.gnrow').forEach(b=>{ const t=b.firstChild.dataset.gname.toLowerCase(), on=!q||t.split(' ').some(w=>w.startsWith(q))||t.startsWith(q); b.hidden=!on; if(on&&t!==q) n++; }); L.hidden=!open||!n; }
 /* registered players a sub can play for once the rounds are made: everyone except those already covered by a sub who is here */
 function gForOpts(s){ return regularsOf(season()).concat(s.players.filter(id=>!isSub(s,id))).filter((id,k,a)=>a.indexOf(id)===k&&!Object.entries(s.subs||{}).some(([k2,o])=>o===id&&!s.out.includes(k2))).sort(byName)
   .map(id=>`<option value="${id}">${esc(nameOf(id))}${hereIds(s).includes(id)?'':' (out)'}</option>`).join(''); }
@@ -1411,6 +1414,7 @@ function gSubIn(id,outId){ const s=sess(), seat=outId!=='none'&&hereIds(s).inclu
   if(s.removed) s.removed=s.removed.filter(x=>x!==id);
   if(!s.players.includes(id)) s.players.push(id); s.out=s.out.filter(x=>x!==id); s.subs=s.subs||{}; s.subs[id]=outId;
   if(outId!=='none'&&s.players.includes(outId)&&!s.out.includes(outId)) s.out.push(outId);
+  if(cfg.hideSubs) cfg.hideSubs=cfg.hideSubs.filter(x=>x!==id);
   const what=outId==='none'?`${nameOf(id)} is in`:`${nameOf(id)} subs for ${nameOf(outId)}`; saveCfg();
   if(seat){ for(let i=f0;i<s.rounds.length;i++){ const R=s.rounds[i], sw=x=>x===outId?id:x; R.games.forEach(g=>{ g.a=g.a.map(sw); g.b=g.b.map(sw); }); R.sits=R.sits.map(sw); }
     delete ui.draft[sel]; saveSession(); render(); toast(`${what}${f0<s.rounds.length?` from Round ${f0+1}`:''}`,true); }
@@ -1658,6 +1662,9 @@ function flowClick(d,t){
   if(d.fc){ cfg.courts=Math.max(1,Math.min(18,cfg.courts+(+d.fc))); saveCfg(); render(); return true; }
   if(d.gsubdel){ const s=sess(), id=d.gsubdel; snap(); s.removed=(s.removed||[]).filter(x=>x!==id).concat([id]);
     if(!s.out.includes(id)) s.out.push(id); saveCfg(); const {f,total}=rebuild(); toast(`${nameOf(id)} removed from today${f<total?`. Rounds ${f+1}–${total} updated`:''}`,true); return true; }
+  if(d.gnx){ const box=t.closest('.gnamebox');   /* first tap asks, second tap takes the name off the list for good; scores and past days stay */
+    if(!t.classList.contains('ask')){ box.querySelectorAll('.gnx.ask').forEach(b=>{ b.classList.remove('ask'); b.textContent='×'; }); t.classList.add('ask'); t.textContent='Remove'; return true; }
+    cfg.hideSubs=(cfg.hideSubs||[]).filter(x=>x!==d.gnx).concat([d.gnx]); saveCfg(); t.closest('.gnrow').remove(); gNames(box.querySelector('input'),true); toast(`${nameOf(d.gnx)} is off the list. Scores are kept.`); return true; }
   if(d.gname){ const i=t.closest('.gnamebox').querySelector('input'); i.value=d.gname; i.blur(); gNames(i,false); return true; }
   if(d.flate){ const s=sess(), id=d.flate; snap(); if(!s.players.includes(id)) s.players.push(id); s.out=s.out.filter(x=>x!==id); saveCfg(); const {f,total}=rebuild(); toast(`${nameOf(id)} is in${f<total?`. Rounds ${f+1}–${total} updated`:''}`,true); return true; }
   if(d.fcourt!=null){ const s0=sess(), i0=ui.round==null?firstOpen(s0):ui.round; if(ui.fdr) delete ui.fdr[sel+':'+i0+':'+d.fcourt]; ui.fsc=+d.fcourt; ui.fslide=''; render(); window.scrollTo(0,0); return true; }
@@ -1727,6 +1734,7 @@ function flowInit(){ if(!FLOW) return;
   window.addEventListener('resize',()=>{ if(ui.tab==='today') render(); });
   /* swipe a sub's row left: a first swipe shows Delete; on an open row a second, longer swipe deletes it */
   const nb=e=>e.target.closest&&e.target.closest('.gnamebox');
+  document.addEventListener('mousedown',e=>{ if(e.target.closest&&e.target.closest('.gnx')) e.preventDefault(); });   /* keep the name box focused so the list stays open */
   document.addEventListener('focusin',e=>{ if(nb(e)&&e.target.matches('input')) gNames(e.target,true); });
   document.addEventListener('input',e=>{ if(nb(e)) gNames(e.target,true); });
   document.addEventListener('focusout',e=>{ const b=nb(e); if(b) setTimeout(()=>{ if(!b.contains(document.activeElement)) gNames(b.querySelector('input'),false); },180); });
@@ -3260,7 +3268,7 @@ document.addEventListener('click',e=>{
       const id=idFor(n), S=season(); setRegulars(S,regularsOf(S).concat([id])); const pk=pickSet(); if(!pk.includes(id)) pk.push(id); const ps=pickSubs(), j=ps.indexOf(id); if(j>=0) ps.splice(j,1); render(); toast(`${n} added to the regular players`); const f=$('#newPlayer'); if(f) f.focus(); return; }
     case 'addSub': { const n=($('#newSub').value||'').trim().replace(/\s+/g,' '); if(!n){ toast('Type the sub’s name.'); return; }
       const id=idFor(n); if(regularsOf(season()).includes(id)){ toast(`${n} is already a regular. Tick them in the list instead.`); return; }
-      const ps=pickSubs(); if(!ps.includes(id)) ps.push(id); const f=$('#newSubFor').value; if(f) setSubFor(id,f); saveCfg(); render(); availChanged(); toast(`${n} added as a sub${f?' for '+nameOf(f):''} this week`); return; }
+      const ps=pickSubs(); if(!ps.includes(id)) ps.push(id); if(cfg.hideSubs) cfg.hideSubs=cfg.hideSubs.filter(x=>x!==id); const f=$('#newSubFor').value; if(f) setSubFor(id,f); saveCfg(); render(); availChanged(); toast(`${n} added as a sub${f?' for '+nameOf(f):''} this week`); return; }
     case 'undo': doUndo(); return;
     case 'timerStart': timerStart(+d.r); return;
     case 'timerPause': timerPause(); return;
