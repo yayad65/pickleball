@@ -799,7 +799,22 @@ html.flow #view .gcl.called:not(.on){opacity:.55}
 .gclt em{flex:none;font-style:normal;width:var(--ss);height:var(--ss);font-size:calc(var(--ss)*.58);line-height:1;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#fff;color:var(--gin);border:1.5px solid #DDD6B0;transition:width .45s,height .45s,font-size .45s}
 .gclt span:first-child em{background:var(--glm);border-color:var(--glme)}
 .gcl.on .gclt em{width:var(--bs);height:var(--bs);font-size:calc(var(--bs)*.58)}
-.glrow{display:flex;justify-content:center;gap:18px}html.flow #view .glrow .glink{margin:0}
+.gcl.sit .gclb{background:#fff;color:#6A5A10;box-shadow:inset 0 0 0 2px var(--gli)}.gcl.sit .gclb svg{width:58%;height:58%}
+html.flow #view .gcl.sit{background:#EFE8CB;border-color:#DCD0A0;box-shadow:none}html.flow #view .gcl.sit.on{border-color:var(--glme);box-shadow:0 8px 20px rgba(38,53,36,.2)}
+.gcl.sit .gclt span+span{color:var(--gin)}.gcl .gclt span.sl{font-size:13px;font-weight:800;color:#6A5A10}.gcl.sit.on .gclt span.sl{font-size:17px}.gcl.sit.on .gclt{gap:4px}
+/* one quiet thing at the bottom of the rounds pages */
+.grfoot{flex:none;height:48px;display:flex;align-items:center;justify-content:flex-end}.grfoot.mid{justify-content:center}
+html.flow #view .gquiet{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;font-size:16px;font-weight:800;color:var(--gmu);background:none;border:0}
+html.flow #view .gnxt{display:flex;align-items:center;gap:6px;height:48px;padding:0 14px 0 20px;border-radius:999px;font-size:17px;font-weight:900;background:var(--glm);color:var(--gin);border:2px solid var(--glme);box-shadow:var(--gshl)}
+.gsview .grfoot{margin-top:auto}
+.gwin{flex:none;align-self:center;display:flex;align-items:center;gap:12px;margin-top:4px;padding:5px 6px 5px 18px;background:#fff;border:2px solid var(--gli);border-radius:999px;font-size:15px;font-weight:800;color:var(--gmu)}.gwin.none{visibility:hidden}.gwin b{font-size:24px;font-weight:900;color:var(--gin);min-width:32px;text-align:center}
+html.flow #view .gwin .gsb.sm{width:40px;height:40px;box-shadow:none}
+/* the round's name opens the list of rounds */
+html.flow #view .grnb{font:inherit;color:inherit;background:none;border:0;padding:4px 0;display:inline-flex;align-items:center;gap:5px}.grnb svg{margin-top:4px;opacity:.55;transition:transform .2s}.grnb[aria-expanded="true"] svg{transform:rotate(180deg)}
+.grm{position:fixed;inset:0;z-index:8}.grml{position:absolute;min-width:216px;overflow:auto;background:#fff;border:2px solid var(--gli);border-radius:22px;box-shadow:0 14px 36px rgba(38,53,36,.28);padding:7px;animation:grmin .16s ease-out}@keyframes grmin{from{opacity:0;transform:translateY(-6px)}}
+html.flow #view .grml button{width:100%;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:0;border-radius:14px;background:none;font-size:17px;font-weight:800;color:var(--gin);text-align:left}
+html.flow #view .grml button:disabled{color:#A9AFA2;opacity:1;font-weight:700}html.flow #view .grml button.at{background:var(--gpa)}html.flow #view .grml button.cur{font-weight:900}
+.grml span{flex:1}.grml small{font-size:13px;font-weight:800;color:#9A5B12}.grml i{width:18px;text-align:center;font-style:normal;font-size:15px;font-weight:900;color:var(--ggr)}.grml u{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ggr);text-decoration:none}
 @media (prefers-reduced-motion:reduce){html.flow #view .gcl,.gclb,.gclb i,.gclt,.gclt span,.gclt em{transition:none}}
 .gcourt i{position:absolute;display:block}
 .gcourt .gl1{inset:4px;border:2px solid rgba(255,255,255,.92);border-radius:3px}
@@ -847,13 +862,8 @@ html.flow #view .gnum.on{background:var(--glm);border-color:var(--glme);box-shad
 html.flow #view .gnum.neu.on{background:#D9D2C5;border-color:#8C8270;box-shadow:none}
 html.flow #view .gnum[disabled]{opacity:.35;pointer-events:none}
 .gnum.pop{animation:gpopin .45s cubic-bezier(.3,1.6,.5,1) both}
-.gwsrow{display:flex;align-items:center;justify-content:center;gap:12px;padding:0 0 10px;font-size:15px;font-weight:800;color:var(--gmu)}.gwsrow b{font-size:26px;color:var(--gin);min-width:36px;text-align:center}
-.gsits{flex:1;display:flex;align-items:center;justify-content:center;min-height:24px}
-html.flow #view .gsave{height:64px;border-radius:999px;font-size:19px;font-weight:900;background:transparent;color:var(--gmu);border:2px dashed #D5C98C;flex:none}
-/* shorter screens: tighten the scoring page so Save stays clear of the bottom circles */
-@media (max-height:800px){html.flow #view:has(>.gsview){padding-top:max(12px,env(safe-area-inset-top))}.gsview{gap:5px}.gdial{height:290px}.gdc{top:145px;transform:scale(.92)}.gsits{min-height:20px;font-size:15px}.gscard{padding-top:12px}html.flow #view .gsave{height:52px}html.flow #view .gscard .glink.sm{padding:3px 6px}}
-html.flow #view .gsave.ready{background:var(--glm);color:var(--gin);border:2px solid var(--glme);box-shadow:var(--gshl)}
-html.flow #view .gsave.saved{background:#DDE7D6;color:#2B4A28;border:2px solid #B5C8AC}
+/* shorter screens: tighten the scoring page so everything stays clear of the bottom circles */
+@media (max-height:800px){html.flow #view:has(>.gsview){padding-top:max(12px,env(safe-area-inset-top));padding-bottom:calc(95px + env(safe-area-inset-bottom))}.gsview{gap:6px}.gdial{height:290px}.gdc{top:145px;transform:scale(.92)}.gscard{padding-top:12px}}
 @keyframes gpop{from{transform:scale(.6)}to{transform:scale(1)}}
 @keyframes gpopin{from{transform:scale(0);opacity:0}}
 @keyframes gthump{0%{transform:scale(1)}30%{transform:scale(1.1)}60%{transform:scale(.97)}100%{transform:scale(1)}}
@@ -1141,7 +1151,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.22-3';
+const APP_VERSION='2026.12.22-4';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1414,6 +1424,7 @@ function startTick(){ clearInterval(tick); tick=setInterval(()=>{ const T=ui.tim
 /* ================= FLOW (flow.html): design G from the redesign handout ("Courts first, ball tabs", Park UI).
    Same data, engine and rules as the other looks; only the screens and the look differ. ================= */
 const GP={home:'<path d="M4 11.2 12 4l8 7.2V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5V14h5v6.5"/>',back:'<path d="M15 5l-7 7 7 7"/>',go:'<path d="M9 5l7 7-7 7"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',tcourt:'<g transform="rotate(24 12 12)"><rect x="6.5" y="3" width="11" height="18" rx="1.2"/><path d="M6.5 12h11M12 3v5M12 16v5M6.5 8h11M6.5 16h11"/></g>',bench:'<path d="M4 9h16M4 13.5h16M6.5 13.5V19M17.5 13.5V19M6.5 9V6M17.5 9V6"/>',down:'<path d="M6 9.5l6 6 6-6"/>',
   rounds:'<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M12 5v14M3 12h18"/>',
   players:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.9.3 5 2.6 5 5.8"/>',
   standings:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3.5 4M16 6h3a3 3 0 0 1-3.5 4M12 13v4M8.5 20h7"/>',
@@ -1431,6 +1442,7 @@ const fHas=()=>!!(cfg.onboarded||Object.keys(cfg.roster).length||Object.values(s
 function fFirst(id,ids){ const f=nameOf(id).trim().split(/\s+/)[0]; return ids.some(x=>x!==id&&nameOf(x).trim().split(/\s+/)[0]===f)?shortName(id):f; }
 const gD=d=>fmtDate(d,{weekday:'short',month:'short',day:'numeric'}).replace(',','');
 function gTop(title,chip,back){ return `<div class="gtop"><button type="button" class="gback" ${back||'data-tab="home"'} aria-label="${back?'Back':'Home'}">${back?gsvg(GP.back,22,2.6,'#263524'):gsvg(GP.home,24,2.3,'#263524')}</button><h1 class="gtl">${title}</h1>${chip||''}</div>`; }
+const gRnd=t=>`<button type="button" class="grnb" data-grm="1" aria-haspopup="true" aria-expanded="false">${t}${gsvg(GP.down,18,2.8)}</button>`;
 const gChip=t=>`<span class="gchip">${t}</span>`;
 const gStep=(attrLess,attrMore,val,sub,lessL,moreL)=>`<div class="gcard gstepper"><button type="button" class="gsb" ${attrLess} aria-label="${lessL}">&#8722;</button><div class="gsv"><b>${val}</b>${sub?`<small>${sub}</small>`:''}</div><button type="button" class="gsb" ${attrMore} aria-label="${moreL}">+</button></div>`;
 const gSwitch=(attr,on,label,sub,locked)=>`<button type="button" role="switch" class="gsw" aria-checked="${on}" ${locked?'aria-disabled="true"':attr}><span class="gswt"><b>${label}</b><small>${sub}</small></span><span class="gtrack${on?' on':''}" aria-hidden="true"><i></i></span></button>`;
@@ -1515,8 +1527,8 @@ function viewFlowPlayers(){
     <button type="button" class="gbtn lemon" ${built?'data-tab="today"':'data-act="build"'}>Done · go to Rounds</button>`;
 }
 /* ---- Rounds: the courts first, then tap a court to score it ---- */
-function gLayout(n,W,H,fix){ const gap=n>8?8:12, R=1.8; let best=null;
-  for(let cols=fix||1;cols<=(fix||n);cols++){ const rows=Math.ceil(n/cols), w=(W-gap*(cols-1))/cols, h=(H-gap*(rows-1))/rows, cw=Math.min(w,h/R); if(!best||cw>best.cw) best={cw,cols}; }
+function gLayout(n,W,H){ const gap=n>8?8:12, R=1.8; let best=null;
+  for(let cols=1;cols<=n;cols++){ const rows=Math.ceil(n/cols), w=(W-gap*(cols-1))/cols, h=(H-gap*(rows-1))/rows, cw=Math.min(w,h/R); if(!best||cw>best.cw) best={cw,cols}; }
   return {cols:best.cols,cw:Math.floor(best.cw),ch:Math.floor(best.cw*R),gap}; }
 function gTimer(i,R){
   if(readOnly||R.done) return '';
@@ -1526,56 +1538,64 @@ function gTimer(i,R){
   if(T) return `<button type="button" class="gchip" data-act="timerPause" aria-label="${T.paused!=null?'Resume':'Pause'} the timer">${T.paused!=null?'▶ ':''}<span id="tmr">${fmtT(timerLeft())}</span>${T.paused!=null?'':' left'}</button>`;
   return `<button type="button" class="gchip" data-act="timerStart" data-r="${i}" aria-label="Start the ${cfg.per}-minute timer">▶ ${cfg.per}:00</button>`;
 }
+/* Tap the round's name: the rounds as a list. Finished ones open again to fix a score, the current one has a dot, later ones are not open yet */
+function gRoundMenu(btn){ const V=document.querySelector('#view'), old=V.querySelector('.grm'); if(old){ old.remove(); btn.setAttribute('aria-expanded','false'); return; }
+  const s=sess(), N=s.rounds.length, cur=firstOpen(s), at=ui.round==null?cur:ui.round, q=btn.getBoundingClientRect(), m=document.createElement('div'); m.className='grm';
+  m.innerHTML=`<div class="grml" role="menu" style="left:${Math.max(12,q.left-10)}px;top:${q.bottom+8}px;max-height:${Math.max(200,(window.innerHeight||800)-q.bottom-110)}px">${s.rounds.map((R,j)=>{ const past=j<cur||R.done, miss=past?R.games.filter(g=>!scored(g)).length:0;
+    return `<button type="button" role="menuitem" class="${past?'past':j===cur?'cur':''}${j===at?' at':''}" ${past||j===cur?`data-gr="${j===cur?'now':j}"`:'disabled'}><span>Round ${j+1}</span>${miss?`<small>${miss} missing</small>`:''}<i aria-label="${past?(miss?'':'finished'):j===cur?'current':'not yet'}">${past?(miss?'':'✓'):j===cur?'<u></u>':''}</i></button>`; }).join('')}</div>`;
+  V.appendChild(m); btn.setAttribute('aria-expanded','true'); const a=m.querySelector('.at'); if(a) a.scrollIntoView({block:'nearest'}); }
+/* bottom right: on to the next round once every court has a score, or back from an old round */
+function gFootBtn(s,i,R){ const N=s.rounds.length, cur=firstOpen(s);
+  if(R.done||i!==cur) return `<button type="button" class="gnxt" data-gr="now">${cur<N?`Back to Round ${cur+1}`:'Done'}${gsvg(GP.go,18,2.8)}</button>`;
+  return R.games.every(scored)?`<button type="button" class="gnxt" data-act="fadv" data-r="${i}">${i+1<N?'Next round':'Finish'}${gsvg(GP.go,18,2.8)}</button>`:''; }
 /* biggest size up to max at which the text fits in w */
 function gFit(t,max,w,min){ const c=gFit.c||(gFit.c=document.createElement('canvas').getContext('2d')); let f=max; for(;f>(min||9);f-=.5){ c.font=`900 ${f}px Nunito, sans-serif`; if(c.measureText(t).width<=w) break; } return f; }
 /* ---- Call list: read out court, serving, receiving. Which line-ups were already called is kept on this phone only ---- */
-const gCallSig=(i,R)=>sel+':'+i+':'+R.games.map(g=>g.a.join('+')+'/'+g.b.join('+')).join(',');
+const gCallSig=(i,R)=>sel+':'+i+':'+R.games.map(g=>g.a.join('+')+'/'+g.b.join('+')).join(',')+'|'+R.sits.join('+');
 function gCalled(sig,set){ try{ if(set) localStorage.setItem('pb-called',sig); else return localStorage.getItem('pb-called')===sig; }catch(e){} if(set) ui.fcld=sig; return ui.fcld===sig; }
 function gCallOn(s,i,R){ const sig=gCallSig(i,R), C=ui.fcl;
   if(readOnly||R.done||i!==firstOpen(s)) return false;
   if(C&&C.sig===sig) return true;
   if(R.games.some(scored)||gCalled(sig)||(ui.timer&&ui.timer.sel===sel&&ui.timer.round===i)) return false;
   ui.fcl={sig,k:0,called:[]}; return true; }
-function gCalls(s,i,R){ const C=ui.fcl, n=R.games.length, W=Math.min(window.innerWidth||390,560)-40, H=Math.max(200,(window.innerHeight||844)-290);
-  const gap=n>6?6:n>4?8:10, few=n<=4, bh0=n<=2?190:few?168:n<=6?140:112, sh=n>1?Math.max(44,Math.min(96,Math.floor((H-gap*(n-1)-bh0)/(n-1)))):0, bh=Math.max(100,Math.min(bh0,n>1&&n<=6?H-gap*(n-1)-sh*(n-1):bh0));
+function gCalls(s,i,R){ const C=ui.fcl, sit=R.sits.length>0, n=R.games.length+(sit?1:0), W=Math.min(window.innerWidth||390,560)-40, H=Math.max(200,(window.innerHeight||844)-256);
+  const gap=n>6?6:n>5?8:10, few=n<=5, bh0=n<=2?190:few?168:n<=6?140:n<=8?112:104, sh=n>1?Math.max(42,Math.min(96,Math.floor((H-gap*(n-1)-bh0)/(n-1)))):0, bh=Math.max(100,Math.min(bh0,n>1&&n<=6?H-gap*(n-1)-sh*(n-1):bh0));
   const bz=Math.min(82,Math.round(bh*.5)), sz=Math.round(sh*.68), bs=few?30:25, ss=sh>=70?22:sh>=56?19:16, fbm=few?30:25, fsm=sh>=80?21:sh>=60?18:15, pad=32+14;
   const rows=R.games.map((g,ci)=>{ const no=courtNo(s,ci), nn=['a','b'].map(k=>g[k].map(x=>fFirst(x,s.players))), ln=nn.map(q=>q.join(' & ')), called=C.called.includes(ci), on=C.k===ci, fb=Math.min(...ln.map(t=>gFit(t,fbm,W-pad-bz-bs-10))), fs=Math.min(...ln.map(t=>gFit(t,fsm,W-pad-sz-ss-10)));
     return `<button type="button" class="gcl${on?' on':''}${called?' called':''}" data-fcall="${ci}" aria-label="Court ${esc(no)}. Serving ${esc(ln[0].replace('&','and'))}. Receiving ${esc(ln[1].replace('&','and'))}">
       <b class="gclb">${esc(no)}<i>✓</i></b><span class="gclt">${ln.map((t,j)=>`<span style="--fb:${fb}px;--fs:${fs}px"><em>${j?'R':'S'}</em><b class="gln">${nn[j].map(q=>`<b class="gpn">${esc(q)}</b>`).join(' <b class="gpa">&amp;</b> ')}</b></span>`).join('')}</span></button>`; }).join('');
-  return `${gTop(`Round ${i+1}`,gTimer(i,R))}
-    <div class="gcalls" style="--cg:${gap}px;--sh:${sh}px;--bh:${bh}px;--sz:${sz}px;--bz:${bz}px;--ss:${ss}px;--bs:${bs}px">${rows}</div>
-    <p class="gsum">Tap a court after you call it</p>
-    <div class="glrow">${i>0?`<button type="button" class="glink" data-frnd="${i-1}">Change Round ${i}</button>`:''}<button type="button" class="glink" data-fcalls="off">Go to scoring</button></div>`; }
-function gCallTap(k){ const C=ui.fcl; if(!C||C.end) return; const s=sess(), n=s.rounds[firstOpen(s)].games.length;
+  const sn=R.sits.map(x=>fFirst(x,s.players)), st=sn.length>1?sn.slice(0,-1).join(', ')+' & '+sn[sn.length-1]:sn[0]||'', sk=R.games.length;
+  const sitC=sit?`<button type="button" class="gcl sit${C.k===sk?' on':''}${C.called.includes(sk)?' called':''}" data-fcall="${sk}" aria-label="Sitting out: ${esc(st.replace('&','and'))}"><b class="gclb">${gsvg(GP.bench,24,2.2)}<i>✓</i></b><span class="gclt"><span class="sl">Sitting out</span><span style="--fb:${gFit(st,fbm,W-pad-bz-4,14)}px;--fs:${gFit(st,fsm,W-pad-sz-4,12)}px">${esc(st)}</span></span></button>`:'';
+  return `${gTop(gRnd(`Round ${i+1}`),gTimer(i,R))}
+    <div class="gcalls" style="--cg:${gap}px;--sh:${sh}px;--bh:${bh}px;--sz:${sz}px;--bz:${bz}px;--ss:${ss}px;--bs:${bs}px">${rows}${sitC}</div>
+    <div class="grfoot mid"><button type="button" class="gquiet" data-fcalls="off">${gsvg(GP.tcourt,24,1.9)}Go to courts</button></div>`; }
+function gCallTap(k){ const C=ui.fcl; if(!C||C.end) return; const n=document.querySelectorAll('.gcalls>.gcl').length;
   if(k!==C.k){ C.called=C.called.filter(x=>x!==k); C.k=k; }          /* tapping a small one makes it the big one, to call it again or out of order */
   else { if(!C.called.includes(k)) C.called.push(k); let nx=-1; for(let j=1;j<n&&nx<0;j++) if(!C.called.includes((k+j)%n)) nx=(k+j)%n; if(nx<0) C.end=true; else C.k=nx; }
   document.querySelectorAll('.gcl').forEach((b,j)=>{ b.classList.toggle('on',j===C.k); b.classList.toggle('called',C.called.includes(j)); });
   if(C.end) setTimeout(()=>{ if(ui.fcl===C) gCallEnd(); },550);
   else if(n>8) setTimeout(()=>{ const b=document.querySelector('.gcl.on'); if(b) b.scrollIntoView({block:'nearest',behavior:'smooth'}); },460); }
-function gCallEnd(){ if(ui.fcl) gCalled(ui.fcl.sig,true); ui.fcl=null; if(ui.tab==='today') gFlip(()=>{ render(); window.scrollTo(0,0); }); }
+function gCallEnd(){ if(ui.fcl) gCalled(ui.fcl.sig,true); ui.round=null; const go=()=>{ ui.fcl=null; render(); window.scrollTo(0,0); }; if(ui.tab==='today') gFlip(go); else ui.fcl=null; }
 function viewFlowRounds(){
   const s=sess();
   if(!s.rounds.length) return `${gTop('Rounds')}<p class="ghint">No rounds yet. Mark who’s here first.</p><div class="gfill"></div><button type="button" class="gbtn lemon" data-tab="players">Go to Players</button>`;
   const N=s.rounds.length, cur=firstOpen(s);
-  if(cur>=N&&ui.round==null) return `${gTop('All done')}<p class="ghint">All ${N} rounds are scored.</p><button type="button" class="glink" data-frnd="${N-1}">Look at Round ${N}</button><div class="gfill"></div><button type="button" class="gbtn lemon" data-tab="standings">See standings</button>`;
+  if(cur>=N&&ui.round==null) return `${gTop(gRnd('All done'))}<p class="ghint">All ${N} rounds are scored. Tap the title to open one again.</p><div class="gfill"></div><button type="button" class="gbtn lemon" data-tab="standings">See standings</button>`;
   const i= ui.round==null ? cur : Math.max(0,Math.min(N-1,ui.round)), R=s.rounds[i];
   if(ui.fsc!=null&&R.games[ui.fsc]) return gScore(s,i,R);
   ui.fsc=null;
   if(gCallOn(s,i,R)) return gCalls(s,i,R);
   const n=R.games.length, done=R.games.filter(scored).length, all=done===n;
-  const W=Math.min(window.innerWidth||390,560)-40, VH=window.innerHeight||844, L0=gLayout(n,W,Math.max(180,VH-282)), L=all||R.done?gLayout(n,W,Math.max(180,VH-(all&&!R.done&&i>0?350:330)),L0.cols):L0, names=L0.cw>=80, ball=names?Math.min(76,Math.round(L.cw*.44)):Math.max(26,Math.min(64,Math.round(L.cw*.62)));   /* narrower courts than this can’t hold readable names */
+  const W=Math.min(window.innerWidth||390,560)-40, L=gLayout(n,W,Math.max(180,(window.innerHeight||844)-256)), names=L.cw>=80, ball=names?Math.min(76,Math.round(L.cw*.44)):Math.max(26,Math.min(64,Math.round(L.cw*.62)));   /* narrower courts than this can’t hold readable names */
   const bd=Math.max(17,Math.min(28,Math.round(L.cw*.21))), nh=L.ch*.34-6, nf=Math.min(24,Math.floor(nh/2/1.12),Math.floor(L.cw*.18)), no3=(L.cw-ball)/4+1;
   const half=(g,k)=>`<span class="gcn" style="${k==='b'?'top':'bottom'}:5px;height:${nh.toFixed(1)}px">${g[k].map(x=>{ const t=fFirst(x,s.players); return `<span style="font-size:${gFit(t,nf,L.cw-14)}px;line-height:${Math.round(nf*1.12)}px">${esc(t)}</span>`; }).join('')}</span><span class="gcsr${k==='a'?' s':''}" aria-hidden="true" style="left:-${Math.round(bd*.32)}px;${k==='b'?'top':'bottom'}:-1px;width:${bd}px;height:${bd}px;font-size:${Math.round(bd*.58)}px">${k==='a'?'S':'R'}</span>`;
   const say=(g,k)=>g[k].map(x=>esc(fFirst(x,s.players))).join(' and ');
   const grid=R.games.map((g,ci)=>{ const ok=scored(g), no=courtNo(s,ci);
     return `<button type="button" class="gcourt${names?' named':''}${ok?' saved':''}" data-fcourt="${ci}" aria-label="Court ${esc(no)}, ${say(g,'a')} serving, ${say(g,'b')} receiving${ok?', saved':''}" style="width:${L.cw}px;height:${L.ch}px"><i class="gl1"></i><i class="gl2"></i><i class="gl3"></i><i class="gl4"></i><i class="gnet"></i>${names?half(g,'b')+half(g,'a'):''}
       <span class="gcb" style="width:${ball}px;height:${ball}px;margin:-${ball/2}px 0 0 -${ball/2}px;font-size:${Math.round(ball*(String(no).length>2?.34:.44))}px">${esc(no)}</span>${ok?`<span class="gck" style="${names?`top:calc(50% - ${Math.round(ball*.2)}px);right:${Math.max(1,Math.round(no3-ball*.2))}px;`:''}width:${Math.max(18,Math.round(ball*.4))}px;height:${Math.max(18,Math.round(ball*.4))}px;font-size:${Math.max(11,Math.round(ball*.24))}px">✓</span>`:''}</button>`; }).join('');
-  const foot= R.done ? `<button type="button" class="gbtn lemon" data-frnd="${Math.min(cur,N-1)}">Back to Round ${Math.min(cur,N-1)+1}</button>`
-    : all ? `<button type="button" class="gbtn lemon" data-act="fadv" data-r="${i}">${i+1<N?'Next round':'Finish'}</button>` : '';
-  return `${gTop(`Round ${i+1}`,gTimer(i,R))}
+  return `${gTop(gRnd(`Round ${i+1}`),gTimer(i,R))}
     <div class="ggrid" style="gap:${L.gap}px;width:${L.cols*L.cw+L.gap*(L.cols-1)+1}px;max-width:100%;margin:0 auto">${grid}</div>
-    <p class="gsum">${R.done?'This round is finished':done?`${done} of ${n} courts scored · tap a court`:'Tap a court to score it'}</p>
-    ${R.done?'':`<div class="glrow">${i>0?`<button type="button" class="glink" data-frnd="${i-1}">Change Round ${i}</button>`:''}${!readOnly&&i===cur&&!all?'<button type="button" class="glink" data-fcalls="on">Call list</button>':''}</div>`}${foot}`;
+    ${!R.done&&i===cur&&!all&&!readOnly?`<div class="grfoot mid"><button type="button" class="gquiet" data-fcalls="on">${gsvg(GP.list,22,2.2)}Call list</button></div>`:`<div class="grfoot">${gFootBtn(s,i,R)}</div>`}`;
 }
 function gDraft(R,g){ const T=targetOf(R);
   if(!scored(g)) return {w:null,l:null,ws:T,saved:false};
@@ -1602,23 +1622,16 @@ function gScore(s,i,R){
     const live= isT || (!!D.w && (tie || v<(D.ws>T?T:D.ws) || (wb&&v===T-1))), on= isT?tie:D.l===v;
     return `<button type="button" class="gnum${isT?' t':''}${on?' on':''}${tie&&!isT?' neu':''}${D.w&&!isT?' pop':''}" ${isT?'data-fw="tie"':`data-fls="${v}"`} aria-label="${isT?'Tie game, time ran out':(tie?'Both teams scored ':'Losing team scored ')+v}" style="left:${x}px;top:${y}px;animation-delay:${(j*.03).toFixed(2)}s"${live?'':' disabled'}>${v}</button>`; }).join('');
   const ready=D.w&&D.l!=null, lose=D.w==='a'?'b':'a';
-  let big='Who won?', small='', bigOn=false;
+  let big=D.w?'Score?':'Who won?', small='', bigOn=false;
   if(ready){ bigOn=true; big=tie?`${D.l}–${D.l}`:`${D.ws}–${D.l}`; }
-  const rest=R.games.map((x,k)=>k).filter(k=>k!==ci), allSaved=R.games.every(scored);
-  let save='Tap the winning team', sc='';
-  if(D.w&&D.l==null) save=tie?'Tap the tied score':'Tap a number on the ball';
-  if(ready){ save=`Save ${tie?`tie ${D.l}–${D.l}`:`${nm(D.w)} ${D.ws}–${D.l}`}`; sc=' ready'; }
-  if(D.saved){ save=`Saved ✓  ${allSaved?'All courts done':'Next court'}`; sc=' saved'; }
-  const ch= D.w&&!tie ? (D.ch ? `<div class="gwsrow"><span>Winner’s score</span><button type="button" class="gsb sm" data-fws="-1" aria-label="Lower the winner’s score">&#8722;</button><b>${D.ws}</b><button type="button" class="gsb sm" data-fws="1" aria-label="Raise the winner’s score">+</button></div>`
-    : `<button type="button" class="glink sm" data-fch="1">Change winner’s ${D.ws}</button>`) : '';
-  const sits=R.sits.length?`Sitting out this round: ${R.sits.map(x=>esc(fFirst(x,s.players))).join(', ')}`:'';
-  return `<div class="gsview">${gTop(`Round ${i+1}`,gTimer(i,R),'data-fsc="close"')}
+  const win=D.w&&!tie;
+  return `<div class="gsview">${gTop(gRnd(`Round ${i+1}`),gTimer(i,R),'data-fsc="close"')}
     <div class="gstrip" id="gstrip">${strip}<i class="gfadel"></i><i class="gfader"></i></div>
     <div class="gscard ${ui.fslide||''}" id="gscard"><div class="gteams">${team('a')}${team('b')}</div>
       <div class="gdial"><div class="gdc"><div class="gring"></div><div class="gball${ready?' thump':''}${ready?' glow':''}"><svg class="spin" viewBox="0 0 152 152" width="152" height="152" aria-hidden="true"><defs><radialGradient id="gsb" cx="36%" cy="30%" r="78%"><stop offset="0" stop-color="#FFF9D6"/><stop offset=".5" stop-color="#F4DC6E"/><stop offset="1" stop-color="#CDB444"/></radialGradient></defs><circle cx="76" cy="76" r="76" fill="url(#gsb)"/><g fill="#B39C2E" opacity=".55"><circle cx="76" cy="20" r="6.5"/><circle cx="76" cy="132" r="6.5"/><circle cx="20" cy="76" r="6.5"/><circle cx="132" cy="76" r="6.5"/><circle cx="37" cy="37" r="6.5"/><circle cx="115" cy="37" r="6.5"/><circle cx="37" cy="115" r="6.5"/><circle cx="115" cy="115" r="6.5"/><circle cx="76" cy="54" r="5.5"/><circle cx="76" cy="98" r="5.5"/><circle cx="54" cy="76" r="5.5"/><circle cx="98" cy="76" r="5.5"/></g></svg></div>
-        <div class="gcenter"><b class="${bigOn?'big':''}">${big}</b></div>${nums}</div></div>${ch}</div>
-    <p class="gsum gsits">${sits}</p>
-    <button type="button" class="gsave${sc}" data-act="fsave">${save}</button></div>`;
+        <div class="gcenter"><b class="${bigOn?'big':''}">${big}</b></div>${nums}</div></div></div>
+    <div class="gwin${win?'':' none'}" ${win?'':'aria-hidden="true"'}><span>Winner’s score</span><button type="button" class="gsb sm" data-fws="-1" aria-label="Lower the winner’s score"${win?'':' disabled'}>&#8722;</button><b>${D.ws}</b><button type="button" class="gsb sm" data-fws="1" aria-label="Raise the winner’s score"${win?'':' disabled'}>+</button></div>
+    <div class="grfoot">${gFootBtn(s,i,R)}</div></div>`;
 }
 
 /* ---- Standings: Today / Whole session ---- */
@@ -1714,7 +1727,7 @@ function viewFlowSetup(){
   if(st==='help') body=`<div class="gcard ghelp"><h3>How it works</h3><ul>
       <li><b>Setup</b>: set the weeks, courts and their real numbers, round times, emails and players once for the session.</li>
       <li><b>Players</b>: on game day, tap a name to mark who’s here. Add a guest if someone fills in. Tap <b>Done</b> to make the rounds.</li>
-      <li><b>Rounds</b>: a new round opens on the call list. Read out the big court (<b>S</b> serves, <b>R</b> receives) and tap it; the next one grows. After the last court you go to scoring, and <b>Call list</b> brings it back. To score, tap a court, tap the team that won, then the other team’s score on the ball, and Save. When every court is saved, tap <b>Next round</b>.</li>
+      <li><b>Rounds</b>: a new round opens on the call list. Read out the big court (<b>S</b> serves, <b>R</b> receives) and tap it; the next one grows. The last card is who sits out. Then you go to the courts, and <b>Call list</b> brings it back. To score, tap a court, tap the team that won, then the other team’s score on the ball. It is saved right away; swipe to the next court. When every court has a score, tap <b>Next round</b>. To fix an old score, tap the round’s name at the top.</li>
       <li><b>Timer</b>: tap the chip at the top to start it. At zero the alarm rings until you tap <b>Stop alarm</b>.</li>
       <li><b>Standings</b>: today’s prize order, or the whole session.</li></ul></div>
       <div class="gcard ghelp">${HELP_RULES}</div><p class="gfoot">Version ${APP_VERSION}${updateReady?' · <button type="button" class="glink sm" data-act="update">New version available. Tap to update</button>':''}</p>`;
@@ -1724,7 +1737,6 @@ function viewFlowSetup(){
 /* Newly registered players count as here on this session's game days that aren't built yet (the Players screen keeps a list per day). */
 function gPickNew(S,ids){ Object.keys(ui.pick).forEach(d=>{ const x=sessions[d], L=ui.pick[d]; if(!L||(x&&(x.rounds||[]).length)||seasonOfDate(d).id!==S.id) return; ids.forEach(id=>{ if(!L.includes(id)) L.push(id); }); }); }
 function fReadInputs(){ const W=ui.nw; if(!W) return; const n=$('#nwName'); if(n) W.name=n.value.trim().replace(/\s+/g,' '); }
-let gSaveT=null;
 /* Call list <-> courts <-> scoring: every ball, name, & and S/R flies from where it was to where it belongs now. gFlip(change) runs the change in between */
 let gFlyEnd=null;
 function gSnap(){
@@ -1737,9 +1749,9 @@ function gSnap(){
     team:[A,B].map(T=>T?{n:T.n.map(e=>box(e,op)),amp:T.amp?box(T.amp,op):null,sr:T.sr?box(T.sr,op):null}:null)});
   const C={};
   if(kind==='courts') V.querySelectorAll('.gcourt').forEach(c=>{ const h=c.querySelectorAll('.gcn'), q=c.querySelectorAll('.gcsr'), T=k=>h[k]?{n:[...h[k].children],sr:q[k]}:null; C[c.dataset.fcourt]=one(c,c.querySelector('.gcb'),T(1),T(0),opOf(c)); });
-  if(kind==='list') V.querySelectorAll('.gcl').forEach(c=>{ const T=l=>({n:[...l.querySelectorAll('.gpn')],amp:l.querySelector('.gpa'),sr:l.querySelector('em')}), l=c.querySelectorAll('.gclt>span'); C[c.dataset.fcall]=one(c,c.querySelector('.gclb'),T(l[0]),T(l[1]),opOf(c)); });
+  if(kind==='list') V.querySelectorAll('.gcl:not(.sit)').forEach(c=>{ const T=l=>({n:[...l.querySelectorAll('.gpn')],amp:l.querySelector('.gpa'),sr:l.querySelector('em')}), l=c.querySelectorAll('.gclt>span'); C[c.dataset.fcall]=one(c,c.querySelector('.gclb'),T(l[0]),T(l[1]),opOf(c)); });
   if(kind==='score') V.querySelectorAll('.gbt').forEach(b=>{ const on=b.classList.contains('on'), T=k=>{ const t=on&&V.querySelector(`.gteam[data-fw="${k}"]`); return t?{n:[...t.querySelectorAll('.gpn')],amp:t.querySelector('.gpa'),sr:t.querySelector('.gsrv')}:null; }; const o=one(null,b,T('a'),T('b'),1); o.on=on; C[b.dataset.fball]=o; });
-  return {kind,C,V,root:V.querySelector('.gsview,.ggrid,.gcalls')}; }
+  return {kind,C,V,root:V.querySelector('.gsview,.ggrid,.gcalls'),extra:kind==='score'?[]:[...V.querySelectorAll('.gcl.sit,.grfoot')].map(e=>box(e,opOf(e)))}; }
 function gFlip(change){
   if(!FLOW||!document.body.animate||matchMedia('(prefers-reduced-motion:reduce)').matches){ change(); return; }
   const A=gSnap(); if(!A){ change(); return; }
@@ -1765,8 +1777,10 @@ function gFlip(change){
     if(b&&b.box) run(g,[{transform:'none',opacity:a.op},{opacity:0,offset:.55},{transform:`translate(${b.box.cx-a.cx}px,${b.box.cy-a.cy}px) scale(${b.box.w/a.w},${b.box.h/a.h})`,opacity:0}],{duration:D,delay:Math.min(+k,8)*18,easing:ease});
     else if(b&&b.on) run(g,[{opacity:a.op,transform:'none'},{opacity:0,transform:'translateY(120px) scale(.86)'}],{duration:480,easing:'cubic-bezier(.4,0,.7,1)'});
     else run(g,[{opacity:a.op},{opacity:0}],{duration:240}); }
+  A.extra.forEach(x=>{ const g=ghost(x.e); put(g,x); run(g,[{opacity:x.op},{opacity:0}],{duration:220}); });
   /* the new page comes in under them */
-  if(B.kind==='score') B.root.querySelectorAll('.gstrip,.gscard,.gsits,.gsave').forEach(e=>run(e,[{opacity:0},{opacity:1}],{duration:380,delay:e.classList.contains('gscard')?140:220,easing:'ease-out',fill:'backwards'}));
+  B.extra.forEach(x=>run(x.e,[{opacity:0},{opacity:x.op}],{duration:320,delay:260,fill:'backwards'}));
+  if(B.kind==='score') B.root.querySelectorAll('.gstrip,.gscard,.gwin:not(.none),.grfoot').forEach(e=>run(e,[{opacity:0},{opacity:1}],{duration:380,delay:e.classList.contains('gscard')?140:220,easing:'ease-out',fill:'backwards'}));
   else for(const k in B.C){ const b=B.C[k].box, a=A.C[k]; if(!b) continue;
     if(a&&a.box) run(b.e,[{transform:`translate(${a.box.cx-b.cx}px,${a.box.cy-b.cy}px) scale(${a.box.w/b.w},${a.box.h/b.h})`,opacity:0},{opacity:b.op,offset:.45},{transform:'none',opacity:b.op}],{duration:D,delay:Math.min(+k,8)*18,easing:ease,fill:'backwards'});
     else if(a&&a.on) run(b.e,[{opacity:0,transform:'translateY(120px) scale(.86)'},{opacity:b.op,transform:'none'}],{duration:560,delay:60,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'});
@@ -1794,7 +1808,7 @@ function gTurnOpen(){
   const bare=e=>{ e.removeAttribute('id'); e.classList.remove('gsr','gsl'); e.classList.add('still'); e.style.cssText+=`;position:absolute;left:${q.left}px;top:${q.top}px;width:${q.width}px;margin:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform`; e.querySelectorAll('button').forEach(b=>b.tabIndex=-1); lay.appendChild(e); return e; };
   const made={}, side=k=>{ if(made[k]) return made[k]; const was=ui.fsc, sl=ui.fslide, d=document.createElement('div'); ui.fslide=''; ui.fsc=k; try{ d.innerHTML=gScore(s,i,R); } finally { ui.fsc=was; ui.fslide=sl; } return made[k]=bare(d.querySelector('#gscard')); };
   const me=bare(card.cloneNode(true)); V.appendChild(lay); card.style.opacity='0';
-  const W=Math.min(window.innerWidth||390,560)-40, strip=[...V.querySelectorAll('.gstrip .gbt')], low=[...V.querySelectorAll('.gsave')];
+  const W=Math.min(window.innerWidth||390,560)-40, strip=[...V.querySelectorAll('.gstrip .gbt')], low=[...V.querySelectorAll('.gwin:not(.none)')];
   strip.forEach(b=>{ b.style.transition='none'; });
   const spot=(k,c)=>{ const d=Math.abs(k-c), sz=d?36:68, st=d?(k>c?1:-1)*(34+12+18+(d-1)*48):0; return {x:W/2+st-sz/2,y:46-sz/2,sz,f:d?16:(String(courtNo(s,k)).length>2?22:30),o:d?Math.max(.3,.8-.25*(d-1)):1}; };
   const T={ci,n,w:q.width,t:0,fx:window.__TURN||G_TURN,alive:()=>lay.isConnected,
@@ -1810,7 +1824,7 @@ function gTurnOpen(){
       low.forEach(e=>{ e.style.opacity=ok?1-.85*Math.min(1,a*1.6):1; }); },
     go(end,to,ms){ const from=T.t, t0=performance.now(); T.busy=true; T.end=end; T.to=to; const step=now=>{ if(gTn!==T) return; if(!lay.isConnected){ gTn=null; return; } const u=Math.min(1,(now-t0)/ms), e=1-Math.pow(1-u,3); T.paint(from+(end-from)*e,to); if(u<1) requestAnimationFrame(step); else T.finish(); }; requestAnimationFrame(step); },
     finish(){ if(gTn!==T) return; gTn=null; const k=T.end?(T.to!=null?T.to:ci+Math.sign(T.end)):ci, here=lay.isConnected; lay.remove(); if(!here) return;
-      if(k!==ci){ ui.fsc=k; ui.fslide=''; render(); document.querySelectorAll('.gsave,.gbt.on .garc').forEach(e=>e.animate&&e.animate([{opacity:.15},{opacity:1}],{duration:200})); }
+      if(k!==ci){ gTidy(ci); ui.fsc=k; ui.fslide=''; render(); document.querySelectorAll('.gwin:not(.none),.gbt.on .garc').forEach(e=>e.animate&&e.animate([{opacity:.15},{opacity:1}],{duration:200})); }
       else { card.style.opacity=''; low.forEach(e=>e.style.opacity=''); strip.forEach(b=>{ b.style.transition=''; b.style.boxShadow=''; const g=b.querySelector('.garc'); if(g) g.style.opacity=''; }); } } };
   gTn=T; return T; }
 function gGo(k){ if(gTn) gTn.finish(); const s=sess(), i=ui.round==null?firstOpen(s):ui.round, R=s.rounds[i]; if(!R||k<0||k>=R.games.length||k===ui.fsc) return;
@@ -1834,6 +1848,8 @@ function flowClick(d,t){
   if(d.gfmt){ cfg.gameEnd=d.gfmt; saveCfg(); render(); return true; }
   if(d.gwb){ cfg.wb2=!cfg.wb2; saveCfg(); render(); return true; }
   if(d.gmail){ const M=gMail(); M[d.gmail]=M[d.gmail]?0:1; cfg.mail=M; saveCfg(); render(); return true; }
+  if(d.grm){ gRoundMenu(t); return true; }
+  if(d.gr!=null){ if(ui.fsc!=null) gTidy(ui.fsc); gFlip(()=>{ ui.round=d.gr==='now'?null:+d.gr; ui.fsc=null; render(); window.scrollTo(0,0); }); return true; }
   if(d.frnd!=null){ ui.round=+d.frnd; ui.fsc=null; render(); window.scrollTo(0,0); return true; }
   if(d.fregedit!=null){ ui.fregEdit=d.fregedit||null; render(); return true; }
   if(d.fc){ cfg.courts=Math.max(1,Math.min(18,cfg.courts+(+d.fc))); saveCfg(); render(); return true; }
@@ -1849,7 +1865,7 @@ function flowClick(d,t){
   if(d.fcalls==='on'){ const s=sess(), i=firstOpen(s); ui.fcl={sig:gCallSig(i,s.rounds[i]),k:0,called:[]}; ui.round=null; gFlip(()=>{ render(); window.scrollTo(0,0); }); return true; }
   if(d.fcourt!=null){ const s0=sess(), i0=ui.round==null?firstOpen(s0):ui.round; if(ui.fdr) delete ui.fdr[sel+':'+i0+':'+d.fcourt]; const k=+d.fcourt; ui.fslide=''; ui.fsc=k; gFlip(()=>{ render(); window.scrollTo(0,0); }); return true; }
   if(d.fball!=null){ gGo(+d.fball); return true; }
-  if(d.fsc==='close'){ clearTimeout(gSaveT); ui.fsc=null; gFlip(()=>render()); return true; }
+  if(d.fsc==='close'){ gTidy(ui.fsc); ui.fsc=null; gFlip(()=>render()); return true; }
   switch(d.act){
     case 'fguest': ui.fguest=!ui.fguest; render(); { const f=$('#fgName'); if(f) f.focus(); } return true;
     case 'fguestAdd': { const n=($('#fgName').value||'').trim().replace(/\s+/g,' '); if(!n){ toast('Type the guest’s name.'); return true; }
@@ -1865,7 +1881,6 @@ function flowClick(d,t){
     case 'fadv': { const s=sess(), R=s.rounds[+d.r]; if(!R||!R.games.every(scored)){ toast('Save every court first.'); return true; }
       snap(); R.done=true; ui.round=null; ui.fsc=null; saveSession(); if(ui.timer&&ui.timer.round===+d.r){ alarmStop(); ui.timer=null; } gFlip(()=>{ render(); window.scrollTo(0,0); });
       const nx=firstOpen(s); toast(nx<s.rounds.length?`Round ${nx+1} is up.`:'All rounds finished.',true); return true; }
-    case 'fsave': return gSave();
     case 'gsync': cfg.mailSent=JSON.stringify(gMail()); saveCfg(); syncInvites(false); return true;
     case 'gbackup': cfg.lastBackup=new Date().toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'}); saveCfg(); render(); saveBackup(); return true;
     case 'nwAdd': { const n=($('#nwN').value||'').trim().replace(/\s+/g,' '), e=($('#nwE').value||'').trim(); if(!n){ toast('Type a name.'); return true; }
@@ -1886,23 +1901,21 @@ function flowClick(d,t){
   const s=sess(), i=ui.round==null?firstOpen(s):ui.round, R=s.rounds[i]; if(!R) return false;
   const g=R.games[ui.fsc], T=targetOf(R), D=ui.fdr[sel+':'+i+':'+ui.fsc]; if(!g||!D) return false;
   const wb=!!(R.wb2||cfg.wb2);
-  if(d.fw){ clearTimeout(gSaveT); D.saved=false; D.w=d.fw; D.l=null; if(d.fw!=='tie'&&(!D.ch||D.ws>T)) D.ws=T; render(); return true; }
-  if(d.fch){ D.ch=true; render(); return true; }
+  if(d.fw){ { const flip=D.w&&D.w!=='tie'&&d.fw!=='tie'; D.saved=false; if(!flip){ D.l=null; if(d.fw!=='tie'&&(!D.ch||D.ws>T)) D.ws=T; } D.w=d.fw; } return gSave(); }
   if(d.fws){ const nv=D.ws+(+d.fws), hi=wb?T+10:T; if(nv<1||nv>hi){ if(nv>hi) toast('Turn on Win by 2 in Setup › Times to go past '+T+'.'); return true; }
-    D.ws=nv; D.saved=false; if(nv>T) D.l=nv-2; else if(D.l!=null&&D.l>=nv) D.l=null; render(); return true; }
-  if(d.fls!=null){ const v=+d.fls; D.saved=false; D.l=v; if(D.w!=='tie'){ if(wb&&v>=T-1){ D.ws=v+2; } else if(D.ws>T) D.ws=T; } render(); return true; }
+    D.ws=nv; D.ch=true; D.saved=false; if(nv>T) D.l=nv-2; else if(D.l!=null&&D.l>=nv) D.l=null; return gSave(); }
+  if(d.fls!=null){ const v=+d.fls; D.saved=false; D.l=v; if(D.w!=='tie'){ if(wb&&v>=T-1){ D.ws=v+2; } else if(D.ws>T) D.ws=T; } return gSave(); }
   return false;
 }
+/* a score is kept the moment it is complete; there is no Save to press */
 function gSave(){
   const s=sess(), i=ui.round==null?firstOpen(s):ui.round, R=s.rounds[i], ci=ui.fsc; if(!R||ci==null) return true;
-  if(gTn) return true;
-  const g=R.games[ci], key=sel+':'+i+':'+ci, D=ui.fdr[key]; if(!D||!D.w||D.l==null||D.saved) return true;
+  const g=R.games[ci], D=ui.fdr[sel+':'+i+':'+ci]; if(!D||!D.w||D.l==null||D.saved){ render(); return true; }
   snap(); if(D.w==='tie'){ g.tie=true; g.sa=D.l; g.sb=D.l; } else { g.tie=false; const w=D.w==='a'?'sa':'sb', o=w==='sa'?'sb':'sa'; g[w]=D.ws; g[o]=D.l; if(D.ws>targetOf(R)) R.wb2=true; }
-  D.saved=true; saveSession(); render();
-  const n=R.games.length, next=Array.from({length:n},(_,k)=>(ci+1+k)%n).find(k=>k!==ci&&!scored(R.games[k]));
-  clearTimeout(gSaveT); gSaveT=setTimeout(()=>{ if(ui.tab!=='today'||ui.fsc!==ci) return; if(next!=null) gGo(next); else { ui.fsc=null; gFlip(()=>render()); } }, next!=null?900:1200);
-  return true;
+  D.saved=true; saveSession(); render(); return true;
 }
+/* leaving a court with a half-made change puts its last complete score back */
+function gTidy(ci){ const s=sess(), i=ui.round==null?firstOpen(s):ui.round, R=s.rounds[i], k=sel+':'+i+':'+ci, D=ui.fdr&&ui.fdr[k]; if(D&&!D.saved&&R&&R.games[ci]&&scored(R.games[ci])) delete ui.fdr[k]; }
 function flowInit(){ if(!FLOW) return;
   const nav=document.querySelector('.nav-in'); if(nav&&!nav.dataset.g){ nav.dataset.g='1';
     nav.innerHTML=[['today','Rounds','rounds'],['players','Players','players'],['standings','Standings','standings'],['setup','Setup','setup']].map(([t,l,ic])=>`<button type="button" class="tab" data-tab="${t}" aria-label="${l}"><span class="nbw">${gsvg(GP[ic],26,2.2)}</span><span class="nbl">${l}</span></button>`).join(''); }
@@ -1910,7 +1923,7 @@ function flowInit(){ if(!FLOW) return;
   let P=null, eat=false;
   document.addEventListener('pointerdown',e=>{ if(P&&P.T) return; const el=e.isPrimary!==false&&e.target.closest&&e.target.closest('#gstrip,#gscard'); P=el?{id:e.pointerId,x:e.clientX,y:e.clientY,strip:el.id==='gstrip',lx:e.clientX,lt:e.timeStamp,t0:e.timeStamp,v:0,T:null}:null; eat=false; },true);
   document.addEventListener('pointermove',e=>{ if(!P||e.pointerId!==P.id||P.strip) return; const dx=e.clientX-P.x, dy=e.clientY-P.y;
-    if(!P.T){ if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy)*1.2){ if(Math.abs(dy)>14) P=null; return; } clearTimeout(gSaveT); P.T=gTurnOpen(); if(!P.T){ P=null; return; } P.x+=Math.sign(dx)*9; }
+    if(!P.T){ if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy)*1.2){ if(Math.abs(dy)>14) P=null; return; } P.T=gTurnOpen(); if(!P.T){ P=null; return; } P.x+=Math.sign(dx)*9; }
     if(gTn!==P.T||!P.T.alive()){ P=null; eat=true; return; }
     const dt=e.timeStamp-P.lt; if(dt>0){ P.v=.6*P.v+.4*(e.clientX-P.lx)/dt; P.lx=e.clientX; P.lt=e.timeStamp; }
     let t=-(e.clientX-P.x)/(P.T.w*(P.T.fx==='flip'?.8:1)); const k=P.T.ci+Math.sign(t); if(k<0||k>=P.T.n) t=Math.sign(t)*.16*(1-Math.exp(-Math.abs(t)*3));   /* no court that way: it gives a little and comes back */
@@ -1921,6 +1934,8 @@ function flowInit(){ if(!FLOW) return;
     const T=q.T, t=T.t, d=Math.sign(t), k=T.ci+d, v=e.timeStamp-q.lt>90?0:-q.v, quick=e.timeStamp-q.t0<450&&Math.abs(t)>.06&&v*d>-.1, go=d&&k>=0&&k<T.n&&e.type==='pointerup'&&(quick||Math.abs(t)>.33&&v*d>-.35||v*d>.4);
     T.go(go?d:0,null,go?Math.max(170,340*(1-Math.abs(t))+90):240); };
   document.addEventListener('pointerup',up,true); document.addEventListener('pointercancel',up,true);
+  document.addEventListener('click',e=>{ if(e.target.classList&&e.target.classList.contains('grm')){ e.target.remove(); const b=document.querySelector('.grnb'); if(b) b.setAttribute('aria-expanded','false'); return; }
+    if(!eat&&gTn&&gTn.busy&&e.isTrusted&&e.target.closest&&e.target.closest('#gscard')){ e.stopPropagation(); e.preventDefault(); gTn.finish(); const q=document.elementFromPoint(e.clientX,e.clientY), b=q&&q.closest('#gscard button'); if(b) b.click(); } },true);   /* a tap while the card is still settling counts for the card that is arriving */
   document.addEventListener('click',e=>{ if(eat){ eat=false; if(e.target.closest&&e.target.closest('.gsview')){ e.stopPropagation(); e.preventDefault(); } } },true);
   document.addEventListener('input',e=>{ if(e.target.id==='nwName'&&ui.nw){ ui.nw.name=e.target.value.trim().replace(/\s+/g,' '); const b=document.querySelector('.gnext'); if(b){ const ok=!!ui.nw.name; b.classList.toggle('lemon',ok); b.classList.toggle('dash',!ok); b.toggleAttribute('aria-disabled',!ok); } } });
   window.addEventListener('resize',()=>{ if(ui.tab==='today') render(); });
