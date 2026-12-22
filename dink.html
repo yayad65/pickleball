@@ -1195,7 +1195,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.22-13';
+const APP_VERSION='2026.12.22-14';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1514,7 +1514,7 @@ function viewHome(){   /* option C "Big words, faded icons"; greyed only before 
 
 /* ---- Players: registered players as tiles (tap who isn't coming), email answers on each tile, subs for this week below; Done ---- */
 function gReply(id){ if(!(cfg.invite&&cfg.invite.code)||sel<todayISO()) return ''; loadReplies(sel);
-  const r=((ui.replies[sel]||{}).map||{})[nameOf(id)]; return yesSet(sel).includes(id)||r==='told'?'said':r==='in'?'in':r==='out'?'out':r===''?'none':''; }
+  const w=((cfg.repWas||{})[sel]||{})[id], r=w!=null?w:((ui.replies[sel]||{}).map||{})[nameOf(id)]; return yesSet(sel).includes(id)||r==='told'?'said':r==='in'?'in':r==='out'?'out':r===''?'none':''; }
 /* a sub's row: swipe it left to show Delete (Delete is also reachable by keyboard) */
 const gSwipe=(id,delAttr,inner,out)=>`<div class="gswipe${out?' out':''}" data-sw="${id}"><button type="button" class="gdel" ${delAttr} aria-label="Delete ${esc(nameOf(id))}">Delete</button><div class="gcard gsubr">${inner}</div></div>`;
 /* everyone who has subbed before (not registered in this session, not already playing that day), for the name box */
@@ -1930,7 +1930,16 @@ function gSetStart(v){ const S=season(); if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){ ren
   const pl=daysIn(S).filter(x=>(x.rounds||[]).some(R=>R.games.some(scored))).map(x=>x.date).sort(); if(pl.length&&v>pl[0]){ toast(`${gD(pl[0])} already has scores.`); render(); return; }
   const ws=d=>addDays(d,-dowOf(d)), diff=Math.round((Date.parse(ws(S.startDate)+'T12:00:00Z')-Date.parse(ws(v)+'T12:00:00Z'))/6048e5), one=daysOf(S).length===1;
   S.skip=(S.skip||[]).map(o=>o+diff).filter(o=>o>=0); S.startDate=v; if(one) S.days=[dowOf(v)]; gPlanDone(); }
+/* Players tiles before the rounds are made. No answer yet: tap = Said yes, again = Not coming, again = back. Everyone else: on / off.
+   The Sheet reports a player he marked off as "out", so what they really answered is kept (cfg.repWas) while they're off. */
+function gPick(id){ const pk=pickSet(), i=pk.indexOf(id), ys=yesSet(sel), j=ys.indexOf(id), nm=nameOf(id), R=ui.replies[sel], W=cfg.repWas=cfg.repWas||{};
+  Object.keys(W).forEach(k=>{ if(k<todayISO()) delete W[k]; }); const D=W[sel]=W[sel]||{};
+  if(i<0){ pk.push(id); if(D[id]!=null){ if(R&&R.map){ R.map[nm]=D[id]; R.at=Date.now(); } delete D[id]; } }
+  else if(gReply(id)==='none') ys.push(id);
+  else { const q=R&&R.map?R.map[nm]:null; if(q!=null) D[id]=q==='told'?'':q; pk.splice(i,1); if(j>=0) ys.splice(j,1); }
+  saveCfg(); render(); availChanged(); }
 function flowClick(d,t){
+  if(d.pick){ gPick(d.pick); return true; }
   if(d.gwd!=null){ const S=season(), k=+d.gwd, cur=daysOf(S); if(cur.length===1&&cur[0]===k){ toast('Keep at least one day.'); return true; } S.days=cur.includes(k)?cur.filter(x=>x!==k):cur.concat([k]).sort((a,b)=>a-b); gPlanDone(); return true; }
   if(d.gwn){ const S=season(), last=Math.max(1,...seasonPlan(S).filter(r=>r.week&&r.dates.some(q=>sessions[q]&&(sessions[q].rounds||[]).some(R=>R.games.some(scored)))).map(r=>r.week)), n=(S.weeks|0)+(+d.gwn);
     if(n<last){ toast(last===1?'One week is the least.':`Week ${last} already has scores.`); return true; } S.weeks=Math.min(52,n); gPlanDone(); return true; }
