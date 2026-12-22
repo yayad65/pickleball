@@ -700,7 +700,7 @@ html.flow #view h1,html.flow #view h2,html.flow #view p{margin:0}
 /* home */
 .ghome{flex:1;display:flex;flex-direction:column}
 .gbrand svg{display:block;width:320px;max-width:100%;height:auto;margin:0 auto;overflow:visible}
-.ghname{font-family:"Dancing Script",cursive;font-weight:700;font-size:36px;fill:#76640E;animation:ghfade 2.5s ease-in-out 1.05s backwards}
+.ghname{font-family:"Dancing Script",cursive;font-weight:700;font-size:36px;fill:#91833E;animation:ghfade 2.5s ease-in-out 1.05s backwards}
 .ghball{animation:ghdrop .8s cubic-bezier(.4,0,.6,1) calc(.1s + var(--i)*.13s) backwards}
 .ghsh{animation:ghfade .3s ease-out calc(.4s + var(--i)*.13s) backwards}
 @keyframes ghfade{from{opacity:0}}
@@ -1101,7 +1101,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.21-16';
+const APP_VERSION='2026.12.21-17';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
