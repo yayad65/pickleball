@@ -800,6 +800,15 @@ html.flow #view .gwset .gsb.sm{width:44px;height:44px}
 .gcl2{display:flex;flex-direction:column;gap:6px}.gcl2 small{font-size:14px;font-weight:800;color:var(--gmu)}
 html.flow #view .gcur .gsw{border:0;box-shadow:none;padding:0 2px;min-height:0;background:none}
 html.flow #view .gdelb{align-self:flex-end;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:999px;border:2px solid #D9B5A3;background:#fff;color:#9A4B2F;font-size:15px;font-weight:800}
+/* emails */
+html.flow #view .gmr{display:grid;grid-template-columns:minmax(0,1fr) 58px 74px 45px;align-items:center;gap:5px;min-height:42px}.gmr>span{font-size:15px;font-weight:900;line-height:1.1;letter-spacing:-.2px}.gmr.off>span{color:var(--gmu);opacity:.75}.gmr>i{grid-column:2/4}.gml{gap:8px}.gml .glbl{margin:0 0 2px}
+.gmp{position:relative;display:flex;align-items:center;justify-content:center;gap:2px;height:38px;padding:0 4px;border-radius:12px;background:var(--gpa);border:2px solid var(--gli);font-size:14.5px;white-space:nowrap}.gmp b{font-weight:900}.gmp svg{opacity:.55}.gmp select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
+html.flow #view .gmr.two{grid-template-columns:1fr 74px;gap:6px 6px;padding-bottom:8px;border-bottom:1.5px solid var(--gst)}.gmr.two:last-child{border:0;padding:0}.gmr.two>span{grid-area:1/1}.gmr.two .gmt{grid-area:1/2}.gmr.two>i{display:none}
+@media (max-width:410px){html.flow #view .gmr{grid-template-columns:1fr 74px;gap:6px 6px;padding-bottom:8px;border-bottom:1.5px solid var(--gst)}html.flow #view .gmr:last-child{border:0;padding:0}.gmr>span{grid-area:1/1}.gmr .gmt{grid-area:1/2}.gmr>i{display:none}}
+html.flow #view .gmt{padding:0;background:none;border:0;display:flex;justify-content:flex-end}.gmt .gtrack{transform:scale(.8);transform-origin:100% 50%}
+.gshr{display:flex;align-items:center;justify-content:space-between;gap:8px}.gshr .glbl{margin:0!important}.gshr small{white-space:nowrap;font-size:13.5px;font-weight:700;color:var(--gmu)}.gok{font-size:14px;font-weight:900;color:var(--ggr)}html.flow #view .gcur .gbtn{height:52px;font-size:17px}html.flow #view .gshr .glink{margin:0}
+html.flow #view .gkb{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 2px;background:none;border:0;color:var(--gin);font-size:18px;text-align:left}.gkb b{flex:1;font-weight:900}.gkb[aria-expanded="true"] svg:last-child{transform:rotate(180deg)}
+.gkp{scroll-margin:14px}.gkw{display:flex;flex-direction:column;gap:12px;border-top:2px solid var(--gst);padding-top:14px}.gkw>small{font-size:15px;font-weight:700;color:var(--gmu)}.gkw .gsel>span{min-width:36px}.gk2{display:grid;grid-template-columns:1fr auto;gap:8px}.gk2 .gbtn{gap:8px}.gkst{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:700;color:var(--gmu)}.gkst b{color:var(--gin);font-weight:900}.gkst span{text-align:right}.gklk{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px}html.flow #view .gklk .glink{margin:0;padding:6px 0}
 /* previous subs */
 .gprev{display:flex;flex-wrap:wrap;gap:8px}.gpv{position:relative;display:inline-flex;align-items:center;height:44px;padding:0 15px;border-radius:999px;background:#fff;border:2px solid var(--gli);box-shadow:var(--gsh);font-size:16px;font-weight:800;color:var(--gin);cursor:pointer}.gpv:active{background:var(--gpa)}.gpv select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}.gpv:focus-within{border-color:var(--glme)}
 /* standings */
@@ -1168,7 +1177,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.22-10';
+const APP_VERSION='2026.12.22-11';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1465,7 +1474,12 @@ const gRnd=t=>`<button type="button" class="grnb" data-grm="1" aria-haspopup="tr
 const gChip=t=>`<span class="gchip">${t}</span>`;
 const gStep=(attrLess,attrMore,val,sub,lessL,moreL)=>`<div class="gcard gstepper"><button type="button" class="gsb" ${attrLess} aria-label="${lessL}">&#8722;</button><div class="gsv"><b>${val}</b>${sub?`<small>${sub}</small>`:''}</div><button type="button" class="gsb" ${attrMore} aria-label="${moreL}">+</button></div>`;
 const gSwitch=(attr,on,label,sub,locked)=>`<button type="button" role="switch" class="gsw" aria-checked="${on}" ${locked?'aria-disabled="true"':attr}><span class="gswt"><b>${label}</b><small>${sub}</small></span><span class="gtrack${on?' on':''}" aria-hidden="true"><i></i></span></button>`;
-const gMail=()=>Object.assign({inv:1,rem:1,sum:1},cfg.mail||{});
+/* the four emails: on or off, how many days before the game, and the hour. inv/rem/sum are for a Sheet script older than version 10 */
+const G_MAILS=[['first','First email',2,10],['follow','Follow-up',1,10],['rem1','Reminder',1,15],['rem2','Last reminder',1,18]];
+function gMail(){ const m=cfg.mail||{}; if(m.v===2) return clone(m); const M={v:2,inv:1,rem:1,sum:1};
+  G_MAILS.forEach(([k,,d,h])=>{ M[k]={on:k==='first'?(m.inv===0?0:1):(m.rem===0?0:1),days:d,hour:h}; }); return M; }
+function gMailSet(M){ M.inv=M.first.on?1:0; M.rem=M.rem1.on||M.rem2.on?1:0; M.sum=1; cfg.mail=M; saveCfg(); }
+const hourTxt=h=>`${h%12||12} ${h<12?'AM':'PM'}`;
 
 /* ---- Home: four big buttons ---- */
 /* Home title: the splash's three balls drop in, then the name fades in under them */
@@ -1699,12 +1713,29 @@ function gNewDraft(){ const S=season(), L=gNewDates(), m=String(S.name||'').matc
   return {q:1,name:'',ideas:fHas()?[nx,`${S.name} 2`].filter((x,k,a)=>a.indexOf(x)===k):['Session 1'],dates:L,date:null,days:[],weeks:5,players:[],add:false}; }
 function fDraftPlan(){ const W=ui.nw; return W.date?seasonPlan({startDate:W.date,weeks:W.weeks,days:W.days.length?W.days:[dowOf(W.date)],skip:[]}).flatMap(r=>r.dates):[]; }
 function gCanNext(W){ return W.q===1?!!W.name.trim():W.q===2?!!W.date:W.q===3?W.days.length>0:true; }
+/* the scorekeeper window under Emails: same link, sheet and loading as the other look (keeperMake and friends) */
+function gKeeper(con){
+  if(!con) return '<div class="gkw"><small>Connect the Google Sheet first</small></div>';
+  const L=keeperDays(); if(!L.length) return '<div class="gkw"><small>No game days left</small></div>';
+  const d=keeperDay(), KK=cfg.keeper||{}, K=KK[d], U=ui.keep[d]||{}, D=U.data; if(K) keeperCheck(d);
+  const regs=regularsOf(seasonOfDate(d)).slice().sort(byName), who=ui.keepWho!=null?ui.keepWho:((K&&K.who)||''), dis=U.busy?' disabled':'';
+  const top=`<label class="gsel"><span>Day</span><select id="keepDay">${L.map(x=>`<option value="${x}"${x===d?' selected':''}>${esc(gD(x))}${KK[x]?(KK[x].loaded?' · loaded':' · link made'):''}</option>`).join('')}</select></label>
+    <label class="gsel"><span>Who</span><select id="keepWho"><option value="">Anyone</option>${regs.map(id=>`<option value="${id}"${id===who?' selected':''}>${esc(nameOf(id))}</option>`).join('')}</select></label>`;
+  if(!K) return `<div class="gkw">${top}<button type="button" class="gbtn lemon" data-act="keepMake"${dis}>${U.busy?'Making the link…':'Make the link'}</button></div>`;
+  const sc=D&&D.scores, RS=(sc&&sc.rounds)||[], n=RS.filter(r=>(r.games||[]).length&&r.games.every(g=>g.tie||(g.sa!=null&&g.sb!=null))).length;
+  const status= U.err&&!D?esc(U.err):!D?'Checking…':!D.exists?'This link is gone. Make a new one.':D.sent?`✓ Sent ${esc(D.sent)} · ${n} of ${RS.length} rounds`:RS.length?`${n} of ${RS.length} rounds so far`:'No scores yet';
+  const ask=(q,act,l)=>`<div class="gnote gdask"><b>${q}</b><button type="button" class="gbtn red" data-act="${act}">${l}</button><button type="button" class="gbtn ghost" data-act="cancelConfirm">Cancel</button></div>`;
+  return `<div class="gkw">${top}
+    <div class="gk2"><button type="button" class="gbtn lemon" data-act="keepShare">${gsvg(GP.share,20,2.4)}Send link</button><button type="button" class="gbtn ghost" data-act="keepCopy">Copy</button></div>
+    <div class="gkst"><b>Scores</b><span>${status}</span></div>
+    ${ui.confirm==='keepLoad'?ask('This day already has scores. Replace them?','keepLoad','Replace'):RS.length?`<button type="button" class="gbtn ${K.loaded?'ghost':'green'}" data-act="keepLoad">${K.loaded?'Load again':'Load scores'}</button>`:''}
+    ${ui.confirm==='keepFresh'?ask('Make a new link? The old one stops working and its scores are cleared.','keepFreshYes','New link'):`<div class="gklk"><button type="button" class="glink sm" data-act="keepMake"${dis}>${U.busy?'Sending…':'Send updated players'}</button><button type="button" class="glink sm" data-act="keepFresh">New link</button><button type="button" class="glink sm" data-act="keepCheck"${dis}>Check again</button></div>`}</div>`; }
 const gRestoreAsk=()=>`<div class="gnote gdask">${esc(restoreInfo)}<button type="button" class="gbtn lemon" data-act="restoreYes">${restoreData.kind==='session'?'Add it back':'Replace with this backup'}</button><button type="button" class="gbtn ghost" data-act="restoreNo">Cancel</button></div>`;
 function viewFlowSetup(){
   const has=fHas(), S=season(), W=ui.nw; let st=ui.stab||(has?'session':'newS'); if(W) st='newS'; ui.stab=st;
   const strip=GTABS.map(([k,l])=>k==='-'?'<i class="gsep" aria-hidden="true"></i>':`<button type="button" role="tab" class="gst${k===st?' on':''}" data-stab="${k}" aria-selected="${k===st}"><i aria-hidden="true"></i>${gsvg(GP[k==='mail'?'mail':k==='newS'?'newS':k],26,2.2)}<span>${l}</span></button>`).join('');
   const dayLine=daysOf(S).map(k=>GDAYN[k]).join(', ');
-  const T={session:['Session setup',''],weeks:['Weeks',`${dayLine} · ${clock(0)}`],courts:['Courts','How many we play on'],times:['Round times','For this session'],mail:['Emails','What goes out to players'],players:['Players','Registered for this session'],backup:['Backup','Keeps scores safe'],newS:['New session','Start the next one'],help:['Help','Rules and how it works']}[st];
+  const T={session:['Session setup',''],weeks:['Weeks',`${dayLine} · ${clock(0)}`],courts:['Courts','How many we play on'],times:['Round times','For this session'],mail:['Emails',''],players:['Players','Registered for this session'],backup:['Backup','Keeps scores safe'],newS:['New session','Start the next one'],help:['Help','Rules and how it works']}[st];
   let title=T[0], sub=T[1], body='';
   if(st==='session'){ const L=seasonsSorted().slice().reverse().filter(x=>x.id!==S.id), rng=x=>`${esc(gD(x.startDate))} – ${esc(gD(seasonEnd(x)))}`, T0=playTo();
     body=`<div class="gcard gcur"><label class="glbl" for="seasonName">Current session</label><input class="gfield big" id="seasonName" type="text" autocomplete="off" value="${esc(S.name)}">
@@ -1729,10 +1760,14 @@ function viewFlowSetup(){
     const box=(label,val,a1,a2,w)=>`<div class="gcard gtbox"><small>${label}</small><div>${`<button type="button" class="gsb" ${a1} aria-label="Less ${w}">&#8722;</button><b>${val}</b><button type="button" class="gsb" ${a2} aria-label="More ${w}">+</button>`}</div></div>`;
     body=`${box('First game',`${h%12||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`,'data-gst="-15"','data-gst="15"','start time')}${box('Play time',len(+cfg.session||0),'data-set="session" data-d="-15"','data-set="session" data-d="15"','play time')}${box('Each round',`${cfg.per} min`,'data-set="per" data-d="-1"','data-set="per" data-d="1"','round length')}
       <div class="gtotal"><b>About ${totalRounds()} rounds</b><small>Done by ${esc(clock(totalRounds()))}</small></div>`; }
-  if(st==='mail'){ const M=gMail(), con=!!(cfg.invite&&cfg.invite.code), dirty=JSON.stringify(M)!==(cfg.mailSent||JSON.stringify({inv:1,rem:1,sum:1}));
-    body=`${gSwitch('',true,'Ask me first','You approve at 8 AM · always on',1)}${gSwitch('data-gmail="inv"',!!M.inv,'Invite','10 AM the day before')}${gSwitch('data-gmail="rem"',!!M.rem,'Reminders','3 PM and 6 PM')}${gSwitch('data-gmail="sum"',!!M.sum,'Summary to me','Who’s coming, 6 PM')}
-      ${con?`<button type="button" class="gbtn lemon" data-act="gsync">Update sheet</button><p class="gtip">${dirty?'Changes reach the emails once you tap Update sheet.':cfg.invite.synced?`Sheet updated ${esc(cfg.invite.synced)}`:''}</p>`:'<div class="gnote">Emails aren’t connected on this phone yet.</div>'}
-      <p class="gtip">Stand-ins never get emails</p>`; }
+  if(st==='mail'){ const M=gMail(), code=(cfg.invite&&cfg.invite.code)||'', con=!!code&&!ui.editCode, dirty=JSON.stringify(M)!==cfg.mailSent, dn=daysOf(S), one=dn.length===1;
+    const dayL=n=>one?DOW[(dn[0]-n+7)%7]:`${n} day${n===1?'':'s'} before`;
+    const pick=(k,f,v,opts,l)=>`<label class="gmp"><b>${opts.find(o=>o[0]===v)?opts.find(o=>o[0]===v)[1]:v}</b>${gsvg(GP.down,14,3)}<select data-gms="${k}.${f}" aria-label="${l}">${opts.map(o=>`<option value="${o[0]}"${o[0]===v?' selected':''}>${o[1]}</option>`).join('')}</select></label>`;
+    body=`<div class="gcard gcur gml"><p class="glbl">When to send</p>${G_MAILS.map(([k,l])=>{ const m=M[k]; return `<div class="gmr${m.on?'':' off'}${one?'':' two'}"><span>${l.replace('-','\u2011')}</span>${m.on?pick(k,'days',m.days,[1,2,3,4,5,6].map(n=>[n,dayL(n)]),l+' day')+pick(k,'hour',m.hour,Array.from({length:17},(_,x)=>[x+5,hourTxt(x+5)]),l+' time'):'<i></i>'}<button type="button" role="switch" class="gmt" data-gmail="${k}" aria-checked="${!!m.on}" aria-label="${l}"><span class="gtrack${m.on?' on':''}" aria-hidden="true"><i></i></span></button></div>`; }).join('')}</div>
+      <div class="gcard gcur"><div class="gshr"><p class="glbl">Google Sheet</p>${con?`<span class="gok">✓ Connected</span>`:''}</div>
+        ${con?`<button type="button" class="gbtn ${dirty?'lemon':'ghost'}" data-act="gsync"${ui.gsyncing?' disabled':''}>${ui.gsyncing?'Updating…':'Update sheet'}</button><div class="gshr"><small>${dirty?'Not sent to the sheet yet':cfg.invite.synced?`Updated ${esc(cfg.invite.synced)}`:''}</small><button type="button" class="glink sm" data-act="gcode" aria-label="Connect a different sheet">Change</button></div>`
+          :`<input class="gfield" id="gCode" type="url" autocomplete="off" spellcheck="false" placeholder="Paste the connection code" aria-label="Connection code from your Google Sheet"><button type="button" class="gbtn lemon" data-act="gconnect">Connect to sheet</button>${code?'<button type="button" class="gbtn ghost" data-act="gcodeNo">Cancel</button>':''}`}</div>
+      <div class="gcard gcur gkp"><button type="button" class="gkb" data-act="gkeep" aria-expanded="${!!ui.gkeep}">${gsvg(GP.players,24,2.2)}<b>Scorekeeper</b>${gsvg(GP.down,20,2.8)}</button>${ui.gkeep?gKeeper(con):''}</div>`; }
   if(st==='players'){ const regs=regularsOf(S).slice().sort(byName);
     const rows=regs.map(id=>{ const em=emailOf(id);
       return ui.fregEdit===id ? `<div class="gcard gedit"><label class="glbl" for="fren">Name</label><input class="gfield" id="fren" data-fren="${id}" type="text" autocomplete="off" value="${esc(nameOf(id))}">
@@ -1900,7 +1935,7 @@ function flowClick(d,t){
     daysIn(S).forEach(x=>{ if(!x.date||x.date<todayISO()) return; (x.rounds||[]).forEach(R=>{ if(R.done||R.games.some(scored)) kept=kept||!R.done; else R.to=v; }); });   /* rounds with scores keep the score they were played to */
     saveCfg(); saveLocal(); render(); toast(`Games go to ${v}${kept?', from the next round':''}`); return true; }
   if(d.gwb){ season().wb2=!playWb(); saveCfg(); render(); return true; }
-  if(d.gmail){ const M=gMail(); M[d.gmail]=M[d.gmail]?0:1; cfg.mail=M; saveCfg(); render(); return true; }
+  if(d.gmail){ const M=gMail(); M[d.gmail].on=M[d.gmail].on?0:1; gMailSet(M); render(); return true; }
   if(d.gh!=null){ ui.hv={s:d.ghs,d:d.gh}; ui.sub='hview'; ui.podIn=true; render(); window.scrollTo(0,0); return true; }
   if(d.grm){ gRoundMenu(t); return true; }
   if(d.gr!=null){ if(ui.fsc!=null) gTidy(ui.fsc); gFlip(()=>{ ui.round=d.gr==='now'?null:+d.gr; ui.fsc=null; render(); window.scrollTo(0,0); }); return true; }
@@ -1935,7 +1970,12 @@ function flowClick(d,t){
     case 'fadv': { const s=sess(), R=s.rounds[+d.r]; if(!R||!R.games.every(scored)){ toast('Save every court first.'); return true; }
       snap(); R.done=true; ui.round=null; ui.fsc=null; saveSession(); if(ui.timer&&ui.timer.round===+d.r){ alarmStop(); ui.timer=null; } gFlip(()=>{ render(); window.scrollTo(0,0); });
       const nx=firstOpen(s); toast(nx<s.rounds.length?`Round ${nx+1} is up.`:'All rounds finished.',true); return true; }
-    case 'gsync': cfg.mailSent=JSON.stringify(gMail()); saveCfg(); syncInvites(false); return true;
+    case 'gsync': gMailSet(gMail()); ui.gsyncing=true; render(); syncInvites(false).then(()=>{ ui.gsyncing=false; render(); }); return true;
+    case 'gkeep': ui.gkeep=!ui.gkeep; ui.confirm=null; render(); if(ui.gkeep){ const q=document.querySelector('.gkp'); if(q) q.scrollIntoView({block:'start',behavior:'smooth'}); } return true;
+    case 'gcode': ui.editCode=true; render(); { const f=$('#gCode'); if(f) f.focus(); } return true;
+    case 'gcodeNo': ui.editCode=false; render(); return true;
+    case 'gconnect': { const v=(($('#gCode')||{}).value||'').trim(); if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\?k=\w+$/.test(v)){ toast('That code doesn’t look right. Copy it again from the Sheet.'); return true; }
+      cfg.invite=Object.assign({},cfg.invite,{code:v}); delete cfg.mailSent; saveCfg(); ui.editCode=false; render(); toast('Connected. Now tap Update sheet.'); return true; }
     case 'gdel': if(cfg.seasons.length<2){ toast('This is your only session. Start a new one first.'); return true; } ui.gdel=season().id; ui.gdelc=false; render(); { const q=document.querySelector('.gdask'); if(q) q.scrollIntoView({block:'center',behavior:'smooth'}); } return true;
     case 'gdelNo': ui.gdel=null; render(); return true;
     case 'gdelCopy': saveSessionCopy(season()).then(ok=>{ if(ok) ui.gdelc=true; else toast('No copy was saved.'); render(); }); return true;
@@ -2005,7 +2045,8 @@ function flowInit(){ if(!FLOW) return;
   document.addEventListener('focusin',e=>{ if(nb(e)&&e.target.matches('input')) gNames(e.target,true); });
   document.addEventListener('input',e=>{ if(nb(e)) gNames(e.target,true); });
   document.addEventListener('focusout',e=>{ const b=nb(e); if(b) setTimeout(()=>{ if(!b.contains(document.activeElement)) gNames(b.querySelector('input'),false); },180); });
-  document.addEventListener('change',e=>{ if(e.target.id==='gStart'){ gSetStart(e.target.value); return; }
+  document.addEventListener('change',e=>{ const ms=e.target.dataset&&e.target.dataset.gms; if(ms){ const [k,f]=ms.split('.'), M=gMail(); M[k][f]=+e.target.value; gMailSet(M); render(); return; }
+    if(e.target.id==='gStart'){ gSetStart(e.target.value); return; }
     const pv=e.target.dataset&&e.target.dataset.gprev; if(pv&&e.target.value){ const f=e.target.value; if(sess().rounds.length){ gSubIn(pv,f); return; }
       const ps=pickSubs(); if(!ps.includes(pv)) ps.push(pv); if(f!=='none') setSubFor(pv,f); saveCfg(); render(); availChanged(); toast(`${nameOf(pv)} ${f==='none'?'is in':'subs for '+nameOf(f)}`); return; } const id=e.target.dataset&&e.target.dataset.gsubin; if(id&&e.target.value) gSubIn(id,e.target.value); });
   let sw=null;
@@ -2310,12 +2351,12 @@ function mailDayPanel(bare){
   if(!M||!M.data) return `<div class="mailday"${bare?' style="border:0;padding-top:0"':''}>${bare?'':`<h3>Emails for ${when}</h3>`}<p class="note">${M&&M.err?esc(M.err):'Checking the Sheet…'}</p>${M&&M.err?'<button type="button" class="btn ghost small" data-act="mailRefresh">Try again</button>':''}</div>`;
   const x=M.data, h=x.hours||{}, busy=!!M.busy;
   const status=x.approved==='all'?'Approved: invite and both reminders':x.approved==='invite'?'Approved: invite only':x.approved==='skip'?'Skipped: no emails this week':'Not approved yet. Nothing has been sent.';
-  const sent=[x.invite?'Invite sent '+x.invite:'',x.rem1?'Reminder 1 sent '+x.rem1:'',x.rem2?'Reminder 2 sent '+x.rem2:''].filter(Boolean).join(' · ');
+  const sent=[x.invite?'Invite sent '+x.invite:'',x.follow?'Follow-up sent '+x.follow:'',x.rem1?'Reminder 1 sent '+x.rem1:'',x.rem2?'Reminder 2 sent '+x.rem2:''].filter(Boolean).join(' · ');
   const isTomorrow=d===addDays(todayISO(),1), now=new Date().getHours(), invH=parseInt(h.invite)%12+(/PM/.test(h.invite||'')?12:0);
-  const rightAway=isTomorrow&&now>=invH;
-  const conf=c=>{ const txt=c==='all'?`Send the invite ${rightAway?'right away':'at '+esc(h.invite)+' the day before'}, then reminders at ${esc(h.rem1)} and ${esc(h.rem2)} to anyone who hasn’t replied?`
-      :c==='invite'?`Send the invite ${rightAway?'right away':'at '+esc(h.invite)+' the day before'}, with no reminders?`
-      :c==='add'?`Add reminders at ${esc(h.rem1)} and ${esc(h.rem2)} for anyone who hasn’t replied?`:'Skip this week? Nobody gets an email.';
+  const rightAway=x.plan?x.plan.firstDue:isTomorrow&&now>=invH, P=x.plan, first=P?esc(P.first):esc(h.invite)+' the day before', aft=P?esc(P.after.join(', ').replace(/, ([^,]*)$/,' and $1')):`${esc(h.rem1)} and ${esc(h.rem2)}`;
+  const conf=c=>{ const txt=c==='all'?`Send the invite ${rightAway?'right away':(P?'on ':'at ')+first}, then reminders ${P?'on':'at'} ${aft} to anyone who hasn’t replied?`
+      :c==='invite'?`Send the invite ${rightAway?'right away':(P?'on ':'at ')+first}, with no reminders?`
+      :c==='add'?`Add reminders ${P?'on':'at'} ${aft} for anyone who hasn’t replied?`:'Skip this week? Nobody gets an email.';
     return `<div class="confirm go"><b>${txt}</b>${x.testMode&&c!=='skip'?'<span class="note">Test mode is on, so they’ll all come to you.</span>':''}<div class="row2"><button type="button" class="btn small" data-act="mailYes" data-mail="${c==='add'?'all':c}">${c==='skip'?'Skip':'Yes, approve'}</button><button type="button" class="btn ghost small" data-act="cancelConfirm">Cancel</button></div></div>`; };
   const c=(ui.confirm||'').startsWith('mail:')?ui.confirm.slice(5):'';
   let actions='';
@@ -2364,10 +2405,13 @@ async function syncInvites(quiet){
     ds.forEach(d=>{ if(!dates.includes(d)) dates.push(d); const a=withSeason(S,()=>availFor(d)); if(a) avail[d]=a; });
     regularsOf(S).forEach(id=>{ (byId[id]=byId[id]||[]).push(...ds); });
   });
+  const sentMail=cfg.mail?clone(cfg.mail):null; let oldScript=false;
   const body={api:'sync',k:m[2],url:m[1],players:Object.keys(byId).map(id=>({name:nameOf(id),email:emailOf(id),days:[...new Set(byId[id])].sort()})),dates:dates.sort(),avail,courts:cfg.courts,mail:cfg.mail||undefined,startTime:`${h%12||12}:${String(mi).padStart(2,'0')} ${h<12?'AM':'PM'}`};
   try{ const r=await fetch(m[1],{method:'POST',body:JSON.stringify(body),redirect:'follow'}); const j=await r.json();
     if(!j.ok){ toast(j.error||'The Sheet didn’t accept that.'); return; }
+    if(sentMail&&(!sentMail.v||j.plan)) cfg.mailSent=JSON.stringify(sentMail); else if(sentMail&&!quiet) oldScript=true;
     cfg.invite.synced=new Date().toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}); saveCfg(); loadMailDay(true); if(ui.tab==='setup') render();
+    if(oldScript){ toast('Players and days are sent. The new email times need the new sheet script first.'); return; }
     if(!quiet) toast(`Sent ${j.players} players for ${(up.length||1)} session${(up.length||1)===1?'':'s'}. Each game day emails only its own session’s players.${j.noEmail&&j.noEmail.length?` No email for ${j.noEmail.length}.`:''}${j.testMode?' Test mode is on.':''}`);
   }catch(e){ if(!quiet) toast('Couldn’t reach the Sheet. Check the connection code and try again.'); }
 }
@@ -2746,7 +2790,7 @@ const HELP_USE=`
 <li><b>Setup › Emails</b>: tap <b>Update sheet</b> after changing players or dates. Under <b>Next game</b>, approve the emails for the next game day.</li>
 <li>Can’t be there? <b>Setup › Emails › Scorekeeper</b> makes a link for a stand-in to enter the scores on their phone. Load their scores there afterwards.</li></ol></section>
 <section><h3>The day before: who’s coming</h3><ul>
-<li>Players get an email at 10 AM with a one-tap reply, and reminders at 3 PM and 6 PM if they haven’t answered (when you approve reminders).</li>
+<li>Players get an email with a one-tap reply, then reminders if they haven’t answered (when you approve reminders). The days and times are the ones in the Sheet’s Settings tab.</li>
 <li><b>Players</b> tab: <b>✓ Replied yes</b> / <b>Replied no</b> come from the email button. If someone tells you another way, tap <b>Said yes</b>.</li>
 <li>Mark anyone who can’t come as out and add their sub “for” them.</li></ul></section>
 <section><h3>How the emails work</h3><ul>

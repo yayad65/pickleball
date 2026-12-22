@@ -2,10 +2,12 @@
  * Get Pickled RSVP
  * Lives inside a Google Sheet in Yasser's Gmail account.
  *  - The pickleball app sends the regular players (with emails) and the game days here.
- *  - The day before each game day it asks Yasser to approve, then emails players a one-tap reply link,
- *    reminds anyone who hasn't replied at 3 PM and 6 PM, and sends Yasser a summary at 6 PM.
+ *  - Before each game day it asks Yasser to approve, then emails players a one-tap reply link. Anyone who hasn't
+ *    replied gets a follow-up and two reminders. The day and hour of each email come from the app (Setup > Emails);
+ *    until the app sends them it works the old way: invite at 10 AM the day before, reminders at 3 PM and 6 PM.
+ *  - Yasser gets a summary the evening before the game (6 PM, or with the last reminder if that is later).
  *  - Nothing goes to players until Yasser approves that game day.
- *  - The invite, the reminders and the 6 PM summary can each be turned off (Settings tab, or the app's Emails switches + Update sheet).
+ *  - Each email can be turned off (Settings tab, or the app's Emails switches + Update sheet).
  *  - Test mode (on at first) sends every player email to Yasser instead.
  *  - Scorekeeper: when Yasser can't be there, the app sends that day's players and rounds here and gets a link
  *    for a stand-in. The stand-in's scores are saved in the Keeper tab and the app loads them afterwards.
@@ -14,7 +16,7 @@ var TZ = 'America/New_York';
 var TABS = {
   Settings: [['Setting', 'Value']],
   Players: [['Name', 'Email', 'Token', 'Active', 'Game days']],
-  Days: [['Date', 'Approved', 'Approval asked', 'Invite sent', 'Reminder 1 sent', 'Reminder 2 sent', 'Summary sent']],
+  Days: [['Date', 'Approved', 'Approval asked', 'Invite sent', 'Reminder 1 sent', 'Reminder 2 sent', 'Summary sent', 'Follow-up sent']],
   Replies: [['Date', 'Token', 'Name', 'Answer', 'When']],
   Marked: [['Date', 'Name', 'Status', 'Sub for']],
   Log: [['When', 'What', 'To', 'Subject']]
@@ -33,7 +35,6 @@ var DEFAULTS = [
   ['Second reminder and summary at (hour)', 18],
   ['Send invites', 'TRUE'],
   ['Send reminders', 'TRUE'],
-  ['Send summary to me', 'TRUE'],
   ['Web app URL', ''],
   ['App connection code', '(appears after you deploy the web app)']
 ];
@@ -126,12 +127,12 @@ function gameDates() { return sheet('Days').getDataRange().getValues().slice(1).
 function dayState(d) {
   var sh = sheet('Days'), rows = sh.getDataRange().getValues();
   for (var i = 1; i < rows.length; i++) if (cellISO(rows[i][0]) === d) {
-    return { row: i + 1, approved: String(rows[i][1] || ''), asked: rows[i][2], invite: rows[i][3], rem1: rows[i][4], rem2: rows[i][5], summary: rows[i][6] };
+    return { row: i + 1, approved: String(rows[i][1] || ''), asked: rows[i][2], invite: rows[i][3], rem1: rows[i][4], rem2: rows[i][5], summary: rows[i][6], follow: rows[i][7] || '' };
   }
   return null;
 }
-function markDay(d, col, value) { var s = dayState(d); if (s) sheet('Days').getRange(s.row, col).setValue(value); }
-var COL = { approved: 2, asked: 3, invite: 4, rem1: 5, rem2: 6, summary: 7 };
+function markDay(d, col, value) { var s = dayState(d); if (!s) return; if (col === COL.follow) sheet('Days').getRange(1, col).setValue('Follow-up sent'); sheet('Days').getRange(s.row, col).setValue(value); }
+var COL = { approved: 2, asked: 3, invite: 4, rem1: 5, rem2: 6, summary: 7, follow: 8 };
 function replies(d) {
   var out = {};
   sheet('Replies').getDataRange().getValues().slice(1).forEach(function (r) { if (cellISO(r[0]) === d) out[String(r[1])] = String(r[3]); });
@@ -164,6 +165,33 @@ function scriptId() { var m = webUrl().match(/\/s\/([^/]+)\//); return m ? m[1] 
 function replyLink(token, d) { return setting('Reply page') + '?s=' + encodeURIComponent(scriptId()) + '&t=' + encodeURIComponent(token) + '&d=' + d; }
 function adminLink(view, d) { return webUrl() + '?k=' + key() + (view ? '&view=' + view : '') + (d ? '&d=' + d : ''); }
 
+/* ---------- when each email goes out ----------
+   Every email has: on or off, how many days before the game, and the hour. Missing settings mean the old way. */
+function numSet(label, dflt) { var v = setting(label); return v === '' || v === null || isNaN(+v) ? dflt : +v; }
+function flag(label, dflt) { var v = setting(label); return v === '' || v === null ? dflt : isOn(label); }
+var KINDS = ['invite', 'follow', 'rem1', 'rem2'];
+function schedule() {
+  var rem = isOn('Send reminders');
+  return {
+    invite: { on: isOn('Send invites'), days: numSet('First email: days before', 1), hour: numSet('Invite at (hour)', 10) },
+    follow: { on: flag('Send follow-up', false), days: numSet('Follow-up: days before', 1), hour: numSet('Follow-up at (hour)', 10) },
+    rem1: { on: rem && flag('Send first reminder', true), days: numSet('First reminder: days before', 1), hour: numSet('First reminder at (hour)', 15) },
+    rem2: { on: rem && flag('Send last reminder', true), days: numSet('Last reminder: days before', 1), hour: numSet('Second reminder and summary at (hour)', 18) }
+  };
+}
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function dueAt(d, x) { return addDays(d, -x.days) + ' ' + pad2(x.hour) + ':00'; }
+function stampOf(v) { return !v ? '' : v instanceof Date ? Utilities.formatDate(v, TZ, 'yyyy-MM-dd HH:mm') : String(v).replace(/^'/, ''); }
+function daysTo(d) { return Math.round((Date.parse(d + 'T12:00:00Z') - Date.parse(nowNY().date + 'T12:00:00Z')) / 864e5); }
+function weekday(isoDate) { return niceDate(isoDate).split(',')[0]; }
+/* "tomorrow", or "on Wednesday" when the game is further away */
+function whenWord(d) { var n = daysTo(d); return n === 0 ? 'today' : n === 1 ? 'tomorrow' : 'on ' + weekday(d); }
+function slotText(d, x) { return weekday(addDays(d, -x.days)) + ' at ' + hourText(x.hour); }
+/* the emails after the first one, in time order */
+function followUps(d) { var s = schedule(); return KINDS.slice(1).filter(function (k) { return s[k].on; }).map(function (k) { return { kind: k, at: dueAt(d, s[k]), text: slotText(d, s[k]) }; }).sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; }); }
+function nextAfter(d, stamp) { return followUps(d).filter(function (x) { return x.at > stamp; })[0] || null; }
+function andList(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+
 /* ---------- emails ---------- */
 function wrap(inner) { return '<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.45;color:#1C2440;max-width:520px">' + inner + '</div>'; }
 function button(href, label) { return '<p style="margin:22px 0"><a href="' + esc(href) + '" style="display:inline-block;background:#22408E;color:#FFFFFF;text-decoration:none;font-weight:bold;padding:14px 28px;border-radius:999px">' + esc(label) + '</a></p>'; }
@@ -178,20 +206,26 @@ function send(to, subject, html, what, forName) {
 }
 function playerEmail(p, d, kind) {
   var ev = String(setting('Event name')), time = startTime(), sign = String(setting('Your name') || 'Yasser');
-  var r1 = hourText(setting('First reminder at (hour)')), r2 = hourText(setting('Second reminder and summary at (hour)'));
-  var when = '<b>' + esc(niceDate(d)) + ' at ' + esc(time) + '</b>';
-  var subject, intro, note = '';
+  var when = '<b>' + esc(niceDate(d)) + ' at ' + esc(time) + '</b>', soon = daysTo(d) === 1, w = whenWord(d);
+  var subject, intro, note = '', st = dayState(d), later = p.token === 'TEST' || (st && st.approved === 'all');
+  var nx = later ? (kind === 'invite' ? nextAfter(d, nowNY().stamp) : nextAfter(d, kind === 'rem2' ? '9' : p.token === 'TEST' ? dueAt(d, schedule()[kind]) : nowNY().stamp)) : null;
+  var small = function (t) { return '<p style="font-size:14px;color:#5C6378">' + t + '</p>'; };
+  var nxText = nx ? (nx.at.slice(0, 10) === nowNY().date ? 'today at ' + hourText(+nx.at.slice(11, 13)) : 'on ' + nx.text) : '';
   if (kind === 'invite') {
-    subject = ev + ': tomorrow (' + niceDate(d, 'short') + '). Are you in?';
-    intro = '<p>We play tomorrow, ' + when + '. Can you make it?</p>';
-    note = '<p style="font-size:14px;color:#5C6378">Heads up: if I don\'t hear back by ' + r1 + ' today, you\'ll get a reminder at ' + r1 + ' and another at ' + r2 + '. Replying stops them.</p>';
+    subject = ev + ': ' + (soon ? 'tomorrow (' + niceDate(d, 'short') + ')' : niceDate(d, 'short')) + '. Are you in?';
+    intro = soon ? '<p>We play tomorrow, ' + when + '. Can you make it?</p>' : '<p>Our next game is ' + when + '. Can you make it?</p>';
+    if (nx) note = small('Heads up: if I don\'t hear back, you\'ll get a reminder ' + nxText + '. Replying stops them.');
+  } else if (kind === 'follow') {
+    subject = 'Following up: ' + ev + ' ' + w + '. Are you in?';
+    intro = '<p>I haven\'t heard from you yet. Can you make it ' + w + ', ' + when + '? One tap below lets me know.</p>';
+    if (nx) note = small('If I don\'t hear back, you\'ll get a reminder ' + nxText + '.');
   } else if (kind === 'rem1') {
-    subject = 'Reminder: ' + ev + ' tomorrow. Are you in?';
-    intro = '<p>Just checking: can you make it tomorrow, ' + when + '? One tap below lets me know.</p>';
-    note = '<p style="font-size:14px;color:#5C6378">If I don\'t hear back, you\'ll get one more reminder at ' + r2 + '.</p>';
+    subject = 'Reminder: ' + ev + ' ' + w + '. Are you in?';
+    intro = '<p>Just checking: can you make it ' + w + ', ' + when + '? One tap below lets me know.</p>';
+    if (nx) note = small('If I don\'t hear back, you\'ll get one more reminder ' + nxText + '.');
   } else {
-    subject = 'Last reminder: ' + ev + ' tomorrow. Are you in?';
-    intro = '<p>Last check for tomorrow, ' + when + '. Please let me know so I can find a sub if needed.</p>';
+    subject = 'Last reminder: ' + ev + ' ' + w + '. Are you in?';
+    intro = '<p>Last check for ' + (soon ? 'tomorrow, ' : '') + when + '. Please let me know so I can find a sub if needed.</p>';
   }
   var html = wrap('<p>Hi ' + esc(first(p.name)) + ',</p>' + intro + button(replyLink(p.token, d), 'Reply in one tap') + note +
     '<p style="font-size:13px;color:#5C6378">This link is just for you.</p><p>Thanks,<br>' + esc(sign) + '</p>');
@@ -230,16 +264,17 @@ function summaryHTML(d) {
 }
 function sendSummary(d) {
   var ev = String(setting('Event name'));
-  MailApp.sendEmail({ to: me(), subject: ev + ' tomorrow (' + niceDate(d, 'short') + '): who\'s coming', name: String(setting('Your name') || 'Yasser'),
+  MailApp.sendEmail({ to: me(), subject: ev + (daysTo(d) === 1 ? ' tomorrow' : '') + ' (' + niceDate(d, 'short') + '): who\'s coming', name: String(setting('Your name') || 'Yasser'),
     htmlBody: wrap('<p>Replies for <b>' + esc(niceDate(d)) + '</b>:</p>' + summaryHTML(d) + button(adminLink('day', d), 'Open the replies page')) });
   log('summary', me(), 'Summary ' + d);
 }
 function askApproval(d) {
   var ev = String(setting('Event name')), ps = activePlayers(d);
   var missing = players().filter(function (p) { return p.active && !p.email && onDay(p, d); }).map(function (p) { return p.name; });
-  var html = wrap('<p>Tomorrow is <b>' + esc(ev) + '</b>, ' + esc(niceDate(d)) + '.</p>' +
-    '<p>Nothing has been sent yet. Approve to email ' + ps.length + ' player' + (ps.length === 1 ? '' : 's') + ' the reply link at ' + hourText(setting('Invite at (hour)')) +
-    ', with reminders at ' + hourText(setting('First reminder at (hour)')) + ' and ' + hourText(setting('Second reminder and summary at (hour)')) + ' to anyone who hasn\'t replied.</p>' +
+  var sc = schedule(), fu = followUps(d), firstAt = dueAt(d, sc.invite) > nowNY().stamp ? 'on ' + slotText(d, sc.invite) : 'right away';
+  var html = wrap('<p>' + (daysTo(d) === 1 ? 'Tomorrow is' : 'Coming up:') + ' <b>' + esc(ev) + '</b>, ' + esc(niceDate(d)) + '.</p>' +
+    '<p>Nothing has been sent yet. Approve to email ' + ps.length + ' player' + (ps.length === 1 ? '' : 's') + ' the reply link ' + firstAt +
+    (fu.length ? '. Anyone who hasn\'t replied hears again ' + andList(fu.map(function (x) { return 'on ' + x.text; })) : '') + '.</p>' +
     (testMode() ? '<p style="background:#FFF4D6;padding:8px 12px;border-radius:8px">Test mode is on: every email will come to you instead of the players.</p>' : '') +
     (missing.length ? '<p style="color:#7A1F45">No email for: ' + esc(missing.join(', ')) + '. They won\'t get anything.</p>' : '') +
     button(adminLink('day', d), 'Review and approve'));
@@ -252,19 +287,27 @@ function tick() {
   var lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return;
   try {
     refreshConnectionCode();
-    var n = nowNY(), d = addDays(n.date, 1);
-    if (gameDates().indexOf(d) < 0) return;
-    var s = dayState(d), H = function (lbl) { return +setting(lbl); };
-    var hInvite = H('Invite at (hour)'), h1 = H('First reminder at (hour)'), h2 = H('Second reminder and summary at (hour)');
-    if (!s.asked && n.hour >= H('Ask me to approve at (hour)')) { askApproval(d); markDay(d, COL.asked, n.stamp); s.asked = n.stamp; }
-    var ok = s.approved === 'all' || s.approved === 'invite';
-    var inv = isOn('Send invites'), rem = isOn('Send reminders'), sum = isOn('Send summary to me');
-    if (inv && ok && !s.invite && n.hour >= hInvite) { sendBatch(d, 'invite'); markDay(d, COL.invite, n.stamp); s.invite = n.stamp; }
-    var inviteHour = s.invite ? +String(s.invite instanceof Date ? Utilities.formatDate(s.invite, TZ, 'H') : String(s.invite).slice(11, 13)) : 99;
-    if (rem && s.approved === 'all' && s.invite && !s.rem1 && n.hour >= h1 && inviteHour < h1) { sendBatch(d, 'rem1'); markDay(d, COL.rem1, n.stamp); s.rem1 = n.stamp; }
-    if (rem && s.approved === 'all' && s.invite && !s.rem2 && n.hour >= h2 && inviteHour < h2) { sendBatch(d, 'rem2'); markDay(d, COL.rem2, n.stamp); }
-    if (sum && s.invite && !s.summary && n.hour >= h2) { sendSummary(d); markDay(d, COL.summary, n.stamp); }
+    var n = nowNY();
+    gameDates().filter(function (d) { var k = daysTo(d); return k >= 1 && k <= 7; }).sort().forEach(function (d) { tickDay(d, n); });
   } finally { lock.releaseLock(); }
+}
+/* one game day: ask Yasser, then the first email, then whatever reminder is due, then the summary */
+function tickDay(d, n) {
+  var s = dayState(d), sc = schedule(), now = n.stamp; if (!s || !sc.invite.on) return;
+  var askAt = addDays(d, -sc.invite.days) + ' ' + pad2(Math.max(0, Math.min(numSet('Ask me to approve at (hour)', 8), sc.invite.hour))) + ':00';
+  if (!s.asked && !s.approved && now >= askAt) { askApproval(d); markDay(d, COL.asked, now); }
+  var ok = s.approved === 'all' || s.approved === 'invite';
+  if (ok && !s.invite && now >= dueAt(d, sc.invite)) { sendBatch(d, 'invite'); markDay(d, COL.invite, now); s.invite = now; }
+  if (!s.invite) return;
+  if (s.approved === 'all') {
+    /* a reminder goes out once its time comes, but only if that time is after the last email that went out;
+       so approving late, or a missed run, never sends two emails back to back */
+    var last = [s.invite, s.follow, s.rem1, s.rem2].map(stampOf).sort().pop();
+    var due = followUps(d).filter(function (x) { return !s[x.kind] && x.at > last && x.at <= now; }).pop();
+    if (due) { sendBatch(d, due.kind); markDay(d, COL[due.kind], now); }
+  }
+  var sumAt = addDays(d, -1) + ' ' + pad2(Math.max(18, sc.rem2.on && sc.rem2.days === 1 ? sc.rem2.hour : 18)) + ':00';
+  if (!s.summary && now >= sumAt) { sendSummary(d); markDay(d, COL.summary, now); }
 }
 function approve(k, d, scope) {
   if (k !== key()) throw new Error('Not allowed');
@@ -278,13 +321,14 @@ function sendTestNow(k) {
   if (k !== undefined && k !== key()) throw new Error('Not allowed');
   var today = nowNY().date, d = gameDates().filter(function (x) { return x > today; }).sort()[0] || addDays(today, 1);
   var p = { name: String(setting('Your name') || 'Yasser') + ' (test)', email: me(), token: 'TEST' };
-  ['invite', 'rem1', 'rem2'].forEach(function (kind) {
+  var sc = schedule(), kinds = KINDS.filter(function (k) { return sc[k].on; });
+  kinds.forEach(function (kind) {
     var m = playerEmail(p, d, kind);
     MailApp.sendEmail({ to: me(), subject: '[Test] ' + m.subject, htmlBody: m.html, name: String(setting('Your name') || 'Yasser') });
   });
   log('test', me(), 'Test emails for ' + d);
-  try { SpreadsheetApp.getActive().toast('Sent you the invite and both reminders as a test.'); } catch (e) {}
-  return 'Sent you 3 test emails (the invite and both reminders) for ' + niceDate(d) + '.';
+  try { SpreadsheetApp.getActive().toast('Sent you ' + kinds.length + ' test emails.'); } catch (e) {}
+  return 'Sent you ' + kinds.length + ' test email' + (kinds.length === 1 ? '' : 's') + ' for ' + niceDate(d) + '.';
 }
 
 /* ---------- scorekeeper (a stand-in keeps score when Yasser can't be there) ---------- */
@@ -401,7 +445,8 @@ function doPost(e) {
       approve(key(), dd, String(b.scope));
     }
     var st = dayState(dd), at = function (v) { return !v ? '' : v instanceof Date ? Utilities.formatDate(v, TZ, "EEE h:mm a") : String(v).replace(/^'/, ''); };
-    return json({ ok: true, date: dd, approved: st.approved, asked: !!st.asked, invite: at(st.invite), rem1: at(st.rem1), rem2: at(st.rem2), summary: at(st.summary), testMode: testMode(),
+    return json({ ok: true, date: dd, approved: st.approved, asked: !!st.asked, invite: at(st.invite), rem1: at(st.rem1), rem2: at(st.rem2), summary: at(st.summary), follow: at(st.follow), testMode: testMode(),
+      plan: { first: slotText(dd, schedule().invite), firstDue: dueAt(dd, schedule().invite) <= nowNY().stamp, after: followUps(dd).map(function (x) { return x.text; }) },
       hours: { invite: hourText(setting('Invite at (hour)')), rem1: hourText(setting('First reminder at (hour)')), rem2: hourText(setting('Second reminder and summary at (hour)')) } });
   }
   if (b.api !== 'sync') return json({ ok: false, error: 'Unknown request' });
@@ -420,6 +465,8 @@ function doPost(e) {
     if (rows.length) sh.getRange(2, 1, rows.length, 5).setValues(rows);
     var ds = sheet('Days'), have = gameDates();
     (b.dates || []).filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d) && have.indexOf(d) < 0; }).forEach(function (d) { ds.appendRow(["'" + d, '', '', '', '', '', '']); });
+    /* days that were skipped or changed in the app come off the list, unless their first email already went out */
+    if ((b.dates || []).length) { var dv = ds.getDataRange().getValues(), td = nowNY().date; for (var q = dv.length - 1; q >= 1; q--) { var dq = cellISO(dv[q][0]); if (dq > td && b.dates.indexOf(dq) < 0 && !dv[q][3]) ds.deleteRow(q + 1); } }
     if (b.avail && typeof b.avail === 'object') {
       var ms = sheet('Marked') || (function () { var x = SpreadsheetApp.getActive().insertSheet('Marked'); x.appendRow(TABS.Marked[0]); return x; })();
       var keep = ms.getDataRange().getValues().slice(1).filter(function (r) { return r[0] !== '' && !(cellISO(r[0]) in b.avail); });
@@ -436,10 +483,19 @@ function doPost(e) {
     }
     if (b.url && URL_RE.test(String(b.url))) { setSetting('Web app URL', String(b.url)); refreshConnectionCode(); }
     if (b.courts) setSetting('Courts', +b.courts);
-    if (b.mail && typeof b.mail === 'object') { setSetting('Send invites', b.mail.inv ? 'TRUE' : 'FALSE'); setSetting('Send reminders', b.mail.rem ? 'TRUE' : 'FALSE'); setSetting('Send summary to me', b.mail.sum ? 'TRUE' : 'FALSE'); }
+    if (b.mail && b.mail.v === 2) {
+      var hr = function (x, z) { x = Math.round(+x); return x >= 5 && x <= 21 ? x : z; }, dy = function (x, z) { x = Math.round(+x); return x >= 1 && x <= 6 ? x : z; }, on = function (x) { return x && x.on ? 'TRUE' : 'FALSE'; };
+      var mi = b.mail.first || {}, mf = b.mail.follow || {}, m1 = b.mail.rem1 || {}, m2 = b.mail.rem2 || {};
+      setSetting('Send invites', on(mi)); setSetting('First email: days before', dy(mi.days, 1)); setSetting('Invite at (hour)', hr(mi.hour, 10));
+      setSetting('Ask me to approve at (hour)', Math.max(6, hr(mi.hour, 10) - 2));
+      setSetting('Send follow-up', on(mf)); setSetting('Follow-up: days before', dy(mf.days, 1)); setSetting('Follow-up at (hour)', hr(mf.hour, 10));
+      setSetting('Send reminders', 'TRUE');
+      setSetting('Send first reminder', on(m1)); setSetting('First reminder: days before', dy(m1.days, 1)); setSetting('First reminder at (hour)', hr(m1.hour, 15));
+      setSetting('Send last reminder', on(m2)); setSetting('Last reminder: days before', dy(m2.days, 1)); setSetting('Second reminder and summary at (hour)', hr(m2.hour, 18));
+    } else if (b.mail && typeof b.mail === 'object') { setSetting('Send invites', b.mail.inv ? 'TRUE' : 'FALSE'); setSetting('Send reminders', b.mail.rem ? 'TRUE' : 'FALSE'); }
     if (b.startTime) setSetting('Start time', "'" + String(b.startTime));
     var noEmail = rows.filter(function (r) { return !r[1]; }).map(function (r) { return r[0]; });
-    return json({ ok: true, players: rows.length, noEmail: noEmail, dates: gameDates().length, testMode: testMode() });
+    return json({ ok: true, players: rows.length, noEmail: noEmail, dates: gameDates().length, testMode: testMode(), plan: 2 });
   } finally { lock.releaseLock(); }
 }
 
@@ -456,12 +512,12 @@ function page(inner) {
 }
 function dayView(d) {
   var s = dayState(d), ev = String(setting('Event name')); if (!s) return '<div class="card"><p>That game day is not on the list.</p></div>';
-  var t = tally(d), status = s.approved === 'all' ? 'Approved: invite and both reminders' : s.approved === 'invite' ? 'Approved: invite only' : s.approved === 'skip' ? 'Skipped: no emails this week' : 'Not approved yet. Nothing has been sent.';
+  var t = tally(d), status = s.approved === 'all' ? 'Approved: first email and reminders' : s.approved === 'invite' ? 'Approved: first email only' : s.approved === 'skip' ? 'Skipped: no emails this week' : 'Not approved yet. Nothing has been sent.';
   var at = function (v) { return v instanceof Date ? Utilities.formatDate(v, TZ, "EEE MMM d 'at' h:mm a") : String(v).replace(/^'/, ''); };
-  var sent = [s.invite ? 'Invite sent ' + at(s.invite) : '', s.rem1 ? 'Reminder 1 sent ' + at(s.rem1) : '', s.rem2 ? 'Reminder 2 sent ' + at(s.rem2) : ''].filter(Boolean).join('<br>');
+  var sent = [s.invite ? 'Invite sent ' + at(s.invite) : '', s.follow ? 'Follow-up sent ' + at(s.follow) : '', s.rem1 ? 'Reminder 1 sent ' + at(s.rem1) : '', s.rem2 ? 'Reminder 2 sent ' + at(s.rem2) : ''].filter(Boolean).join('<br>');
   if (s.invite && s.approved === 'invite') sent += '<br>The buttons go away once the invite is out.';
-  var btns = (!s.invite && s.approved !== 'skip') ? '<div class="btns"><button class="pri" onclick="go(\'' + d + '\',\'all\')">Approve: invite at ' + hourText(setting('Invite at (hour)')) + ' + reminders at ' + hourText(setting('First reminder at (hour)')) + ' and ' + hourText(setting('Second reminder and summary at (hour)')) + '</button>' +
-    '<button class="sec" onclick="go(\'' + d + '\',\'invite\')">Invite only, no reminders</button><button class="sec" onclick="go(\'' + d + '\',\'skip\')">Skip this week (send nothing)</button></div>' : '';
+  var btns = (!s.invite && s.approved !== 'skip') ? '<div class="btns"><button class="pri" onclick="go(\'' + d + '\',\'all\')">Approve: first email ' + esc(dueAt(d, schedule().invite) > nowNY().stamp ? slotText(d, schedule().invite) : 'now') + (followUps(d).length ? ', then ' + esc(andList(followUps(d).map(function (x) { return x.text; }))) : '') + '</button>' +
+    '<button class="sec" onclick="go(\'' + d + '\',\'invite\')">First email only, no reminders</button><button class="sec" onclick="go(\'' + d + '\',\'skip\')">Skip this week (send nothing)</button></div>' : '';
   return '<div class="card"><h1>' + esc(ev) + '</h1><p>' + esc(niceDate(d)) + ' · ' + esc(startTime()) + '</p>' +
     (testMode() ? '<p class="warn">Test mode is on: all emails go to you, not the players.</p>' : '') + '<p><b>' + status + '</b></p>' + (sent ? '<p style="font-size:14px;color:#5C6378">' + sent + '</p>' : '') + btns + '<p id="msg"></p></div>' +
     '<div class="card"><h2>Replies</h2>' + summaryHTML(d) + '</div>';
@@ -472,5 +528,5 @@ function homeView() {
   return '<div class="card"><h1>' + esc(setting('Event name')) + '</h1>' + (testMode() ? '<p class="warn">Test mode is on: all emails go to you, not the players.</p>' : '') +
     '<p>' + activePlayers().length + ' players with email · ' + gameDates().length + ' game days</p></div>' +
     '<div class="card"><h2>Coming up</h2>' + (rows || '<p>No game days yet. Send them from the app.</p>') + '</div>' +
-    '<div class="card"><h2>Try it</h2><p>Sends you the invite and both reminders for the next game day. Nobody else gets anything.</p><button class="pri" onclick="test()">Send me a test now</button><p id="msg"></p></div>';
+    '<div class="card"><h2>Try it</h2><p>Sends you every email for the next game day. Nobody else gets anything.</p><button class="pri" onclick="test()">Send me a test now</button><p id="msg"></p></div>';
 }
