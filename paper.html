@@ -679,7 +679,7 @@ html.flow .pdial{background:#FFFFFF;border:2px solid #E2D9A8;box-shadow:0 2px 3p
 html.flow .pdial .r1{background:conic-gradient(from -40deg,#F4DC6E 0 30%,#B5C8AC 30% 58%,#EFE8C8 58% 100%)}
 html.flow .pdial .r2{background:#456541;box-shadow:inset 0 3px 10px rgba(0,0,0,.25);color:#F4DC6E;font-family:Nunito,system-ui,sans-serif;font-weight:900;font-size:32px;letter-spacing:0}
 html.flow .pdial .orb::after{background:radial-gradient(circle at 35% 30%,#FFF9D6,#F4DC6E 55%,#CDB444);box-shadow:0 3px 6px rgba(38,53,36,.35)}
-html.flow .pword{font-family:Nunito,system-ui,sans-serif;color:#263524;letter-spacing:-.02em}
+html.flow .pword{font-family:"Dancing Script",cursive;font-weight:700;font-size:48px;color:#91833E;letter-spacing:0}
 html.flow .pballs .sh{background:radial-gradient(closest-side,rgba(38,53,36,.30),rgba(38,53,36,0))}
 html.flow .ptag{color:#536150;font-family:Nunito,system-ui,sans-serif;font-weight:700}
 html.flow .sp-tap{color:#536150;font-family:Nunito,system-ui,sans-serif;font-weight:800;opacity:1}
@@ -1101,7 +1101,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.21-17';
+const APP_VERSION='2026.12.21-18';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
