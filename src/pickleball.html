@@ -887,7 +887,7 @@ html.flow #view .gnum[disabled]{opacity:.35;pointer-events:none}
 .gsr{animation:kgsr .35s ease-out}.gsl{animation:kgsl .35s ease-out}
 /* standings */
 .gseg2,.gseg3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:5px;background:var(--gst);border-radius:999px}
-.gseg3{border-radius:16px;gap:5px;padding:4px}
+.gseg3{border-radius:16px;gap:5px;padding:4px}.gseg3.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 html.flow #view .gseg2 button,html.flow #view .gseg3 button{height:42px;border-radius:999px;font-size:16px;font-weight:900;color:var(--gmu)}
 html.flow #view .gseg3 button{height:44px;border-radius:12px;font-size:15px}
 html.flow #view .gseg2 button[aria-pressed="true"],html.flow #view .gseg3 button[aria-pressed="true"]{background:#fff;color:var(--gin);box-shadow:0 1px 2px rgba(38,53,36,.08),0 3px 8px rgba(38,53,36,.12)}
@@ -1163,7 +1163,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.22-8';
+const APP_VERSION='2026.12.22-9';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1301,6 +1301,8 @@ const IC={
 /* ---------- pieces ---------- */
 const TARGETS=[7,9,11,15,21];
 const targetOf=R=>(R&&+R.to)||11;
+/* how a session is scored: played to 7, 11 or 15, win by 2, and whether time can end a game. Kept with the session; older sessions fall back to the app-wide choice */
+const playTo=()=>+season().to||11, playWb=()=>{ const v=season().wb2; return v==null?!!cfg.wb2:!!v; }, playEnd=()=>season().gameEnd||cfg.gameEnd||'cap', newTo=()=>season().to?{to:+season().to}:{};
 const maxOf=R=>targetOf(R)+(R&&R.wb2?10:0);
 function toRowHTML(ri,R,editable){
   const to=targetOf(R), wb=!!(R&&R.wb2);
@@ -1618,7 +1620,7 @@ function gDraft(R,g){ const T=targetOf(R);
 function gScore(s,i,R){
   const ci=ui.fsc, g=R.games[ci], n=R.games.length, T=targetOf(R), key=sel+':'+i+':'+ci;
   ui.fdr=ui.fdr||{}; const D=ui.fdr[key]||(ui.fdr[key]=gDraft(R,g));
-  const nm=k=>g[k].map(x=>esc(fFirst(x,s.players))).join(' &amp; '), tie=D.w==='tie', cap=(cfg.gameEnd||'cap')==='cap';
+  const nm=k=>g[k].map(x=>esc(fFirst(x,s.players))).join(' &amp; '), tie=D.w==='tie', cap=playEnd()==='cap';
   /* ball tabs */
   const W=Math.min(window.innerWidth||390,560)-40, MID=W/2, SEL=68, OTH=36, GAP=12;
   let strip=''; for(let k=0;k<n;k++){ const d=Math.abs(k-ci), on=k===ci, sz=on?SEL:OTH, step=k===ci?0:(k>ci?1:-1)*(SEL/2+GAP+OTH/2+(d-1)*(OTH+GAP)), x=MID+step-sz/2, no=courtNo(s,k);
@@ -1630,11 +1632,11 @@ function gScore(s,i,R){
     const sr=k==='a'?'S':'R', srL=k==='a'?'serving':'receiving';
     return `<button type="button" class="gteam${on?' on':''}${tie?' neu':''}${off?' off':''}" data-fw="${k}" aria-pressed="${on}" aria-label="${nm(k).replace(/&amp;/g,'and')}, ${srL}"><span class="gsrv" aria-hidden="true">${sr}</span><span>${g[k].map(x=>`<span class="gpn">${esc(fFirst(x,s.players))}</span>`).join(' <span class="gpa">&amp;</span> ')}</span>${badge}</button>`; };
   /* dial */
-  const labels=[0,1,2,3,4,5,6,7,8,9,10]; if(cap) labels.push('Tie');
-  const wb=!!(R.wb2||cfg.wb2);
-  const nums=labels.map((v,j)=>{ const a=(j/12)*Math.PI*2-Math.PI/2, x=Math.round(Math.cos(a)*128), y=Math.round(Math.sin(a)*128), isT=v==='Tie';
+  const labels=Array.from({length:T},(_,v)=>v), slots=T+1, nsz=Math.min(52,Math.floor(804/slots)-6); if(cap) labels.push('Tie');
+  const wb=!!(R.wb2||playWb());
+  const nums=labels.map((v,j)=>{ const a=(j/slots)*Math.PI*2-Math.PI/2, x=Math.round(Math.cos(a)*128), y=Math.round(Math.sin(a)*128), isT=v==='Tie';
     const live= isT || (!!D.w && (tie || v<(D.ws>T?T:D.ws) || (wb&&v===T-1))), on= isT?tie:D.l===v;
-    return `<button type="button" class="gnum${isT?' t':''}${on?' on':''}${tie&&!isT?' neu':''}${D.w&&!isT?' pop':''}" ${isT?'data-fw="tie"':`data-fls="${v}"`} aria-label="${isT?'Tie game, time ran out':(tie?'Both teams scored ':'Losing team scored ')+v}" style="left:${x}px;top:${y}px;animation-delay:${(j*.03).toFixed(2)}s"${live?'':' disabled'}>${v}</button>`; }).join('');
+    return `<button type="button" class="gnum${isT?' t':''}${on?' on':''}${tie&&!isT?' neu':''}${D.w&&!isT?' pop':''}" ${isT?'data-fw="tie"':`data-fls="${v}"`} aria-label="${isT?'Tie game, time ran out':(tie?'Both teams scored ':'Losing team scored ')+v}" style="left:${x}px;top:${y}px;${nsz<52?`width:${nsz}px;height:${nsz}px;margin:${-nsz/2}px 0 0 ${-nsz/2}px;font-size:${isT?12.5:Math.round(nsz*.43)}px;`:''}animation-delay:${(j*.03).toFixed(2)}s"${live?'':' disabled'}>${v}</button>`; }).join('');
   const ready=D.w&&D.l!=null, lose=D.w==='a'?'b':'a';
   let big=D.w?'Score?':'Who won?', small='', bigOn=false;
   if(ready){ bigOn=true; big=tie?`${D.l}–${D.l}`:`${D.ws}–${D.l}`; }
@@ -1697,10 +1699,13 @@ function viewFlowSetup(){
   const has=fHas(), S=season(), W=ui.nw; let st=ui.stab||(has?'session':'newS'); if(W) st='newS'; ui.stab=st;
   const strip=GTABS.map(([k,l])=>k==='-'?'<i class="gsep" aria-hidden="true"></i>':`<button type="button" role="tab" class="gst${k===st?' on':''}" data-stab="${k}" aria-selected="${k===st}"><i aria-hidden="true"></i>${gsvg(GP[k==='mail'?'mail':k==='newS'?'newS':k],26,2.2)}<span>${l}</span></button>`).join('');
   const dayLine=daysOf(S).map(k=>GDAYN[k]).join(', ');
-  const T={session:['Session','Names, and which one is showing'],weeks:['Weeks',`${dayLine} · ${clock(0)}`],courts:['Courts','How many we play on'],times:['Round times','For this session'],mail:['Emails','What goes out to players'],players:['Players','Registered for this session'],backup:['Backup','Keeps scores safe'],newS:['New session','Start the next one'],help:['Help','Rules and how it works']}[st];
+  const T={session:['Session','Name and scoring'],weeks:['Weeks',`${dayLine} · ${clock(0)}`],courts:['Courts','How many we play on'],times:['Round times','For this session'],mail:['Emails','What goes out to players'],players:['Players','Registered for this session'],backup:['Backup','Keeps scores safe'],newS:['New session','Start the next one'],help:['Help','Rules and how it works']}[st];
   let title=T[0], sub=T[1], body='';
   if(st==='session'){ const L=seasonsSorted().slice().reverse(), rng=x=>`${esc(gD(x.startDate))} – ${esc(gD(seasonEnd(x)))}`;
     body=`<label class="glbl" for="seasonName">Name of the session showing</label><input class="gfield big" id="seasonName" type="text" autocomplete="off" value="${esc(S.name)}">
+      <div class="gcard gtbox"><small>Play to</small><div class="gseg3 three">${[7,11,15].map(v=>`<button type="button" data-gto="${v}" aria-pressed="${playTo()===v}">${v}</button>`).join('')}</div></div>
+      <div class="gcard gtbox"><small>A game ends at</small><div class="gseg3"><button type="button" data-gfmt="to11" aria-pressed="${playEnd()!=='cap'}">${playTo()} points</button><button type="button" data-gfmt="cap" aria-pressed="${playEnd()==='cap'}">${playTo()} or time</button></div></div>
+      ${gSwitch('data-gwb="1"',playWb(),'Win by 2',`Like ${playTo()+1}–${playTo()-1}`)}
       <p class="glbl">All sessions · tap one to show it</p><div class="gpeople">${L.map(x=>`<button type="button" class="gcard gperson gsess${x.id===S.id?' on':''}" data-gseason="${x.id}" aria-pressed="${x.id===S.id}"><span><b>${esc(x.name)}</b><small>${rng(x)}</small></span>${x.id===S.id?'<em class="gshow">Showing</em>':''}</button>`).join('')}</div><div class="gfill"></div>
       ${ui.gdel===S.id?`<div class="gnote gdask"><b>Delete ${esc(S.name)}?</b>${ui.gdelc?'<button type="button" class="gbtn red" data-act="gdelYes">Copy saved · Delete now</button>':`<button type="button" class="gbtn lemon" data-act="gdelCopy">Save a copy first</button><button type="button" class="gbtn redline" data-act="gdelYes">Delete without a copy</button>`}<button type="button" class="gbtn ghost" data-act="gdelNo">Keep it</button></div>`:`<button type="button" class="gbtn redline" data-act="gdel">Delete ${esc(S.name)}</button>`}`; }
   if(st==='weeks'){ const t=todayISO(), plan=seasonPlan(S), end=seasonEnd(S), dn=daysOf(S), f0=plan.length?plan[0].dates[0]:S.startDate; let curSet=false;
@@ -1715,11 +1720,9 @@ function viewFlowSetup(){
   if(st==='courts') body=`${gStep('data-fc="-1"','data-fc="1"',cfg.courts,cfg.courts===1?'court':'courts','One court less','One court more')}
       <div class="gminis">${Array.from({length:cfg.courts},(_,k)=>`<span class="gmini"><i></i><input class="gmb" type="text" inputmode="numeric" maxlength="4" data-cnum="${k}" value="${esc((cfg.courtNums||[])[k]||'')}" placeholder="${k+1}" aria-label="Number of court ${k+1}"></span>`).join('')}</div>
       <p class="gtip">Tap to change</p>`;
-  if(st==='times'){ const [h,m]=(cfg.startTime||'09:00').split(':').map(Number), len=x=>{ const H=Math.floor(x/60), M=x%60; return (H?H+' h':'')+(H&&M?' ':'')+(M?M+' min':''); }, fm=(cfg.gameEnd||'cap'), wb=!!cfg.wb2;
+  if(st==='times'){ const [h,m]=(cfg.startTime||'09:00').split(':').map(Number), len=x=>{ const H=Math.floor(x/60), M=x%60; return (H?H+' h':'')+(H&&M?' ':'')+(M?M+' min':''); };
     const box=(label,val,a1,a2,w)=>`<div class="gcard gtbox"><small>${label}</small><div>${`<button type="button" class="gsb" ${a1} aria-label="Less ${w}">&#8722;</button><b>${val}</b><button type="button" class="gsb" ${a2} aria-label="More ${w}">+</button>`}</div></div>`;
     body=`${box('First game',`${h%12||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`,'data-gst="-15"','data-gst="15"','start time')}${box('Play time',len(+cfg.session||0),'data-set="session" data-d="-15"','data-set="session" data-d="15"','play time')}${box('Each round',`${cfg.per} min`,'data-set="per" data-d="-1"','data-set="per" data-d="1"','round length')}
-      <div class="gcard gtbox"><small>A game ends at</small><div class="gseg3"><button type="button" data-gfmt="to11" aria-pressed="${fm==='to11'}">11 points</button><button type="button" data-gfmt="cap" aria-pressed="${fm==='cap'}">11 or time</button></div></div>
-      ${gSwitch('data-gwb="1"',wb,'Win by 2','Scores can go past 11, like 12–10')}
       <div class="gtotal"><b>About ${totalRounds()} rounds</b><small>Done by ${esc(clock(totalRounds()))}</small></div>`; }
   if(st==='mail'){ const M=gMail(), con=!!(cfg.invite&&cfg.invite.code), dirty=JSON.stringify(M)!==(cfg.mailSent||JSON.stringify({inv:1,rem:1,sum:1}));
     body=`${gSwitch('',true,'Ask me first','You approve at 8 AM · always on',1)}${gSwitch('data-gmail="inv"',!!M.inv,'Invite','10 AM the day before')}${gSwitch('data-gmail="rem"',!!M.rem,'Reminders','3 PM and 6 PM')}${gSwitch('data-gmail="sum"',!!M.sum,'Summary to me','Who’s coming, 6 PM')}
@@ -1887,8 +1890,11 @@ function flowClick(d,t){
   if(d.nww){ const W=ui.nw; W.weeks=Math.max(1,Math.min(20,W.weeks+(+d.nww))); render(); return true; }
   if(d.nwrm!=null){ ui.nw.players.splice(+d.nwrm,1); render(); return true; }
   if(d.gst){ const [h,m]=(cfg.startTime||'09:00').split(':').map(Number), x=Math.max(300,Math.min(720,h*60+m+(+d.gst))); cfg.startTime=String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0'); saveCfg(); render(); return true; }
-  if(d.gfmt){ cfg.gameEnd=d.gfmt; saveCfg(); render(); return true; }
-  if(d.gwb){ cfg.wb2=!cfg.wb2; saveCfg(); render(); return true; }
+  if(d.gfmt){ season().gameEnd=d.gfmt; saveCfg(); render(); return true; }
+  if(d.gto){ const S=season(), v=+d.gto; if(playTo()===v) return true; S.to=v; ui.fdr={}; let kept=false;
+    daysIn(S).forEach(x=>{ if(!x.date||x.date<todayISO()) return; (x.rounds||[]).forEach(R=>{ if(R.done||R.games.some(scored)) kept=kept||!R.done; else R.to=v; }); });   /* rounds with scores keep the score they were played to */
+    saveCfg(); saveLocal(); render(); toast(`Games go to ${v}${kept?', from the next round':''}`); return true; }
+  if(d.gwb){ season().wb2=!playWb(); saveCfg(); render(); return true; }
   if(d.gmail){ const M=gMail(); M[d.gmail]=M[d.gmail]?0:1; cfg.mail=M; saveCfg(); render(); return true; }
   if(d.gh!=null){ ui.hv={s:d.ghs,d:d.gh}; ui.sub='hview'; ui.podIn=true; render(); window.scrollTo(0,0); return true; }
   if(d.grm){ gRoundMenu(t); return true; }
@@ -1940,18 +1946,18 @@ function flowClick(d,t){
       toast(added?`${added} player${added>1?'s':''} added`:'Already registered'); const f=$('#frN'); if(f) f.focus(); return true; }
     case 'nwStart': { const W=ui.nw; if(!W||!W.date) return true; const S={id:newId(),name:W.name||'Session '+(cfg.seasons.length+1),startDate:W.date,weeks:W.weeks,days:(W.days.length?W.days:[dowOf(W.date)]).slice().sort(),skip:[],regulars:[]};
       const ids=W.players.map(x=>{ const id=idFor(x.name); if(x.email) setEmail(id,x.email); return id; });
-      if(!fHas()&&cfg.seasons.length===1&&!Object.values(sessions).length){ Object.assign(cfg.seasons[0],S,{id:cfg.seasons[0].id}); S.id=cfg.seasons[0].id; } else cfg.seasons.push(S);
+      if(!fHas()&&cfg.seasons.length===1&&!Object.values(sessions).length){ Object.assign(cfg.seasons[0],S,{id:cfg.seasons[0].id}); S.id=cfg.seasons[0].id; } else { const o=season(); ['to','wb2','gameEnd'].forEach(k=>{ if(o[k]!=null) S[k]=o[k]; }); cfg.seasons.push(S); }
       setRegulars(cfg.seasons.find(x=>x.id===S.id),ids); cfg.onboarded=true; ui.pick={}; ui.pickSubs={}; ui.pickFor={}; ui.season=null; sel=null; userPicked=false; ui.nw=null; ui.stab='weeks'; saveCfg();
       if(cfg.invite&&cfg.invite.code) syncInvites(true); ui.tab='home'; render(); window.scrollTo(0,0); toast(`${S.name} is ready.`); return true; }
   }
   if(ui.fsc==null||ui.tab!=='today') return false;
   const s=sess(), i=ui.round==null?firstOpen(s):ui.round, R=s.rounds[i]; if(!R) return false;
   const g=R.games[ui.fsc], T=targetOf(R), D=ui.fdr[sel+':'+i+':'+ui.fsc]; if(!g||!D) return false;
-  const wb=!!(R.wb2||cfg.wb2);
+  const wb=!!(R.wb2||playWb());
   if(d.fw&&D.w===d.fw){   /* the picked team (or Tie) again: start this court over */
     if(scored(g)){ snap(); g.sa=null; g.sb=null; g.tie=false; saveSession(); } delete ui.fdr[sel+':'+i+':'+ui.fsc]; render(); return true; }
   if(d.fw){ { const flip=D.w&&D.w!=='tie'&&d.fw!=='tie'; D.saved=false; if(!flip){ D.l=null; if(d.fw!=='tie'&&(!D.ch||D.ws>T)) D.ws=T; } D.w=d.fw; } return gSave(); }
-  if(d.fws){ const nv=D.ws+(+d.fws), hi=wb?T+10:T; if(nv<1||nv>hi){ if(nv>hi) toast('Turn on Win by 2 in Setup › Times to go past '+T+'.'); return true; }
+  if(d.fws){ const nv=D.ws+(+d.fws), hi=wb?T+10:T; if(nv<1||nv>hi){ if(nv>hi) toast('Turn on Win by 2 in Setup › Session to go past '+T+'.'); return true; }
     D.ws=nv; D.ch=true; D.saved=false; if(nv>T) D.l=nv-2; else if(D.l!=null&&D.l>=nv) D.l=null; return gSave(); }
   if(d.fls!=null){ const v=+d.fls; D.saved=false; D.l=v; if(D.w!=='tie'){ if(wb&&v>=T-1){ D.ws=v+2; } else if(D.ws>T) D.ws=T; } return gSave(); }
   return false;
@@ -2641,7 +2647,7 @@ function keeperSetup0(d,who){
   const rounds= x&&(x.rounds||[]).length ? x.rounds.map(R=>({games:R.games.map(g=>({a:g.a,b:g.b})),sits:R.sits||[],to:targetOf(R),wb2:!!R.wb2})) : null;
   const total= rounds?rounds.length:Math.max(1,totalRounds()+((x&&x.extra)||0));
   return {v:1,keeper:who?nameOf(who):'',players:players.map(id=>({id,name:shortName(id),sub:!!subs[id]&&!regs.includes(id)})),here,rounds,total,
-    courts:+cfg.courts||2,courtNums:Array.from({length:+cfg.courts||2},(_,c)=>courtNo(x,c)),to:11,times:Array.from({length:total},(_,i)=>clock(i)),prior:[...priorPairs(d)]};
+    courts:+cfg.courts||2,courtNums:Array.from({length:+cfg.courts||2},(_,c)=>courtNo(x,c)),to:playTo(),times:Array.from({length:total},(_,i)=>clock(i)),prior:[...priorPairs(d)]};
 }
 function keeperErr(j){ return j&&j.error==='Unknown request' ? 'Your Google Sheet script needs the new version first.' : (j&&j.error)||'The Sheet didn’t accept that.'; }
 async function keeperMake(d,fresh){
@@ -3301,7 +3307,7 @@ function addRound(){
   if(ids.length<4){ toast('Need at least 4 players for another round.'); return; }
   snap();
   const r=schedule(s.rounds.map(toEng),N,N+1,ids,cfg.courts,250,priorPairs(sel))[0];
-  s.rounds.push({games:r.games.map(g=>({a:g[0],b:g[1],sa:null,sb:null})),sits:r.sits,done:false});
+  s.rounds.push({games:r.games.map(g=>({a:g[0],b:g[1],sa:null,sb:null})),sits:r.sits,done:false,...newTo()});
   s.extra=(s.extra||0)+1; ui.round=N; ui.slide='left'; saveSession(); render(); centerRail(); toast(`Round ${N+1} added.`,true);
 }
 function rmRound(){
@@ -3311,7 +3317,7 @@ function rmRound(){
 }
 function rebuild(){
   const s=sess(), f=lockedCount(s), keep=s.rounds.slice(0,f), total=Math.max(1,totalRounds()+(s.extra||0),f), ids=hereIds(s);
-  const tail= ids.length>=4 ? schedule(keep.map(toEng),f,total,ids,cfg.courts,350,priorPairs(sel)).map(r=>({games:r.games.map(g=>({a:g[0],b:g[1],sa:null,sb:null})),sits:r.sits,done:false})) : [];
+  const tail= ids.length>=4 ? schedule(keep.map(toEng),f,total,ids,cfg.courts,350,priorPairs(sel)).map(r=>({games:r.games.map(g=>({a:g[0],b:g[1],sa:null,sb:null})),sits:r.sits,done:false,...newTo()})) : [];
   for(let i=0;i<f;i++) keep[i].done=keep[i].done||keep[i].games.every(scored);
   s.rounds=keep.concat(tail); ui.open=null; saveSession(); render();
   return {f,total};
