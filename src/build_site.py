@@ -39,7 +39,7 @@ def flowify(s):
     s=paperify(s)
     s=s.replace(FONTS_PAPER,'https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Dancing+Script:wght@700&family=Outfit:wght@400;500;600;700;800;900&display=swap',1)
     return s.replace("document.documentElement.classList.add('paper');</script>","document.documentElement.classList.add('paper');window.__FLOW=1;document.documentElement.classList.add('flow');</script>",1)
-open(os.path.join(OUT,'flow.html'),'w',encoding='utf-8').write(site(flowify(src),'D&amp;D Flow','#FAF7EB'))
+open(os.path.join(OUT,'flow.html'),'w',encoding='utf-8').write(site(flowify(src),'Dink &amp; Drive','#FAF7EB').replace('href="apple-touch-icon.png"','href="flow-touch-icon.png"',1).replace('href="manifest.webmanifest"','href="flow.webmanifest"',1))
 # Scorekeeper page: src/keeper.html with the app's own pairing engine copied in, so stand-ins get the same fair rounds.
 eng=src[src.index('/*ENGINE*/'):src.index('/*END*/')]
 kp=open(os.path.join(HERE,'keeper.html'),encoding='utf-8').read()

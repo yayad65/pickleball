@@ -1,0 +1,1 @@
+{"name": "Dink & Drive", "short_name": "Dink & Drive", "id": "flow.html", "start_url": "flow.html", "scope": "./", "display": "standalone", "background_color": "#FAF7EB", "theme_color": "#FAF7EB", "icons": [{"src": "flow-touch-icon.png", "sizes": "180x180", "type": "image/png"}, {"src": "flow-icon-512.png", "sizes": "512x512", "type": "image/png"}]}
