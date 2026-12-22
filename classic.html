@@ -1061,7 +1061,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.21-6';
+const APP_VERSION='2026.12.21-7';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1530,7 +1530,7 @@ function viewFlowSetup(){
   if(st==='courts'){ const s=sess(), here=s.rounds.length?hereIds(s).length:pickSet().length+pickSubs().length, use=Math.min(cfg.courts,Math.floor(here/4)), mw=cfg.courts>8?34:42;
     body=`${gStep('data-fc="-1"','data-fc="1"',cfg.courts,cfg.courts===1?'court':'courts','One court less','One court more')}
       <div class="gminis">${Array.from({length:cfg.courts},(_,k)=>`<span class="gmini${k>=use&&here>=4?' fade':''}" style="width:${mw}px;height:${Math.round(mw*1.6)}px"><i></i><input class="gmb" type="text" inputmode="numeric" maxlength="4" data-cnum="${k}" value="${esc((cfg.courtNums||[])[k]||'')}" placeholder="${k+1}" aria-label="Number of court ${k+1}" style="width:${Math.round(mw*.8)}px;height:${Math.round(mw*.8)}px"></span>`).join('')}</div>
-      <p class="gtip">Tap a ball to type that court’s real number. Rounds show these numbers.</p>
+      <p class="gtip">Tap a ball to type that court’s real number. Today’s and later rounds show these numbers; past days keep theirs.</p>
       ${here>=4?`<div class="gnote">${here} here today, so ${use} ${use===1?'court plays':'courts play'}${here-use*4>0?` and ${here-use*4} sit out each round.`:'.'}${cfg.courts>use?' Faded courts stay empty.':''}</div>`:''}`; }
   if(st==='times'){ const [h,m]=(cfg.startTime||'09:00').split(':').map(Number), len=x=>{ const H=Math.floor(x/60), M=x%60; return (H?H+' h':'')+(H&&M?' ':'')+(M?M+' min':''); }, fm=(cfg.gameEnd||'cap'), wb=!!cfg.wb2;
     const box=(label,val,a1,a2,w)=>`<div class="gcard gtbox"><small>${label}</small><div>${`<button type="button" class="gsb" ${a1} aria-label="Less ${w}">&#8722;</button><b>${val}</b><button type="button" class="gsb" ${a2} aria-label="More ${w}">+</button>`}</div></div>`;
@@ -3245,7 +3245,8 @@ document.addEventListener('change',e=>{
   if(t.id==='startDate'){ if(!t.value) return; season().startDate=t.value; userPicked=false; sel=null; saveCfg(); render(); return; }
   if(t.id==='seasonName'){ const v=t.value.trim(); if(!v){ render(); return; } season().name=v; saveCfg(); render(); return; }
   if(t.dataset&&t.dataset.cnum!=null){ const old=(cfg.courtNums||[]).slice();
-    Object.values(sessions).forEach(x=>{ if(!x.courtNums&&(x.rounds||[]).some(r=>r.games.some(g=>g.sa!=null||g.sb!=null))){ x.courtNums=old.slice(); queueWrite('sessions/'+x.date,x); } });
+    if(FLOW){ const t0=todayISO(); Object.values(sessions).forEach(x=>{ if(x.date>=t0){ if(x.courtNums){ delete x.courtNums; queueWrite('sessions/'+x.date,x); } } else if(!x.courtNums&&(x.rounds||[]).some(r=>r.games.some(g=>g.sa!=null||g.sb!=null))){ x.courtNums=old.slice(); queueWrite('sessions/'+x.date,x); } }); }
+    else Object.values(sessions).forEach(x=>{ if(!x.courtNums&&(x.rounds||[]).some(r=>r.games.some(g=>g.sa!=null||g.sb!=null))){ x.courtNums=old.slice(); queueWrite('sessions/'+x.date,x); } });
     cfg.courtNums=old; cfg.courtNums[+t.dataset.cnum]=t.value.replace(/[^0-9A-Za-z-]/g,'').slice(0,4); saveCfg(); render(); return; }
   if(t.id==='start'){ cfg.startTime=t.value||'09:00'; saveCfg(); render(); return; }
   if(t.id==='rpTitle'||t.id==='rpSub'||t.id==='rpBy'){ cfg.report=cfg.report||{}; cfg.report[{rpTitle:'title',rpSub:'sub',rpBy:'by'}[t.id]]=t.value.trim(); saveCfg(); render(); return; }
