@@ -15,7 +15,7 @@
 <script>window.__THEME='paper';document.documentElement.classList.add('paper');window.__FLOW=1;document.documentElement.classList.add('flow');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Dancing+Script:wght@700&family=Outfit:wght@400;500;600;700;800;900&display=swap">
 <style>
 /* Layout: phone-first single column; sticky header with week switcher, one view at a time, fixed five-tab bar at the bottom. Ocean blue + red highlight. Single light theme on purpose, for outdoor readability. */
 :root{
@@ -699,10 +699,16 @@ html.flow #view h1,html.flow #view h2,html.flow #view p{margin:0}
 .gfill{flex:1}
 /* home */
 .ghome{flex:1;display:flex;flex-direction:column}
-.gbrand{text-align:center;font-size:15px;font-weight:800;color:var(--gmu);letter-spacing:.3px}
+.gbrand svg{display:block;width:320px;max-width:100%;height:auto;margin:0 auto;overflow:visible}
+.ghname{font-family:"Dancing Script",cursive;font-weight:700;font-size:50px;fill:#263524;animation:ghfade .6s ease-out 1.05s backwards}
+.ghball{animation:ghdrop .8s cubic-bezier(.4,0,.6,1) calc(.1s + var(--i)*.13s) backwards}
+.ghsh{animation:ghfade .3s ease-out calc(.4s + var(--i)*.13s) backwards}
+@keyframes ghfade{from{opacity:0}}
+@keyframes ghdrop{0%{transform:translateY(-80px);opacity:0;animation-timing-function:ease-in}15%{opacity:1}50%{transform:none;animation-timing-function:ease-out}70%{transform:translateY(-12px);animation-timing-function:ease-in}88%{transform:none;animation-timing-function:ease-out}94%{transform:translateY(-3px)}100%{transform:none}}
+html.flow:has(#splash:not(.out)) .ghome *{animation-play-state:paused!important}   /* wait for the splash to turn away */
 html.flow.athome #view{padding-top:max(30px,env(safe-area-inset-top))}
-.gmid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}
-html.flow #view .ghc{position:relative;overflow:hidden;height:130px;flex:none;border:2px solid var(--hb);border-radius:26px;background:linear-gradient(160deg,#FFFFFF 0%,var(--hf) 100%);box-shadow:var(--gsh);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;padding:0 22px;text-align:left;animation:ghup .5s ease-out calc(var(--i)*.08s) backwards;transition:transform .15s ease}
+.gmid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding-top:clamp(12px,calc(100dvh - 770px),44px)}
+html.flow #view .ghc{position:relative;overflow:hidden;height:clamp(98px,calc((100dvh - 252px)/4),130px);flex:none;border:2px solid var(--hb);border-radius:26px;background:linear-gradient(160deg,#FFFFFF 0%,var(--hf) 100%);box-shadow:var(--gsh);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;padding:0 22px;text-align:left;animation:ghup .5s ease-out calc(var(--i)*.08s) backwards;transition:transform .15s ease}
 html.flow #view .ghc:active{transform:scale(.97)}
 .h-rounds{--hb:#EBDB8E;--hf:#FBF3C8;--hi:#76640E}.h-players{--hb:#C5D6BA;--hf:#E4ECDD;--hi:#3B5A37}.h-standings{--hb:#DED2AE;--hf:#F2ECD9;--hi:#5E5539}.h-setup{--hb:#C9D8BF;--hf:#E6EDE0;--hi:#456541}
 .ghc b{position:relative;font-size:34px;font-weight:900;line-height:1;letter-spacing:-.4px;color:var(--gin)}
@@ -714,7 +720,7 @@ html.flow #view .ghc.solid{border-color:#456541;background:linear-gradient(160de
 html.flow #view .ghc[disabled]{filter:grayscale(1);opacity:.38;pointer-events:none}
 @keyframes ghup{from{opacity:0;transform:translateY(16px)}}
 @keyframes ghsheen{0%{transform:translateX(-120%)}35%,100%{transform:translateX(260%)}}
-@media (prefers-reduced-motion:reduce){html.flow #view .ghc,.ghs{animation:none!important}html.flow #view .ghc:active{transform:none}}
+@media (prefers-reduced-motion:reduce){html.flow #view .ghc,.ghs,.ghball,.ghsh,.ghname{animation:none!important}html.flow #view .ghc:active{transform:none}}
 /* page header */
 .gtop{display:flex;align-items:center;gap:10px}
 html.flow #view .gback{width:44px;height:44px;flex:none;border-radius:50%;background:#fff;border:2px solid var(--gli);display:flex;align-items:center;justify-content:center}
@@ -921,6 +927,12 @@ html.flow #view .gdel{position:absolute;right:0;top:0;bottom:0;width:100px;paddi
 html.flow #view .gswipe.far .gdel{width:100%;padding-left:0}
 .gswipe.out .gsubr{background:#F4F0E2}.gswipe.out .gsubt b{color:#6E7A68}.gswipe.out .gsubt small{color:#8C9585}
 .grem{opacity:1}html.flow #view .grem{background:#F4F0E2}.grem b{color:#6E7A68}
+.gnames{margin-top:6px;max-height:232px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff;border:2px solid var(--glme);border-radius:16px;box-shadow:var(--gsh)}
+html.flow #view .gnames button{display:block;width:100%;min-height:46px;padding:0 14px;text-align:left;font-size:17px;font-weight:800;border-bottom:1px solid var(--gst)}
+html.flow #view .gnames button[hidden],.gnames[hidden]{display:none}
+.gforb{position:relative;flex:none;height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;background:var(--gpa);border:2px solid var(--gli);color:#6A5A10;font-size:15px;font-weight:900;white-space:nowrap}
+.gforb select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
+.gforb:focus-within{border-color:var(--ggr)}
 /* bottom menu: glass, the current page in a raised lemon bubble */
 html.flow .nav{background:rgba(176,201,160,.35);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:0;border-top:1px solid rgba(255,255,255,.6);border-radius:22px 22px 0 0;box-shadow:none}
 html.flow .nav-in{background:transparent;box-shadow:none;margin:0 auto;padding:14px 8px calc(18px + env(safe-area-inset-bottom));display:flex;align-items:flex-start;gap:0;max-width:560px;border:0}
@@ -1086,7 +1098,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.21-14';
+const APP_VERSION='2026.12.21-15';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1382,10 +1394,15 @@ const gSwitch=(attr,on,label,sub,locked)=>`<button type="button" role="switch" c
 const gMail=()=>Object.assign({inv:1,rem:1,sum:1},cfg.mail||{});
 
 /* ---- Home: four big buttons ---- */
+/* Home title: the splash's three balls drop in, then the name fades in under them */
+function gBrand(){ const C=[['#FFF9D6','#F4DC6E','#B39C2E'],['#B5C8AC','#456541','#263524'],['#FFFFFF','#FBF5D0','#CDB444']], H=[[-.45,-.1],[.05,-.1],[.55,-.1],[-.2,.38],[.32,.38],[-.18,-.55],[.34,-.55]], R=20, y=24;
+  return `<h1 class="gbrand"><svg viewBox="0 0 320 112" role="img" aria-label="Dink &amp; Drive"><defs>${C.map((c,i)=>`<radialGradient id="ghb${i}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${c[0]}"/><stop offset=".5" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>`).join('')}<radialGradient id="ghbs"><stop offset="0" stop-color="#263524" stop-opacity=".3"/><stop offset="1" stop-color="#263524" stop-opacity="0"/></radialGradient></defs>
+    ${C.map((c,i)=>{ const x=116+i*44; return `<ellipse class="ghsh" style="--i:${i}" cx="${x}" cy="${y+R+2}" rx="18" ry="4" fill="url(#ghbs)"/><g class="ghball" style="--i:${i}"><circle cx="${x}" cy="${y}" r="${R}" fill="url(#ghb${i})"/>${H.map(h=>`<circle cx="${x+h[0]*R}" cy="${y+h[1]*R}" r="2" fill="#263524" fill-opacity=".28"/>`).join('')}<ellipse cx="${x-7}" cy="${y-10}" rx="5.6" ry="3.4" fill="#fff" fill-opacity=".7"/></g>`; }).join('')}
+    <text class="ghname" x="160" y="97" text-anchor="middle">Dink &amp; Drive</text></svg></h1>`; }
 function viewHome(){   /* option C "Big words, faded icons"; greyed only before the very first session */
   const has=fHas(), S=season();
   const b=(t,label,sub,ic,on,i)=>`<button type="button" class="ghc h-${ic}${!has&&t==='setup'?' solid':''}" data-tab="${t}" style="--i:${i}"${on?'':' disabled'}><span class="ghi" aria-hidden="true">${gsvg(GP[ic],132,1.8)}</span>${on?'<span class="ghs" aria-hidden="true"></span>':''}<b>${label}</b><small>${sub}</small></button>`;
-  return `<div class="ghome"><p class="gbrand">Dink &amp; Drive</p><div class="gmid">
+  return `<div class="ghome">${gBrand()}<div class="gmid">
     ${b('today','Rounds','Who plays where, then tap in scores','rounds',has,0)}${b('players','Players','Tap who’s here today','players',has,1)}${b('standings','Standings','Who’s winning, today and all session','standings',has,2)}${b('setup','Setup',has?`Manage ${esc(S.name)}`:'Create and start a new session','setup',true,3)}</div></div>`;
 }
 
@@ -1394,6 +1411,26 @@ function gReply(id){ if(!(cfg.invite&&cfg.invite.code)||sel<todayISO()) return '
   const r=((ui.replies[sel]||{}).map||{})[nameOf(id)]; return yesSet(sel).includes(id)?'said':r==='in'?'in':r==='out'?'out':''; }
 /* a sub's row: swipe it left to show Delete (Delete is also reachable by keyboard) */
 const gSwipe=(id,delAttr,inner,out)=>`<div class="gswipe${out?' out':''}" data-sw="${id}"><button type="button" class="gdel" ${delAttr} aria-label="Delete ${esc(nameOf(id))}">Delete</button><div class="gcard gsubr">${inner}</div></div>`;
+/* everyone who has subbed before (not registered in this session, not already playing that day), for the name box */
+function gKnownSubs(){ const s=sess(), regs=regularsOf(season()), busy=s.rounds.length?hereIds(s):pickSubs().concat(pickSet()), ids=new Set();
+  Object.values(sessions).forEach(x=>Object.keys(x.subs||{}).forEach(id=>{ if(cfg.roster[id]&&x.subs[id]&&!regs.includes(id)&&!busy.includes(id)) ids.add(id); }));
+  return [...ids].sort(byName); }
+const gNameBox=id=>`<div class="gnamebox"><input class="gfield" id="${id}" type="text" autocomplete="off" placeholder="Sub’s name" aria-label="Sub’s name"><div class="gnames" hidden>${gKnownSubs().map(x=>`<button type="button" data-gname="${esc(nameOf(x))}">${esc(nameOf(x))}</button>`).join('')}</div></div>`;
+function gNames(inp,open){ const L=inp&&inp.parentNode.querySelector('.gnames'); if(!L) return; const q=inp.value.trim().toLowerCase(); let n=0;
+  L.querySelectorAll('button').forEach(b=>{ const t=b.dataset.gname.toLowerCase(), on=!q||t.split(' ').some(w=>w.startsWith(q))||t.startsWith(q); b.hidden=!on; if(on&&t!==q) n++; }); L.hidden=!open||!n; }
+/* registered players a sub can play for once the rounds are made: everyone except those already covered by a sub who is here */
+function gForOpts(s){ return regularsOf(season()).concat(s.players.filter(id=>!isSub(s,id))).filter((id,k,a)=>a.indexOf(id)===k&&!Object.entries(s.subs||{}).some(([k2,o])=>o===id&&!s.out.includes(k2))).sort(byName)
+  .map(id=>`<option value="${id}">${esc(nameOf(id))}${hereIds(s).includes(id)?'':' (out)'}</option>`).join(''); }
+const gForBtn=(s,id)=>`<label class="gforb"><span aria-hidden="true">Sub for ▾</span><select data-gsubin="${id}" aria-label="Who ${esc(nameOf(id))} is subbing for"><option value="" selected disabled>Sub for…</option>${gForOpts(s)}<option value="none">No one, an extra player</option></select></label>`;
+/* put a sub in for a registered player (or as an extra player). The seat is handed over if the player was in the rounds; otherwise the remaining rounds are redone */
+function gSubIn(id,outId){ const s=sess(), seat=outId!=='none'&&hereIds(s).includes(outId), f0=lockedCount(s); snap();
+  if(s.removed) s.removed=s.removed.filter(x=>x!==id);
+  if(!s.players.includes(id)) s.players.push(id); s.out=s.out.filter(x=>x!==id); s.subs=s.subs||{}; s.subs[id]=outId;
+  if(outId!=='none'&&s.players.includes(outId)&&!s.out.includes(outId)) s.out.push(outId);
+  const what=outId==='none'?`${nameOf(id)} is in`:`${nameOf(id)} subs for ${nameOf(outId)}`; saveCfg();
+  if(seat){ for(let i=f0;i<s.rounds.length;i++){ const R=s.rounds[i], sw=x=>x===outId?id:x; R.games.forEach(g=>{ g.a=g.a.map(sw); g.b=g.b.map(sw); }); R.sits=R.sits.map(sw); }
+    delete ui.draft[sel]; saveSession(); render(); toast(`${what}${f0<s.rounds.length?` from Round ${f0+1}`:''}`,true); }
+  else { const {f,total}=rebuild(); toast(`${what}${f<total?`. Rounds ${f+1}–${total} updated`:''}`,true); } }
 function viewFlowPlayers(){
   const s=sess(), S=season(), built=s.rounds.length>0, regsAll=regularsOf(S), fm=pickFor();
   const tile=(id,on,attr,line,cls='')=>`<button type="button" class="gtile${cls}" ${attr} aria-pressed="${on}" aria-label="${esc(nameOf(id))}: ${line}"><b>${esc(fFirst(id,regsAll))}</b><small>${line}</small></button>`;
@@ -1407,23 +1444,21 @@ function viewFlowPlayers(){
     const forOpts=(cur,ex)=>`<option value="">No one in particular</option>${regsAll.slice().sort(byName).filter(r=>!Object.entries(fm).some(([k,v])=>v===r&&k!==ex)).map(r=>`<option value="${r}"${r===cur?' selected':''}>${esc(nameOf(r))}${pk.includes(r)?'':' (not coming)'}</option>`).join('')}`;
     subs=ps.map(id=>gSwipe(id,`data-unsub="${id}"`,`<div class="gsubt"><span><b>${esc(nameOf(id))}</b><small>${fm[id]?'Sub for '+esc(nameOf(fm[id])):'Sub · this week'}</small></span></div>
       <label class="gsel"><span>Subbing for</span><select data-subfor="${id}" aria-label="Who ${esc(nameOf(id))} is subbing for">${forOpts(fm[id]||'',id)}</select></label>`)).join('');
-    const recent=recentSubs();
-    addSub=`<div class="gcard gsubadd"><input class="gfield" id="newSub" type="text" autocomplete="off" placeholder="Sub’s name" aria-label="Sub’s name">
+    addSub=`<div class="gcard gsubadd">${gNameBox('newSub')}
       <label class="gsel"><span>Subbing for</span><select id="newSubFor" aria-label="Who the sub is replacing">${forOpts('','')}</select></label>
-      <button type="button" class="gbtn dash" data-act="addSub">+ Add sub</button>
-      ${recent.length?`<div class="grecent"><small>Recent subs, tap to add</small>${recent.map(id=>`<button type="button" class="gwb" data-resub="${id}">+ ${esc(nameOf(id))}</button>`).join('')}</div>`:''}</div>`;
+      <button type="button" class="gbtn dash" data-act="addSub">+ Add sub</button></div>`;
     n=pk.length+ps.length;
   } else {
     const gone=s.removed||[], regsIn=s.players.filter(id=>!isSub(s,id)), subIds=s.players.filter(id=>isSub(s,id)&&!gone.includes(id));
-    tiles=regsIn.slice().sort(byName).map(id=>{ const on=!s.out.includes(id), by=Object.entries(s.subs||{}).find(([,o])=>o===id);
+    tiles=regsIn.slice().sort(byName).map(id=>{ const on=!s.out.includes(id), by=Object.entries(s.subs||{}).find(([k,o])=>o===id&&!s.out.includes(k));
       return tile(id,on,`data-id="${id}"`,on?'✓ Here':by?`${esc(fFirst(by[0],s.players))} subbing`:'Out',' toggle'); }).join('')
       + regsAll.filter(id=>!s.players.includes(id)).sort(byName).map(id=>tile(id,false,`data-flate="${id}"`,'Out')).join('');
     subs=subIds.slice().sort((x,y)=>(s.out.includes(x)?1:0)-(s.out.includes(y)?1:0)).map(id=>{ const on=!s.out.includes(id), f=s.subs[id];
-      return gSwipe(id,`data-gsubdel="${id}"`,`<div class="gsubt"><span><b>${esc(nameOf(id))}</b><small>${f&&f!=='none'?'Sub for '+esc(nameOf(f)):'Sub · this week'}</small></span><button type="button" class="gwb toggle${on?'':' off'}" data-id="${id}" aria-pressed="${on}" aria-label="${esc(nameOf(id))}: ${on?'here':'out'}">${on?'✓ Here':'Out'}</button></div>`,!on); }).join('');
-    addSub=`<div class="gcard gsubadd"><input class="gfield" id="subName" type="text" autocomplete="off" placeholder="Sub’s name" aria-label="Sub’s name">
-      <label class="gsel"><span>Subbing for</span><select id="subFor" aria-label="Who the sub is replacing"><option value="">No one, an extra player</option>${hereIds(s).filter(id=>!isSub(s,id)).sort(byName).map(id=>`<option value="${id}">${esc(nameOf(id))}</option>`).join('')}</select></label>
+      return gSwipe(id,`data-gsubdel="${id}"`,`<div class="gsubt"><span><b>${esc(nameOf(id))}</b><small>${f&&f!=='none'?'Sub for '+esc(nameOf(f)):'Sub · this week'}</small></span>${on?`<button type="button" class="gwb toggle" data-id="${id}" aria-pressed="true" aria-label="${esc(nameOf(id))}: here">✓ Here</button>`:gForBtn(s,id)}</div>`,!on); }).join('');
+    addSub=`<div class="gcard gsubadd">${gNameBox('subName')}
+      <label class="gsel"><span>Subbing for</span><select id="subFor" aria-label="Who the sub is replacing"><option value="">No one, an extra player</option>${gForOpts(s)}</select></label>
       <button type="button" class="gbtn dash" data-act="gsubB">+ Add sub</button></div>`;
-    removedHtml= gone.length ? `<p class="glbl">Removed today</p><div class="gpeople">${gone.map(id=>`<div class="gcard gperson grem"><span><b>${esc(nameOf(id))}</b><small>${s.rounds.some(R=>R.games.some(g=>scored(g)&&g.a.concat(g.b).includes(id)))?'Sub · scores kept':'Sub'}</small></span><button type="button" class="gwb" data-gback="${id}">Bring back</button></div>`).join('')}</div>` : '';
+    removedHtml= gone.length ? `<p class="glbl">Removed today</p><div class="gpeople">${gone.map(id=>`<div class="gcard gperson grem"><span><b>${esc(nameOf(id))}</b><small>${s.rounds.some(R=>R.games.some(g=>scored(g)&&g.a.concat(g.b).includes(id)))?'Sub · scores kept':'Sub'}</small></span>${gForBtn(s,id)}</div>`).join('')}</div>` : '';
     n=hereIds(s).length;
   }
   const c=Math.min(cfg.courts,Math.floor(n/4)), so=n-c*4;
@@ -1639,8 +1674,7 @@ function flowClick(d,t){
   if(d.fc){ cfg.courts=Math.max(1,Math.min(18,cfg.courts+(+d.fc))); saveCfg(); render(); return true; }
   if(d.gsubdel){ const s=sess(), id=d.gsubdel; snap(); s.removed=(s.removed||[]).filter(x=>x!==id).concat([id]);
     if(!s.out.includes(id)) s.out.push(id); saveCfg(); const {f,total}=rebuild(); toast(`${nameOf(id)} removed from today${f<total?`. Rounds ${f+1}–${total} updated`:''}`,true); return true; }
-  if(d.gback){ const s=sess(), id=d.gback; snap(); s.removed=(s.removed||[]).filter(x=>x!==id); s.out=s.out.filter(x=>x!==id); if(!s.players.includes(id)) s.players.push(id);
-    s.subs=s.subs||{}; if(!regularsOf(season()).includes(id)) s.subs[id]=s.subs[id]||'none'; saveCfg(); const {f,total}=rebuild(); toast(`${nameOf(id)} is back${f<total?`. Rounds ${f+1}–${total} updated`:''}`,true); return true; }
+  if(d.gname){ const i=t.closest('.gnamebox').querySelector('input'); i.value=d.gname; i.blur(); gNames(i,false); return true; }
   if(d.flate){ const s=sess(), id=d.flate; snap(); if(!s.players.includes(id)) s.players.push(id); s.out=s.out.filter(x=>x!==id); saveCfg(); const {f,total}=rebuild(); toast(`${nameOf(id)} is in${f<total?`. Rounds ${f+1}–${total} updated`:''}`,true); return true; }
   if(d.fcourt!=null){ const s0=sess(), i0=ui.round==null?firstOpen(s0):ui.round; if(ui.fdr) delete ui.fdr[sel+':'+i0+':'+d.fcourt]; ui.fsc=+d.fcourt; ui.fslide=''; render(); window.scrollTo(0,0); return true; }
   if(d.fball!=null){ gGo(+d.fball); return true; }
@@ -1652,10 +1686,11 @@ function flowClick(d,t){
       if(!s.rounds.length){ if(regularsOf(season()).includes(id)){ toast(`${n} is already registered.`); render(); return true; } const ps=pickSubs(); if(!ps.includes(id)) ps.push(id); saveCfg(); render(); availChanged(); toast(`${n} added as a guest today`); return true; }
       snap(); if(!s.players.includes(id)) s.players.push(id); s.subs=s.subs||{}; if(!regularsOf(season()).includes(id)) s.subs[id]=s.subs[id]||'none'; s.out=s.out.filter(x=>x!==id); saveCfg(); const {f:ff,total}=rebuild(); toast(`${n} added${ff<total?`. Rounds ${ff+1}–${total} updated`:''}`,true); return true; }
     case '__none': return true;
-    case 'gsubB': { if(($('#subFor')||{}).value){ subIn(); return true; }
-      const nm=(($('#subName')||{}).value||'').trim().replace(/\s+/g,' '); if(!nm){ toast('Type the sub’s name.'); return true; }
-      const s=sess(), id=idFor(nm); if(hereIds(s).includes(id)){ toast(`${nm} is already playing today.`); return true; } if(s.removed) s.removed=s.removed.filter(x=>x!==id);
-      snap(); if(!s.players.includes(id)) s.players.push(id); s.subs=s.subs||{}; if(!regularsOf(season()).includes(id)) s.subs[id]=s.subs[id]||'none'; s.out=s.out.filter(x=>x!==id); saveCfg(); const {f:ff,total}=rebuild(); toast(`${nm} added${ff<total?`. Rounds ${ff+1}–${total} updated`:''}`,true); return true; }
+    case 'gsubB': { const nm=(($('#subName')||{}).value||'').trim().replace(/\s+/g,' '), fr=($('#subFor')||{}).value||'none'; if(!nm){ toast('Type or pick the sub’s name.'); return true; }
+      const s=sess(), ex=Object.keys(cfg.roster).find(k=>nameOf(k).toLowerCase()===nm.toLowerCase());
+      if(ex&&hereIds(s).includes(ex)){ toast(`${nm} is already playing today.`); return true; }
+      if(ex&&regularsOf(season()).includes(ex)){ toast(`${nm} is registered. Tap their name above.`); return true; }
+      gSubIn(ex||idFor(nm),fr); return true; }
     case 'fadv': { const s=sess(), R=s.rounds[+d.r]; if(!R||!R.games.every(scored)){ toast('Save every court first.'); return true; }
       snap(); R.done=true; ui.round=null; ui.fsc=null; saveSession(); if(ui.timer&&ui.timer.round===+d.r){ alarmStop(); ui.timer=null; } render(); window.scrollTo(0,0);
       const nx=firstOpen(s); toast(nx<s.rounds.length?`Round ${nx+1} is up.`:'All rounds finished.',true); return true; }
@@ -1707,6 +1742,11 @@ function flowInit(){ if(!FLOW) return;
   document.addEventListener('input',e=>{ if(e.target.id==='nwName'&&ui.nw){ ui.nw.name=e.target.value.trim().replace(/\s+/g,' '); const b=document.querySelector('.gnext'); if(b){ const ok=!!ui.nw.name; b.classList.toggle('lemon',ok); b.classList.toggle('dash',!ok); b.toggleAttribute('aria-disabled',!ok); } } });
   window.addEventListener('resize',()=>{ if(ui.tab==='today') render(); });
   /* swipe a sub's row left: a first swipe shows Delete; on an open row a second, longer swipe deletes it */
+  const nb=e=>e.target.closest&&e.target.closest('.gnamebox');
+  document.addEventListener('focusin',e=>{ if(nb(e)&&e.target.matches('input')) gNames(e.target,true); });
+  document.addEventListener('input',e=>{ if(nb(e)) gNames(e.target,true); });
+  document.addEventListener('focusout',e=>{ const b=nb(e); if(b) setTimeout(()=>{ if(!b.contains(document.activeElement)) gNames(b.querySelector('input'),false); },180); });
+  document.addEventListener('change',e=>{ const id=e.target.dataset&&e.target.dataset.gsubin; if(id&&e.target.value) gSubIn(id,e.target.value); });
   let sw=null;
   document.addEventListener('pointerdown',e=>{ const t=e.target, w=t.closest&&t.closest('.gswipe');
     document.querySelectorAll('.gswipe.open').forEach(r=>{ if(r!==w) r.classList.remove('open'); });   /* taps inside an open row (its Delete included) leave it open */
@@ -3313,7 +3353,7 @@ document.addEventListener('keydown',e=>{
   if(e.target.id==='late'){ e.preventDefault(); addLate(); }
   else if(e.target.id==='newSub'){ e.preventDefault(); const b=document.querySelector('[data-act="addSub"]'); if(b) b.click(); }
   else if(e.target.id==='newPlayer'){ e.preventDefault(); const b=document.querySelector('[data-act="addPlayer"]'); if(b) b.click(); }
-  else if(e.target.id==='subName'){ e.preventDefault(); subIn(); }
+  else if(e.target.id==='subName'){ e.preventDefault(); const b=FLOW&&document.querySelector('[data-act="gsubB"]'); if(b) b.click(); else subIn(); }
   else if(e.target.classList&&e.target.classList.contains('score')){ e.preventDefault(); e.target.blur(); }
 });
 
