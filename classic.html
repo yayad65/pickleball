@@ -801,8 +801,26 @@ html.flow #view .gcl.called:not(.on){opacity:.55}
 .gcl.sit .gclb{background:#fff;color:#6A5A10;box-shadow:inset 0 0 0 2px var(--gli)}.gcl.sit .gclb svg{width:58%;height:58%}
 html.flow #view .gcl.sit{background:#EFE8CB;border-color:#DCD0A0;box-shadow:none}
 .gcl.sit .gclt span+span{color:var(--gin)}.gcl .gclt span.sl{font-size:13px;font-weight:800;color:#6A5A10}
+/* standings */
+.gstd{flex:1;display:flex;flex-direction:column;gap:12px}.gstd .grfoot{margin-top:auto}
+.gstsw{flex:none;display:flex;padding:3px;border-radius:999px;background:var(--gst)}html.flow #view .gstsw button{height:34px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:900;color:var(--gmu);background:none;border:0}html.flow #view .gstsw button[aria-pressed="true"]{background:#fff;color:var(--gin);box-shadow:0 1px 4px rgba(38,53,36,.2)}
+.gpod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;padding-top:20px}
+.gpd{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;border-radius:20px 20px 12px 12px;border:1.5px solid;padding:0 5px 8px;color:var(--gin);line-height:1.12;transform-origin:50% 100%}
+.gpd canvas{margin:-22px 0 1px}.gpd.s1{min-height:116px}.gpd.s2{min-height:100px}.gpd.s3{min-height:90px}
+.gpd b{font-weight:900;white-space:nowrap;letter-spacing:-.2px}.gpl{font-weight:800;white-space:nowrap;opacity:.78}.gpp{margin-top:auto;padding-top:3px;font-size:14px;font-weight:900;font-variant-numeric:tabular-nums}
+.gpd.m1{background:#FAECBE;border-color:#E2C46E;box-shadow:0 0 18px 3px rgba(242,194,48,.45)}.gpd.m2{background:#E6E9EE;border-color:#C4CAD4}.gpd.m3{background:#EEDAC6;border-color:#D6B496}
+.gpod.enter .gpd{animation:pgrow .6s cubic-bezier(.3,1.35,.55,1) both}.gpod.enter .gpd.s2{animation-delay:.1s}.gpod.enter .gpd.s3{animation-delay:.2s}
+.grow.p{grid-template-columns:30px 1fr 34px 62px 42px}.gpt{text-align:center;font-size:17px;font-weight:900}.grow.ghead.p span:nth-child(3){text-align:center}.grow.ghead.p span:nth-child(4){text-align:center}.grow.ghead.p span:nth-child(5){text-align:right}.gstd .grow.ghead{margin-bottom:-6px}
+@media (max-width:400px){html.flow #view .gstd .gtl{font-size:24px}html.flow #view .gstsw button{padding:0 10px;font-size:13px}}
+html.flow .gsh{display:flex;flex-direction:column;gap:12px;background:var(--gpa);border-radius:28px 28px 0 0;padding:20px 20px calc(18px + env(safe-area-inset-bottom));font-family:Nunito,sans-serif}
+.gshs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:999px;background:var(--gst)}html.flow .gshs button{height:44px;border:0;border-radius:999px;background:none;box-shadow:none;font:900 16px Nunito,sans-serif;color:var(--gmu)}html.flow .gshs button[aria-pressed="true"]{background:var(--ggr);color:#fff}
+html.flow .gshgo{display:flex;align-items:center;justify-content:center;gap:8px;height:54px;border-radius:999px;border:2px solid var(--glme);background:var(--glm);color:var(--gin);font:900 18px Nunito,sans-serif;box-shadow:var(--gshl)}html.flow .gshq{height:44px;border:0;background:none;box-shadow:none;color:var(--gmu);font:800 16px Nunito,sans-serif}
+.ghist{display:flex;flex-direction:column;gap:10px}.gh{overflow:hidden;flex:none}
+html.flow #view .ghh{width:100%;display:flex;align-items:center;gap:10px;min-height:58px;padding:0 16px;background:none;border:0;text-align:left;color:var(--gin)}.ghh b{font-size:19px;font-weight:900}.ghh small{flex:1;font-size:14px;font-weight:700;color:var(--gmu)}html.flow #view .ghh:disabled{opacity:.5}.gh.on .ghh svg{transform:rotate(180deg)}
+html.flow #view .ghd{width:100%;display:grid;grid-template-columns:auto 1fr 18px;align-items:center;gap:10px;min-height:46px;padding:0 14px 0 16px;background:none;border:0;border-top:1.5px solid var(--gst);text-align:left;color:var(--gin);font-size:16px}.ghd b{font-weight:800}.ghd span{display:flex;align-items:center;justify-content:flex-end;gap:5px;font-size:14px;font-weight:800;color:#6A5A10;min-width:0}
+@media (prefers-reduced-motion:reduce){.gpod.enter .gpd{animation:none!important}}
 /* one quiet thing at the bottom of the rounds pages */
-.grfoot{flex:none;height:48px;display:flex;align-items:center;justify-content:flex-end}.grfoot.mid{justify-content:center}
+.grfoot{flex:none;height:48px;display:flex;align-items:center;justify-content:center;gap:10px}
 html.flow #view .gquiet{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;font-size:16px;font-weight:800;color:var(--gmu);background:none;border:0}
 html.flow #view .gnxt{display:flex;align-items:center;gap:6px;height:48px;padding:0 14px 0 20px;border-radius:999px;font-size:17px;font-weight:900;background:var(--glm);color:var(--gin);border:2px solid var(--glme);box-shadow:var(--gshl)}
 .gsview .grfoot{margin-top:auto}
@@ -1151,7 +1169,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.22-5';
+const APP_VERSION='2026.12.22-6';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1424,7 +1442,7 @@ function startTick(){ clearInterval(tick); tick=setInterval(()=>{ const T=ui.tim
 /* ================= FLOW (flow.html): design G from the redesign handout ("Courts first, ball tabs", Park UI).
    Same data, engine and rules as the other looks; only the screens and the look differ. ================= */
 const GP={home:'<path d="M4 11.2 12 4l8 7.2V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5V14h5v6.5"/>',back:'<path d="M15 5l-7 7 7 7"/>',go:'<path d="M9 5l7 7-7 7"/>',
-  list:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',tcourt:'<g transform="rotate(24 12 12)"><rect x="6.5" y="3" width="11" height="18" rx="1.2"/><path d="M6.5 12h11M12 3v5M12 16v5M6.5 8h11M6.5 16h11"/></g>',bench:'<path d="M4 9h16M4 13.5h16M6.5 13.5V19M17.5 13.5V19M6.5 9V6M17.5 9V6"/>',down:'<path d="M6 9.5l6 6 6-6"/>',reset:'<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4.5v4.2h4.2"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',tcourt:'<g transform="rotate(24 12 12)"><rect x="6.5" y="3" width="11" height="18" rx="1.2"/><path d="M6.5 12h11M12 3v5M12 16v5M6.5 8h11M6.5 16h11"/></g>',hist:'<path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3L3.5 8.2M3.5 3.5v4.7h4.7M12 7.5V12l3 2"/>',share:'<path d="M12 3.5V15M7.5 8 12 3.5 16.5 8M5 13.5v5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-5"/>',bench:'<path d="M4 9h16M4 13.5h16M6.5 13.5V19M17.5 13.5V19M6.5 9V6M17.5 9V6"/>',down:'<path d="M6 9.5l6 6 6-6"/>',reset:'<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4.5v4.2h4.2"/>',
   rounds:'<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M12 5v14M3 12h18"/>',
   players:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.9.3 5 2.6 5 5.8"/>',
   standings:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3.5 4M16 6h3a3 3 0 0 1-3.5 4M12 13v4M8.5 20h7"/>',
@@ -1569,7 +1587,7 @@ function gCalls(s,i,R){ const C=ui.fcl, sit=R.sits.length>0, n=R.games.length, W
   const sitC=sit?`<div class="gcl sit" style="height:${sth}px;margin-top:${sgap}px"><b class="gclb" style="width:${sth-20}px;height:${sth-20}px">${gsvg(GP.bench,24,2.2)}</b><span class="gclt"><span class="sl">Sitting out</span><span style="font-size:${gFit(st,few?19:16,W-pad-sth,12)}px">${esc(st)}</span></span></div>`:'';
   return `${gTop(gRnd(`Round ${i+1}`),gTimer(i,R))}
     <div class="gcalls" style="--cg:${gap}px;--sh:${sh}px;--bh:${bh}px;--sz:${sz}px;--bz:${bz}px;--ss:${ss}px;--bs:${bs}px">${rows}${sitC}</div>
-    <div class="grfoot mid"><button type="button" class="gquiet" data-fcalls="off">${gsvg(GP.tcourt,24,1.9)}Go to courts</button></div>`; }
+    <div class="grfoot"><button type="button" class="gquiet" data-fcalls="off">${gsvg(GP.tcourt,24,1.9)}Go to courts</button></div>`; }
 function gCallTap(k){ const C=ui.fcl; if(!C||C.end) return; const n=document.querySelectorAll('.gcalls>.gcl:not(.sit)').length;
   if(k!==C.k){ C.called=C.called.filter(x=>x!==k); C.k=k; }          /* tapping a small one makes it the big one, to call it again or out of order */
   else { if(!C.called.includes(k)) C.called.push(k); let nx=-1; for(let j=1;j<n&&nx<0;j++) if(!C.called.includes((k+j)%n)) nx=(k+j)%n; if(nx<0) C.end=true; else C.k=nx; }
@@ -1596,7 +1614,7 @@ function viewFlowRounds(){
       <span class="gcb" style="width:${ball}px;height:${ball}px;margin:-${ball/2}px 0 0 -${ball/2}px;font-size:${Math.round(ball*(String(no).length>2?.34:.44))}px">${esc(no)}</span>${ok?`<span class="gck" style="${names?`top:calc(50% - ${Math.round(ball*.2)}px);right:${Math.max(1,Math.round(no3-ball*.2))}px;`:''}width:${Math.max(18,Math.round(ball*.4))}px;height:${Math.max(18,Math.round(ball*.4))}px;font-size:${Math.max(11,Math.round(ball*.24))}px">✓</span>`:''}</button>`; }).join('');
   return `${gTop(gRnd(`Round ${i+1}`),gTimer(i,R,true))}
     <div class="ggrid" style="gap:${L.gap}px;width:${L.cols*L.cw+L.gap*(L.cols-1)+1}px;max-width:100%;margin:0 auto">${grid}</div>
-    ${!R.done&&i===cur&&!all&&!readOnly?`<div class="grfoot mid"><button type="button" class="gquiet" data-fcalls="on">${gsvg(GP.list,22,2.2)}Call list</button></div>`:`<div class="grfoot">${gFootBtn(s,i,R)}</div>`}`;
+    ${!R.done&&i===cur&&!all&&!readOnly?`<div class="grfoot"><button type="button" class="gquiet" data-fcalls="on">${gsvg(GP.list,22,2.2)}Call list</button></div>`:`<div class="grfoot">${gFootBtn(s,i,R)}</div>`}`;
 }
 function gDraft(R,g){ const T=targetOf(R);
   if(!scored(g)) return {w:null,l:null,ws:T,saved:false};
@@ -1635,23 +1653,39 @@ function gScore(s,i,R){
     <div class="grfoot">${gFootBtn(s,i,R)}</div></div>`;
 }
 
-/* ---- Standings: Today / Whole session ---- */
+/* ---- Standings: podium, the rest below, History and Save or share at the bottom ---- */
+/* places for a day (prize points, everyone counts, subs too) or a session (Rank%, registered players); same order as the other look's podium */
+function gPlaces(list,day,S,s){
+  const D=standData(list,day,S); if(!D.rows.length) return {rows:[],subs:[],pz:false};
+  if(day&&s&&liveRounds(s).length){ const old=!!s.halfBye, DP=dayPrize(s), all=D.rows.map(t=>({...t,sub:!D.regSet.has(t.id),pz:old?t.prize:(DP.score[t.id]||0)}));
+    if(Math.max(...all.map(t=>t.pz))>0){ let k=0; const o=all.sort((x,y)=>y.pz-x.pz||x.rank-y.rank); o.forEach((t,i)=>{ if(i===0||t.pz!==o[i-1].pz) k=i+1; t.rank=k; }); return {rows:o,subs:[],pz:true}; } }
+  return {rows:D.regRows,subs:D.subRows.map(t=>({...t,sub:true})),pz:false}; }
+function gStandBody(P){
+  const df=x=>(x>0?'+':'')+x, two=id=>{ const w=nameOf(id).trim().split(/\s+/); return w.length>1?[w.slice(0,-1).join(' '),w[w.length-1]]:[w[0],'']; };
+  const W3=(Math.min(window.innerWidth||390,560)-40-16)/3-14, top=P.rows.slice(0,3), rest=P.rows.slice(3);
+  const pod=t=>{ if(!t) return '<span></span>'; const k=top.indexOf(t), m=Math.min(t.rank,3), [f,l]=two(t.id), z=[52,44,40][k];
+    return `<div class="gpd m${m} s${k+1}"><canvas class="pball" data-metal="${['gold','silver','bronze'][m-1]}" data-num="${t.rank}" data-sz="${z}" role="img" aria-label="Place ${t.rank}"></canvas><b style="font-size:${gFit(f,k?20:23,W3,12)}px">${esc(f)}</b><span class="gpl" style="font-size:${gFit(l||' ',14,W3,10)}px">${esc(l)||'&nbsp;'}</span><span class="gpp">${P.pz?`${fmtW(t.pz)} pts`:`${fmtW(t.w)}-${t.l}-${t.t}`}</span></div>`; };
+  const row=t=>`<div class="grow${P.pz?' p':''}"><span class="grk">${t.sub&&!P.pz?'':t.rank}</span><span class="gnm">${esc(nameOf(t.id))}${t.sub?'<small> · sub</small>':''}</span>${P.pz?`<span class="gpt">${fmtW(t.pz)}</span>`:''}<span class="gwl">${fmtW(t.w)}-${t.l}-${t.t}</span><span class="gdf${t.diff<0?' neg':''}">${df(t.diff)}</span></div>`;
+  return `<div class="gpod${ui.podIn?' enter':''}">${pod(top[1])}${pod(top[0])}${pod(top[2])}</div>
+    ${rest.length||P.subs.length?`<div class="grow ghead${P.pz?' p':''}"><span></span><span></span>${P.pz?'<span>Pts</span>':''}<span>W-L-T</span><span>+/-</span></div><div class="grows">${rest.map(row).join('')}${P.subs.map(row).join('')}</div>`:''}`; }
+const gDayPlaces=(s,S)=>gPlaces(s&&s.rounds&&s.rounds.length?[s]:[],true,S,s);
 function viewFlowStandings(){
-  const S=season(), day=ui.scope!=='season', s=sessions[sel], list=day?(s&&s.rounds&&s.rounds.length?[s]:[]):exportList('season'), n=weekNo(sel);
-  const doneR=s&&s.rounds?s.rounds.filter(r=>r.games.length&&r.games.every(scored)).length:0;
-  const chip= day ? (doneR?gChip(`After Round ${doneR}`):'') : (n?gChip(`Week ${n} of ${S.weeks}`):'');
-  const seg=`<div class="gseg2"><button type="button" data-scope="day" aria-pressed="${day}">Today</button><button type="button" data-scope="season" aria-pressed="${!day}">Whole session</button></div>`;
-  if(!list.length) return `${gTop('Standings',chip)}${seg}<p class="ghint">No scores yet.</p>`;
-  const D=standData(list,day,S), dp=day?dayPrize(s):null;
-  let rows=D.regRows.slice(); if(dp) rows=rows.map(t=>({...t,pz:dp.score[t.id]||0})).sort((a,b)=>b.pz-a.pz||b.pct-a.pct||b.avg-a.avg).map((t,k,arr)=>({...t,rank:k&&t.pz===arr[k-1].pz&&t.pct===arr[k-1].pct?arr[k-1].rank:k+1}));
-  if(!rows.length) return `${gTop('Standings',chip)}${seg}<p class="ghint">No scores yet.</p>`;
-  const L=rows[0], pl=(k,w1,w2)=>`${k} ${+k===1?w1:w2}`, df=x=>(x>0?'+':'')+x;
-  const row=(t,sub)=>`<div class="grow"><span class="grk">${sub?'':t.rank}</span><span class="gnm">${esc(nameOf(t.id))}${sub?'<small> · guest</small>':''}</span><span class="gwl">${fmtW(t.w)}-${t.l}-${t.t}</span><span class="gdf${t.diff<0?' neg':''}">${df(t.diff)}</span></div>`;
-  return `${gTop('Standings',chip)}${seg}
-    <div class="glead"><span class="glb">${gsvg(GP.standings,30,2.2,'#263524')}</span><span class="glt"><small>${day?'Winner of the day so far':'Leading the session'}</small><b>${esc(nameOf(L.id))}</b><span>${pl(fmtW(L.w),'win','wins')} · ${pl(L.l,'loss','losses')} · ${pl(L.t,'tie','ties')}</span></span><span class="gld">${df(L.diff)}</span></div>
-    <div class="grow ghead"><span>#</span><span>Player</span><span>W-L-T</span><span>+/-</span></div>
-    <div class="grows">${rows.slice(1).map(t=>row(t)).join('')}${D.subRows.map(t=>row(t,1)).join('')}</div>`;
+  if(ui.podIn) setTimeout(()=>{ ui.podIn=false; },0);
+  if(ui.sub==='history') return gHistory();
+  if(ui.sub==='hview'&&ui.hv){ const S=cfg.seasons.find(x=>x.id===ui.hv.s)||season(), d=ui.hv.d, P=d?gDayPlaces(sessions[d],S):gPlaces(weeksOfSeason(S).filter(x=>(x.rounds||[]).length),false,S);
+    return `<div class="gstd">${gTop(esc(d?gD(d):S.name),'','data-act="history"')}${gStandBody(P)}</div>`; }
+  const S=season(), day=ui.scope!=='season', s=sessions[sel], P=day?gDayPlaces(s,S):gPlaces(exportList('season'),false,S), any=P.rows.length||P.subs.length;
+  const sw=`<div class="gstsw" role="group" aria-label="Which standings"><button type="button" data-scope="day" aria-pressed="${day}">Today</button><button type="button" data-scope="season" aria-pressed="${!day}">Session</button></div>`;
+  return `<div class="gstd">${gTop('Standings',sw)}${any?gStandBody(P):'<p class="ghint">No scores yet.</p>'}
+    <div class="grfoot"><button type="button" class="gquiet" data-act="history">${gsvg(GP.hist,22,2.2)}History</button>${any?`<button type="button" class="gquiet" data-act="export">${gsvg(GP.share,22,2.2)}Save or share</button>`:''}</div></div>`;
 }
+/* History: every session; tap one for its days, tap a day (or the whole session) for its standings. Looking back never changes the day the app is on */
+function gHistory(){
+  const L=seasonsSorted().slice().reverse(), open=ui.histOpen===undefined?season().id:ui.histOpen;
+  return `<div class="gstd">${gTop('History','','data-act="closeHistory"')}<div class="ghist">${L.map(S=>{ const wk=weeksOfSeason(S).filter(x=>(x.rounds||[]).some(r=>r.games.some(scored))), on=open===S.id&&wk.length;
+    const win=P=>{ const w=P.rows.filter(t=>t.rank===1).map(t=>shortName(t.id)); return w.length>2?`${w.slice(0,2).join(', ')} +${w.length-2}`:w.join(', '); };
+    const line=(d,l,P)=>`<button type="button" class="ghd" data-gh="${d}" data-ghs="${S.id}"><b>${esc(l)}</b>${win(P)?`<span>${gsvg(GP.standings,17,2.4)}${esc(win(P))}</span>`:'<span></span>'}${gsvg(GP.go,18,2.6)}</button>`;
+    return `<div class="gcard gh${on?' on':''}"><button type="button" class="ghh" data-hopen="${S.id}" aria-expanded="${!!on}"${wk.length?'':' disabled'}><b>${esc(S.name)}</b><small>${esc(gD(S.startDate))} – ${esc(gD(seasonEnd(S)))}</small>${wk.length?gsvg(GP.down,20,2.8):''}</button>${on?`${line('','Whole session',gPlaces(wk,false,S))}${wk.slice().reverse().map(x=>line(x.date,gD(x.date),gDayPlaces(x,S))).join('')}`:''}</div>`; }).join('')}</div></div>`; }
 
 /* ---- Setup: side tabs ---- */
 const GTABS=[['session','Session'],['weeks','Weeks'],['courts','Courts'],['times','Times'],['players','Players'],['mail','Emails'],['newS','New'],['-',''],['backup','Backup'],['help','Help']];
@@ -1730,7 +1764,7 @@ function viewFlowSetup(){
       <li><b>Players</b>: on game day, tap a name to mark who’s here. Add a guest if someone fills in. Tap <b>Done</b> to make the rounds.</li>
       <li><b>Rounds</b>: a new round opens on the call list. Read out the big court (<b>S</b> serves, <b>R</b> receives) and tap it; the next one grows. Under them is who sits out. After the last court you go to the courts, and <b>Call list</b> brings it back. To score, tap a court, tap the team that won, then the other team’s score on the ball. It is saved right away; swipe to the next court. Tap the winning team again to start that court over. When every court has a score, tap <b>Next round</b>. To fix an old score, tap the round’s name at the top.</li>
       <li><b>Timer</b>: on the courts page, tap the time at the top to start it, tap again to pause. While it is paused, the round arrow next to it resets it. At zero the alarm rings until you tap <b>Stop alarm</b>.</li>
-      <li><b>Standings</b>: today’s prize order, or the whole session.</li></ul></div>
+      <li><b>Standings</b>: today’s prize order (points: a win is 1, a tie is ½, counting the same number of games for everyone), or the whole session. <b>History</b> has every past day.</li></ul></div>
       <div class="gcard ghelp">${HELP_RULES}</div><p class="gfoot">Version ${APP_VERSION}${updateReady?' · <button type="button" class="glink sm" data-act="update">New version available. Tap to update</button>':''}</p>`;
   return `<div class="gtset">${gTop('Setup',has?gChip(esc(S.name)):'')}</div><div class="gsetup"><div class="gstrip2" role="tablist" aria-orientation="vertical" aria-label="Setup sections">${strip}</div>
     <div class="gpane" role="tabpanel"><div class="gph"><h2>${title}</h2><p>${sub}</p></div>${body}</div></div>`;
@@ -1849,6 +1883,7 @@ function flowClick(d,t){
   if(d.gfmt){ cfg.gameEnd=d.gfmt; saveCfg(); render(); return true; }
   if(d.gwb){ cfg.wb2=!cfg.wb2; saveCfg(); render(); return true; }
   if(d.gmail){ const M=gMail(); M[d.gmail]=M[d.gmail]?0:1; cfg.mail=M; saveCfg(); render(); return true; }
+  if(d.gh!=null){ ui.hv={s:d.ghs,d:d.gh}; ui.sub='hview'; ui.podIn=true; render(); window.scrollTo(0,0); return true; }
   if(d.grm){ gRoundMenu(t); return true; }
   if(d.gr!=null){ if(ui.fsc!=null) gTidy(ui.fsc); gFlip(()=>{ ui.round=d.gr==='now'?null:+d.gr; ui.fsc=null; render(); window.scrollTo(0,0); }); return true; }
   if(d.frnd!=null){ ui.round=+d.frnd; ui.fsc=null; render(); window.scrollTo(0,0); return true; }
@@ -2781,7 +2816,14 @@ function viewHistory(){
 }
 
 /* ---------- save or share ---------- */
+function gSheet(){ const sc=ui.exScope||'day', f=ui.exFmt||'pdf', b=(a,id,on,l)=>`<button type="button" ${a}="${id}" aria-pressed="${on}">${l}</button>`;
+  return `<div class="scrim" data-act="closeSheet"></div><section class="sheet gsh" role="dialog" aria-modal="true" aria-label="Save or share">
+    <div class="gshs">${b('data-exscope','day',sc==='day','Today')}${b('data-exscope','season',sc==='season','Session')}${b('data-exscope','all',sc==='all','All')}</div>
+    <div class="gshs">${b('data-exfmt','pdf',f==='pdf','PDF')}${b('data-exfmt','xlsx',f==='xlsx','Excel')}${b('data-exfmt','csv',f==='csv','CSV')}</div>
+    <button type="button" class="gshgo" data-act="makeFile"${ui.busy?' disabled':''}>${gsvg(GP.share,22,2.4)}${ui.busy?'Creating…':'Save or share'}</button>
+    <button type="button" class="gshq" data-act="copyText">Copy as text</button></section>`; }
 function sheetHTML(){
+  if(FLOW) return gSheet();
   const sc=ui.exScope||'day', f=ui.exFmt||'pdf', S=season();
   const opt=(id,l,sub)=>`<button type="button" data-exscope="${id}" aria-pressed="${sc===id}"><b>${l}</b><small>${sub}</small></button>`;
   const fm=(id,l,sub,badge)=>`<button type="button" class="fmt" data-exfmt="${id}" aria-pressed="${f===id}"><span class="radio" aria-hidden="true"></span><span class="ft"><b>${l}${badge?` <em>${badge}</em>`:''}</b><small>${sub}</small></span></button>`;
@@ -3329,7 +3371,7 @@ function paperBits(){ if(THEME!=='paper'||document.querySelector('.pbits')) retu
   d.innerHTML='<i style="top:84px;right:-16px;width:84px;height:20px;border-radius:999px;background:linear-gradient(90deg,#C63A72 0 40%,#E6B12A 40% 72%,#E68DB2 72%);--r:-14deg"></i><i style="top:46%;left:-10px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE29A,#F2A93B 55%,#C77416);--dx:10px"></i><i style="bottom:120px;right:10px;width:20px;height:20px;border-radius:6px;background:#8DAEE8;--r:12deg;--dx:-6px"></i><i style="bottom:200px;left:12px;width:7px;height:16px;border-radius:4px;background:#3F8A6B;box-shadow:none;--r:20deg"></i>';
   document.body.prepend(d); }
 function goTab(t){ if(t==='rounds') t='today'; const from=ui.tab; ui.fsc=null; if(FLOW){ ui.fguest=false; if(t==='setup') ui.fs='setup'; }
-  if(FLOW){ ui.tab=t; ui.round=null; ui.sub=null; ui.sheet=false; ui.player=null; ui.form=null; ui.confirm=null; render(); window.scrollTo(0,0); return; }
+  if(FLOW){ ui.podIn=t==='standings'; ui.tab=t; ui.round=null; ui.sub=null; ui.sheet=false; ui.player=null; ui.form=null; ui.confirm=null; render(); window.scrollTo(0,0); return; }
   if(PAPER&&from!==t){ const dir=TAB_ORDER.indexOf(t)>TAB_ORDER.indexOf(from)?1:-1; if(t==='standings') ui.animPod=true; pageTurn(dir,()=>{ ui.tab=t; ui.round=null; ui.sub=null; ui.sheet=false; ui.player=null; ui.form=null; ui.confirm=null; render(); window.scrollTo(0,0); }); return; }
   ui.tab=t; ui.round=null; ui.sub=null; ui.sheet=false; ui.player=null; ui.form=null; ui.confirm=null; render(); window.scrollTo(0,0); }
 function subIn(){
