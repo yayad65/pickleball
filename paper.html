@@ -1062,7 +1062,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.21-7';
+const APP_VERSION='2026.12.21-8';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -2912,7 +2912,7 @@ function render(){
 
 /* ---------- court numbers: the numbers painted on the club's courts, in the order the app fills them.
    A game day that already has scores keeps the numbers it was played on (s.courtNums). ---------- */
-function courtNo(s,ci){ const n=((s&&s.courtNums)||cfg.courtNums||[])[ci]; return n!=null&&String(n).trim()!==''?String(n).trim():String(ci+1); }
+function courtNo(s,ci){ const keep=s&&s.courtNums&&!(FLOW&&s.date&&s.date>=todayISO()); const n=((keep?s.courtNums:null)||cfg.courtNums||[])[ci]; return n!=null&&String(n).trim()!==''?String(n).trim():String(ci+1); }
 const courtName=(s,ci)=>'Court '+courtNo(s,ci);
 /* ---------- text out ---------- */
 function schedText(withScores){
