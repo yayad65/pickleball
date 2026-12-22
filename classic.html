@@ -780,11 +780,11 @@ html.flow #view .gbt.on{box-shadow:0 0 0 3px var(--ggr),0 6px 14px rgba(47,72,44
 .gfadel,.gfader{position:absolute;top:0;bottom:0;width:64px;pointer-events:none}.gfadel{left:0;background:linear-gradient(to right,var(--gbg),rgba(250,247,235,0))}.gfader{right:0;background:linear-gradient(to left,var(--gbg),rgba(250,247,235,0))}
 .gscard{position:relative;flex:none;background:#fff;border:2px solid var(--gli);border-radius:28px;padding:14px 14px 2px;box-shadow:var(--gsh);touch-action:pan-y}
 .gteams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-html.flow #view .gteam{position:relative;height:72px;border-radius:999px;font-size:18px;font-weight:900;padding:0 12px;background:var(--gbg);color:var(--gin);border:2px solid var(--gli);box-shadow:var(--gsh);transition:background .25s,opacity .25s,transform .12s;line-height:1.15}
+html.flow #view .gteam{position:relative;height:84px;border-radius:42px;font-size:17px;font-weight:900;padding:18px 14px 6px;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;background:var(--gbg);color:var(--gin);border:2px solid var(--gli);box-shadow:var(--gsh);transition:background .25s,opacity .25s,transform .12s;line-height:1.15}
 html.flow #view .gteam.on{background:var(--ggr);color:#fff;border-color:var(--ggr);box-shadow:var(--gshg)}
 html.flow #view .gteam.neu{background:#EEEAE2;border-color:#CBC2B2}
 html.flow #view .gteam.off{opacity:.75}
-.gbadge{position:absolute;top:-12px;right:-6px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;animation:gpop .3s ease-out;box-sizing:border-box}
+.gbadge{position:absolute;top:-12px;right:-6px;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;animation:gpop .3s ease-out;box-sizing:border-box}
 .gbadge.win{background:var(--gin);color:var(--glm)}.gbadge.lose{background:var(--glm);color:var(--gin);border:2px solid var(--glme)}.gbadge.tie{background:#fff;color:var(--gin);border:2px solid #CBC2B2}
 .gdial{position:relative;height:316px}
 .gdc{position:absolute;left:50%;top:158px;width:0;height:0}
@@ -898,9 +898,9 @@ html.flow #view .gtile.warn small{color:#FFD8C2}
 html.flow #view p.glbl{margin:4px 0 -6px}
 
 /* serve / receive: a round badge on the outer top corner of each team (S left team, R right team); the score badge sits on the other corner */
-.gsr{position:absolute;top:-12px;left:-6px;width:30px;height:30px;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;background:#fff;color:var(--gin);border:2px solid var(--gli);box-shadow:0 1px 3px rgba(38,53,36,.15)}
-.gteam[data-fw="a"] .gsr{background:var(--gball);border-color:var(--glme)}
-.gteam[data-fw="b"] .gsr{left:auto;right:-6px}
+.gsrv{position:absolute;top:-12px;left:-6px;width:30px;height:30px;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;background:#fff;color:var(--gin);border:2px solid var(--gli);box-shadow:0 1px 3px rgba(38,53,36,.15)}
+.gteam[data-fw="a"] .gsrv{background:var(--gball);border-color:var(--glme)}
+.gteam[data-fw="b"] .gsrv{left:auto;right:-6px}
 .gteam[data-fw="a"] .gbadge{right:6px}
 .gteam[data-fw="b"] .gbadge{right:auto;left:6px}
 /* bottom menu: glass, the current page in a raised lemon bubble */
@@ -1068,7 +1068,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.21-9';
+const APP_VERSION='2026.12.21-10';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1464,7 +1464,7 @@ function gScore(s,i,R){
   const team=k=>{ const on=D.w===k, off=D.w&&!tie&&D.w!==k; let badge='';
     if(on) badge=`<span class="gbadge win">${D.ws}</span>`; else if(off&&D.l!=null) badge=`<span class="gbadge lose">${D.l}</span>`; else if(tie&&D.l!=null) badge=`<span class="gbadge tie">${D.l}</span>`;
     const sr=k==='a'?'S':'R', srL=k==='a'?'serving':'receiving';
-    return `<button type="button" class="gteam${on?' on':''}${tie?' neu':''}${off?' off':''}" data-fw="${k}" aria-pressed="${on}" aria-label="${nm(k).replace(/&amp;/g,'and')}, ${srL}"><span class="gsr" aria-hidden="true">${sr}</span>${nm(k)}${badge}</button>`; };
+    return `<button type="button" class="gteam${on?' on':''}${tie?' neu':''}${off?' off':''}" data-fw="${k}" aria-pressed="${on}" aria-label="${nm(k).replace(/&amp;/g,'and')}, ${srL}"><span class="gsrv" aria-hidden="true">${sr}</span>${nm(k)}${badge}</button>`; };
   /* dial */
   const labels=[0,1,2,3,4,5,6,7,8,9,10]; if(cap) labels.push('Tie');
   const wb=!!(R.wb2||cfg.wb2);
