@@ -801,6 +801,14 @@ html.flow #view .gcl.called:not(.on){opacity:.55}
 .gcl.sit .gclb{background:#fff;color:#6A5A10;box-shadow:inset 0 0 0 2px var(--gli)}.gcl.sit .gclb svg{width:58%;height:58%}
 html.flow #view .gcl.sit{background:#EFE8CB;border-color:#DCD0A0;box-shadow:none}
 .gcl.sit .gclt span+span{color:var(--gin)}.gcl .gclt span.sl{font-size:13px;font-weight:800;color:#6A5A10}
+html.flow #view .gbtn.redline{background:transparent;color:#9A4B2F;border:2px solid #D9B5A3;height:52px;font-size:17px}html.flow #view .gbtn.red{background:#9A4B2F;color:#fff;border:0;height:56px;font-size:17px}
+.gdask{display:flex;flex-direction:column;gap:10px;text-align:center}
+.gwset{padding:12px;display:flex;flex-direction:column;gap:12px}.gwrow{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px}.gwrow small{white-space:nowrap;font-size:15px;font-weight:800;color:var(--gmu)}.gwnum{font-size:20px;font-weight:900}
+.gdpick{position:relative;display:flex;align-items:center;gap:6px;height:42px;padding:0 12px 0 14px;border-radius:999px;background:var(--gpa);border:2px solid var(--gli);font-size:17px}.gdpick b{font-weight:900;white-space:nowrap}@media (max-width:400px){.gdpick{font-size:15px;padding:0 8px 0 10px;gap:3px}.gwrow small{font-size:14px}}.gdpick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;margin:0;font-size:16px}.gdpick input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%}
+.gwdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}html.flow #view .gwdays button{aspect-ratio:1;padding:0;border-radius:50%;border:2px solid var(--gli);background:#fff;color:var(--gmu);font-size:14px;font-weight:900}html.flow #view .gwdays button.on{background:var(--gball);color:var(--gin);border-color:var(--glme)}
+html.flow #view .gwset .gsb.sm{width:44px;height:44px}
+/* previous subs */
+.gprev{display:flex;flex-wrap:wrap;gap:8px}.gpv{position:relative;display:inline-flex;align-items:center;height:44px;padding:0 15px;border-radius:999px;background:#fff;border:2px solid var(--gli);box-shadow:var(--gsh);font-size:16px;font-weight:800;color:var(--gin);cursor:pointer}.gpv:active{background:var(--gpa)}.gpv select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}.gpv:focus-within{border-color:var(--glme)}
 /* standings */
 .gstd{flex:1;display:flex;flex-direction:column;gap:12px}.gstd .grfoot{margin-top:auto}
 .gstsw{flex:none;display:flex;padding:3px;border-radius:999px;background:var(--gst)}html.flow #view .gstsw button{height:34px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:900;color:var(--gmu);background:none;border:0}html.flow #view .gstsw button[aria-pressed="true"]{background:#fff;color:var(--gin);box-shadow:0 1px 4px rgba(38,53,36,.2)}
@@ -931,10 +939,11 @@ html.flow #view .gsess.on{border-color:var(--ggr);box-shadow:var(--gshg)}
 .gwk.now .gwd small{color:var(--glm)}.gwk.skip .gwd b{text-decoration:line-through}.gwk.skip .gwd small{color:#8C8270}
 html.flow #view .gwb{height:40px;min-width:58px;padding:0 10px;border-radius:999px;font-size:15px;font-weight:900;background:var(--gpa);color:#6A5A10;border:2px solid var(--gli)}
 html.flow #view .gwb.undo{background:#fff;color:var(--gin);border-color:#CBC2B2}
-.gminis{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;padding:4px 0}
-.gmini{position:relative;border-radius:5px;background:#5B7D55;border:2px solid #fff;box-shadow:0 1px 3px rgba(38,53,36,.25);display:flex;align-items:center;justify-content:center}
-.gmini.fade{opacity:.45}.gmini i{position:absolute;left:3px;right:3px;top:calc(50% - 1px);height:2px;background:#F4F1E6}
-html.flow #view .gmb{position:relative;box-sizing:border-box;padding:0;border:0;border-radius:50%;background:var(--gball);text-align:center;font-weight:900;font-size:14px;color:var(--gin);outline:none;-webkit-appearance:none}
+.gminis{display:flex;flex-wrap:wrap;gap:12px 10px;justify-content:center;padding:4px 0}
+.gmini{position:relative;box-sizing:border-box;width:calc((100% - 30px)/4);aspect-ratio:1/1.62;border-radius:6px;background:#5B7D55;border:2px solid #fff;box-shadow:0 2px 6px rgba(38,53,36,.25);display:flex;align-items:center;justify-content:center}
+.gmini::before,.gmini::after{content:"";position:absolute;left:4px;right:4px;height:30%;border:1.5px solid rgba(255,255,255,.75);background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,.75)) 50% 0/1.5px 100% no-repeat}.gmini::before{top:4px}.gmini::after{bottom:4px}
+.gmini i{position:absolute;left:0;right:0;top:calc(50% - 1.5px);height:3px;background:#F4F1E6}
+html.flow #view .gmb{position:relative;z-index:1;flex:none;min-width:0;min-height:0;box-sizing:border-box;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:var(--gball);box-shadow:0 3px 7px rgba(38,53,36,.35);text-align:center;font-weight:900;font-size:19px;color:var(--gin);outline:none;-webkit-appearance:none}
 html.flow #view .gmb::placeholder{color:var(--gin);opacity:1}
 html.flow #view .gmb:focus{box-shadow:0 0 0 3px var(--ggr)}
 .gtbox{padding:8px 10px 10px}.gtbox>small{display:block;font-size:14px;font-weight:800;color:var(--gmu);text-align:center;margin-bottom:4px}
@@ -1169,7 +1178,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.22-7';
+const APP_VERSION='2026.12.22-8';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1505,6 +1514,8 @@ function gSubIn(id,outId){ const s=sess(), seat=outId!=='none'&&hereIds(s).inclu
   if(seat){ for(let i=f0;i<s.rounds.length;i++){ const R=s.rounds[i], sw=x=>x===outId?id:x; R.games.forEach(g=>{ g.a=g.a.map(sw); g.b=g.b.map(sw); }); R.sits=R.sits.map(sw); }
     delete ui.draft[sel]; saveSession(); render(); toast(`${what}${f0<s.rounds.length?` from Round ${f0+1}`:''}`,true); }
   else { const {f,total}=rebuild(); toast(`${what}${f<total?`. Rounds ${f+1}–${total} updated`:''}`,true); } }
+/* previous subs as small + buttons; the button is the list of registered players to sub for */
+const gPrev=(ids,opts)=>ids.length?`<p class="glbl">Previous subs</p><div class="gprev">${ids.map(id=>`<label class="gpv"><span aria-hidden="true">+ ${esc(nameOf(id))}</span><select data-gprev="${id}" aria-label="Add ${esc(nameOf(id))}, subbing for"><option value="" selected disabled>${esc(nameOf(id))} subs for…</option>${opts}<option value="none">No one, an extra player</option></select></label>`).join('')}</div>`:'';
 function viewFlowPlayers(){
   const s=sess(), S=season(), built=s.rounds.length>0, regsAll=regularsOf(S), fm=pickFor();
   const tile=(id,on,attr,line,cls='')=>`<button type="button" class="gtile${cls}" ${attr} aria-pressed="${on}" aria-label="${esc(nameOf(id))}: ${line}"><b>${esc(fFirst(id,regsAll))}</b><small>${line}</small></button>`;
@@ -1521,9 +1532,10 @@ function viewFlowPlayers(){
     addSub=`<div class="gcard gsubadd">${gNameBox('newSub')}
       <label class="gsel"><span>Subbing for</span><select id="newSubFor" aria-label="Who the sub is replacing">${forOpts('','')}</select></label>
       <button type="button" class="gbtn dash" data-act="addSub">+ Add sub</button></div>`;
+    removedHtml=gPrev(gKnownSubs(),forOpts('','').replace(/^<option value="">.*?<\/option>/,''));
     n=pk.length+ps.length;
   } else {
-    const gone=s.removed||[], regsIn=s.players.filter(id=>!isSub(s,id)), subIds=s.players.filter(id=>isSub(s,id)&&!gone.includes(id));
+    const gone=s.removed||[], regsIn=s.players.filter(id=>!isSub(s,id)), subIds=s.players.filter(id=>isSub(s,id)&&!gone.includes(id)&&!s.out.includes(id));
     tiles=regsIn.slice().sort(byName).map(id=>{ const on=!s.out.includes(id), by=Object.entries(s.subs||{}).find(([k,o])=>o===id&&!s.out.includes(k));
       return tile(id,on,`data-id="${id}"`,on?'✓ Here':by?`${esc(fFirst(by[0],s.players))} subbing`:'Out',' toggle'); }).join('')
       + regsAll.filter(id=>!s.players.includes(id)).sort(byName).map(id=>tile(id,false,`data-flate="${id}"`,'Out')).join('');
@@ -1532,16 +1544,14 @@ function viewFlowPlayers(){
     addSub=`<div class="gcard gsubadd">${gNameBox('subName')}
       <label class="gsel"><span>Subbing for</span><select id="subFor" aria-label="Who the sub is replacing"><option value="">No one, an extra player</option>${gForOpts(s)}</select></label>
       <button type="button" class="gbtn dash" data-act="gsubB">+ Add sub</button></div>`;
-    removedHtml= gone.length ? `<p class="glbl">Removed today</p><div class="gpeople">${gone.map(id=>`<div class="gcard gperson grem"><span><b>${esc(nameOf(id))}</b><small>${s.rounds.some(R=>R.games.some(g=>scored(g)&&g.a.concat(g.b).includes(id)))?'Sub · scores kept':'Sub'}</small></span>${gForBtn(s,id)}</div>`).join('')}</div>` : '';
+    { const off=gone.concat(s.players.filter(id=>isSub(s,id)&&s.out.includes(id))); removedHtml=gPrev([...new Set(off.concat(gKnownSubs()))].sort(byName),gForOpts(s)); }
     n=hereIds(s).length;
   }
   const c=Math.min(cfg.courts,Math.floor(n/4)), so=n-c*4;
-  return `${gTop('Players',gChip(`${n} ${built?'here':'playing'}`))}<p class="ghint">${built?'Tap a name to mark Here or Out':'Tap a name who isn’t coming'}</p>
-    <p class="glbl">Registered · ${esc(S.name)}</p>
+  return `${gTop('Players')}<p class="gsum">${n<4?'Need at least 4 players':`${n} ${built?'here':'playing'} · ${c} court${c===1?'':'s'} · ${so?so+' sit out each round':'nobody sits out'}`}</p>
     ${regsAll.length||built?`<div class="gtiles">${tiles}</div>`:'<p class="ghint">No registered players yet. Add them in Setup › Players.</p>'}
-    <p class="glbl">Subs this week</p>${addSub}${subs?`<div class="gpeople">${subs}</div>`:''}
+    ${addSub}${subs?`<div class="gpeople">${subs}</div>`:''}
     ${removedHtml}<div class="gfill"></div>
-    <p class="gsum">${n<4?'Need at least 4 players':`${n} ${built?'here':'playing'} · ${c} court${c===1?'':'s'} · ${so?so+' sit out each round':'nobody sits out'}`}</p>
     <button type="button" class="gbtn lemon" ${built?'data-tab="today"':'data-act="build"'}>Done · go to Rounds</button>`;
 }
 /* ---- Rounds: the courts first, then tap a court to score it ---- */
@@ -1697,6 +1707,7 @@ function gNewDraft(){ const S=season(), L=gNewDates(), m=String(S.name||'').matc
   return {q:1,name:'',ideas:fHas()?[nx,`${S.name} 2`].filter((x,k,a)=>a.indexOf(x)===k):['Session 1'],dates:L,date:null,days:[],weeks:5,players:[],add:false}; }
 function fDraftPlan(){ const W=ui.nw; return W.date?seasonPlan({startDate:W.date,weeks:W.weeks,days:W.days.length?W.days:[dowOf(W.date)],skip:[]}).flatMap(r=>r.dates):[]; }
 function gCanNext(W){ return W.q===1?!!W.name.trim():W.q===2?!!W.date:W.q===3?W.days.length>0:true; }
+const gRestoreAsk=()=>`<div class="gnote gdask">${esc(restoreInfo)}<button type="button" class="gbtn lemon" data-act="restoreYes">${restoreData.kind==='session'?'Add it back':'Replace with this backup'}</button><button type="button" class="gbtn ghost" data-act="restoreNo">Cancel</button></div>`;
 function viewFlowSetup(){
   const has=fHas(), S=season(), W=ui.nw; let st=ui.stab||(has?'session':'newS'); if(W) st='newS'; ui.stab=st;
   const strip=GTABS.map(([k,l])=>k==='-'?'<i class="gsep" aria-hidden="true"></i>':`<button type="button" role="tab" class="gst${k===st?' on':''}" data-stab="${k}" aria-selected="${k===st}"><i aria-hidden="true"></i>${gsvg(GP[k==='mail'?'mail':k==='newS'?'newS':k],26,2.2)}<span>${l}</span></button>`).join('');
@@ -1705,17 +1716,20 @@ function viewFlowSetup(){
   let title=T[0], sub=T[1], body='';
   if(st==='session'){ const L=seasonsSorted().slice().reverse(), rng=x=>`${esc(gD(x.startDate))} – ${esc(gD(seasonEnd(x)))}`;
     body=`<label class="glbl" for="seasonName">Name of the session showing</label><input class="gfield big" id="seasonName" type="text" autocomplete="off" value="${esc(S.name)}">
-      <p class="glbl">All sessions · tap one to show it</p><div class="gpeople">${L.map(x=>`<button type="button" class="gcard gperson gsess${x.id===S.id?' on':''}" data-gseason="${x.id}" aria-pressed="${x.id===S.id}"><span><b>${esc(x.name)}</b><small>${rng(x)}</small></span>${x.id===S.id?'<em class="gshow">Showing</em>':''}</button>`).join('')}</div>`; }
-  if(st==='weeks'){ const t=todayISO(), plan=seasonPlan(S), end=seasonEnd(S); let curSet=false;
-    body=`<div class="gwks">${plan.map(r=>{ const d=r.dates[0], x=sessions[d], played=!!(x&&(x.rounds||[]).some(R=>R.games.some(scored)))||(r.week&&r.dates[r.dates.length-1]<t), now=!played&&r.week&&!curSet&&d>=t; if(now) curSet=true;
-      if(!r.week) return `<div class="gwk skip"><span class="gwn">–</span><span class="gwd"><b>${esc(gD(d))}</b><small>Skipped</small></span><button type="button" class="gwb undo" data-skip="${r.o}" aria-label="Undo skip of ${esc(gD(d))}">Undo</button></div>`;
-      return `<div class="gwk${now?' now':played?' past':''}"><span class="gwn">${played?'✓':r.week}</span><span class="gwd"><b>${esc(gD(d))}</b><small>${played?'Played':now?'This week':''}</small></span>${played||now?'':`<button type="button" class="gwb" data-skip="${r.o}" aria-label="Skip ${esc(gD(d))}">Skip</button>`}</div>`; }).join('')}</div>
+      <p class="glbl">All sessions · tap one to show it</p><div class="gpeople">${L.map(x=>`<button type="button" class="gcard gperson gsess${x.id===S.id?' on':''}" data-gseason="${x.id}" aria-pressed="${x.id===S.id}"><span><b>${esc(x.name)}</b><small>${rng(x)}</small></span>${x.id===S.id?'<em class="gshow">Showing</em>':''}</button>`).join('')}</div><div class="gfill"></div>
+      ${ui.gdel===S.id?`<div class="gnote gdask"><b>Delete ${esc(S.name)}?</b>${ui.gdelc?'<button type="button" class="gbtn red" data-act="gdelYes">Copy saved · Delete now</button>':`<button type="button" class="gbtn lemon" data-act="gdelCopy">Save a copy first</button><button type="button" class="gbtn redline" data-act="gdelYes">Delete without a copy</button>`}<button type="button" class="gbtn ghost" data-act="gdelNo">Keep it</button></div>`:`<button type="button" class="gbtn redline" data-act="gdel">Delete ${esc(S.name)}</button>`}`; }
+  if(st==='weeks'){ const t=todayISO(), plan=seasonPlan(S), end=seasonEnd(S), dn=daysOf(S), f0=plan.length?plan[0].dates[0]:S.startDate; let curSet=false;
+    const extra=daysIn(S).filter(x=>(x.rounds||[]).some(R=>R.games.some(scored))&&!plan.some(r=>r.dates.includes(x.date))).map(x=>({x:1,dates:[x.date]}));   /* played before the days were changed */
+    body=`<div class="gcard gwset"><label class="gwrow"><small>First day</small><span class="gdpick"><b>${esc(gD(f0))}</b>${gsvg(GP.down,18,2.8)}<input type="date" id="gStart" value="${f0}" aria-label="First game day"></span></label>
+        <div class="gwdays" role="group" aria-label="Game days">${[1,2,3,4,5,6,0].map(k=>`<button type="button" class="${dn.includes(k)?'on':''}" data-gwd="${k}" aria-pressed="${dn.includes(k)}" aria-label="${GDAYN[k]}">${DOW[k].slice(0,2)}</button>`).join('')}</div>
+        <div class="gwrow"><button type="button" class="gsb sm" data-gwn="-1" aria-label="One week less">&#8722;</button><b class="gwnum">${S.weeks} week${S.weeks===1?'':'s'}</b><button type="button" class="gsb sm" data-gwn="1" aria-label="One week more">+</button></div></div>
+      <div class="gwks">${extra.concat(plan).sort((a,b)=>a.dates[0]<b.dates[0]?-1:1).map(r=>{ if(r.x) return `<div class="gwk past"><span class="gwn">✓</span><span class="gwd"><b>${esc(gD(r.dates[0]))}</b><small>Played</small></span></div>`; const d=r.dates[0], dl=r.dates.length>1?r.dates.map((q,i)=>i&&q.slice(0,7)===r.dates[i-1].slice(0,7)?String(+q.slice(8)):fmtDate(q,{month:'short',day:'numeric'})).join(', '):gD(d), played=r.dates.some(q=>sessions[q]&&(sessions[q].rounds||[]).some(R=>R.games.some(scored)))||(r.week&&r.dates[r.dates.length-1]<t), now=!played&&r.week&&!curSet&&r.dates[r.dates.length-1]>=t; if(now) curSet=true;
+      if(!r.week) return `<div class="gwk skip"><span class="gwn">–</span><span class="gwd"><b>${esc(dl)}</b><small>Skipped</small></span><button type="button" class="gwb undo" data-skip="${r.o}" aria-label="Undo skip of ${esc(gD(d))}">Undo</button></div>`;
+      return `<div class="gwk${now?' now':played?' past':''}"><span class="gwn">${played?'✓':r.week}</span><span class="gwd"><b>${esc(dl)}</b><small>${played?'Played':now?(r.dates[0]<=addDays(t,6-dowOf(t))?'This week':'Next'):''}</small></span>${played||now?'':`<button type="button" class="gwb" data-skip="${r.o}" aria-label="Skip ${esc(gD(d))}">Skip</button>`}</div>`; }).join('')}</div>
       <p class="gfoot">Last week: ${esc(gD(end))}${(S.skip||[]).length?' · moved for skipped week':''}</p>`; }
-  if(st==='courts'){ const s=sess(), here=s.rounds.length?hereIds(s).length:pickSet().length+pickSubs().length, use=Math.min(cfg.courts,Math.floor(here/4)), mw=cfg.courts>8?34:42;
-    body=`${gStep('data-fc="-1"','data-fc="1"',cfg.courts,cfg.courts===1?'court':'courts','One court less','One court more')}
-      <div class="gminis">${Array.from({length:cfg.courts},(_,k)=>`<span class="gmini${k>=use&&here>=4?' fade':''}" style="width:${mw}px;height:${Math.round(mw*1.6)}px"><i></i><input class="gmb" type="text" inputmode="numeric" maxlength="4" data-cnum="${k}" value="${esc((cfg.courtNums||[])[k]||'')}" placeholder="${k+1}" aria-label="Number of court ${k+1}" style="width:${Math.round(mw*.8)}px;height:${Math.round(mw*.8)}px"></span>`).join('')}</div>
-      <p class="gtip">Tap a ball to type that court’s real number. Today’s and later rounds show these numbers; past days keep theirs.</p>
-      ${here>=4?`<div class="gnote">${here} here today, so ${use} ${use===1?'court plays':'courts play'}${here-use*4>0?` and ${here-use*4} sit out each round.`:'.'}${cfg.courts>use?' Faded courts stay empty.':''}</div>`:''}`; }
+  if(st==='courts') body=`${gStep('data-fc="-1"','data-fc="1"',cfg.courts,cfg.courts===1?'court':'courts','One court less','One court more')}
+      <div class="gminis">${Array.from({length:cfg.courts},(_,k)=>`<span class="gmini"><i></i><input class="gmb" type="text" inputmode="numeric" maxlength="4" data-cnum="${k}" value="${esc((cfg.courtNums||[])[k]||'')}" placeholder="${k+1}" aria-label="Number of court ${k+1}"></span>`).join('')}</div>
+      <p class="gtip">Tap to change</p>`;
   if(st==='times'){ const [h,m]=(cfg.startTime||'09:00').split(':').map(Number), len=x=>{ const H=Math.floor(x/60), M=x%60; return (H?H+' h':'')+(H&&M?' ':'')+(M?M+' min':''); }, fm=(cfg.gameEnd||'cap'), wb=!!cfg.wb2;
     const box=(label,val,a1,a2,w)=>`<div class="gcard gtbox"><small>${label}</small><div>${`<button type="button" class="gsb" ${a1} aria-label="Less ${w}">&#8722;</button><b>${val}</b><button type="button" class="gsb" ${a2} aria-label="More ${w}">+</button>`}</div></div>`;
     body=`${box('First game',`${h%12||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`,'data-gst="-15"','data-gst="15"','start time')}${box('Play time',len(+cfg.session||0),'data-set="session" data-d="-15"','data-set="session" data-d="15"','play time')}${box('Each round',`${cfg.per} min`,'data-set="per" data-d="-1"','data-set="per" data-d="1"','round length')}
@@ -1739,13 +1753,12 @@ function viewFlowSetup(){
       ${todayISO()>S.startDate?`<p class="gtip">Players added now count from today, so earlier game days aren’t counted as missed.</p>`:''}`; }
   if(st==='backup'){ const wk=new Set(Object.values(sessions).filter(x=>inSeason(x)&&(x.rounds||[]).some(R=>R.games.some(scored))).map(x=>x.date)).size, np=regularsOf(S).length;
     body=`<div class="gcard gbk"><small>Last backup</small><b>${esc(cfg.lastBackup||'Not yet')}</b><small>${np} player${np===1?'':'s'} · ${wk} week${wk===1?'':'s'} of scores</small></div>
-      <button type="button" class="gbtn lemon" data-act="gbackup">Back up now</button><p class="gtip">Saves one file with players, weeks and every score.</p><div class="gfill"></div>
-      <button type="button" class="gbtn ghost" data-act="restore">Restore a backup</button>`; }
+      <button type="button" class="gbtn lemon" data-act="gbackup">Back up now</button><p class="gtip">Saves one file with players, weeks and every score.</p><div class="gfill"></div>${restoreData?gRestoreAsk():'<button type="button" class="gbtn ghost" data-act="restore">Restore a backup</button>'}`; }
   if(st==='newS'&&!W){ const end=seasonEnd(S);
     body= has ? `<div class="gnote"><b>One session at a time</b>${esc(S.name)} keeps its game days through ${esc(gD(end))}. The new one takes over after that. Scores stay saved.</div>`
       : `<div class="gnote"><b>Let’s get playing</b>Set up your first session.</div>`;
     body+=`<div class="gcard ginfo"><b>5 quick questions</b>Name · Start date · Days · Weeks · Players</div><div class="gfill"></div>
-      ${has?'':'<button type="button" class="gbtn ghost" data-act="restore">Restore from a backup</button>'}<button type="button" class="gbtn lemon" data-gnw="1">Start a new session</button>`; }
+      ${has?'':restoreData?gRestoreAsk():'<button type="button" class="gbtn ghost" data-act="restore">Restore from a backup</button>'}<button type="button" class="gbtn lemon" data-gnw="1">Start a new session</button>`; }
   if(st==='newS'&&W){ const q=W.q; title=GWQ[q]; sub=q<6?`Question ${q} of 5`:'Check, then create';
     let c='';
     if(q===1) c=`<input class="gfield big" id="nwName" type="text" autocomplete="off" aria-label="Session name" placeholder="Type a name" value="${esc(W.name)}"><p class="glbl">Or tap one</p>${W.ideas.map(x=>`<button type="button" class="gopt${W.name===x?' on':''}" data-gidea="${esc(x)}">${esc(x)}</button>`).join('')}`;
@@ -1865,8 +1878,17 @@ function gTurnOpen(){
 function gGo(k){ if(gTn) gTn.finish(); const s=sess(), i=ui.round==null?firstOpen(s):ui.round, R=s.rounds[i]; if(!R||k<0||k>=R.games.length||k===ui.fsc) return;
   const T=matchMedia('(prefers-reduced-motion:reduce)').matches?null:gTurnOpen(); if(!T){ ui.fslide=''; ui.fsc=k; render(); return; }
   T.go(k>T.ci?1:-1,k,T.fx==='flip'?560:420); }
+function gPlanDone(){ sel=null; userPicked=false; ui.round=null; ui.fsc=null; saveCfg(); render(); }
+/* new first day: a one-day session moves to that weekday; skipped weeks stay skipped on the calendar */
+function gSetStart(v){ const S=season(); if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){ render(); return; }
+  const pl=daysIn(S).filter(x=>(x.rounds||[]).some(R=>R.games.some(scored))).map(x=>x.date).sort(); if(pl.length&&v>pl[0]){ toast(`${gD(pl[0])} already has scores.`); render(); return; }
+  const ws=d=>addDays(d,-dowOf(d)), diff=Math.round((Date.parse(ws(S.startDate)+'T12:00:00Z')-Date.parse(ws(v)+'T12:00:00Z'))/6048e5), one=daysOf(S).length===1;
+  S.skip=(S.skip||[]).map(o=>o+diff).filter(o=>o>=0); S.startDate=v; if(one) S.days=[dowOf(v)]; gPlanDone(); }
 function flowClick(d,t){
-  if(d.gseason){ ui.season=d.gseason; sel=null; userPicked=false; ui.player=null; render(); toast(`Showing ${season().name}`); return true; }
+  if(d.gwd!=null){ const S=season(), k=+d.gwd, cur=daysOf(S); if(cur.length===1&&cur[0]===k){ toast('Keep at least one day.'); return true; } S.days=cur.includes(k)?cur.filter(x=>x!==k):cur.concat([k]).sort((a,b)=>a-b); gPlanDone(); return true; }
+  if(d.gwn){ const S=season(), last=Math.max(1,...seasonPlan(S).filter(r=>r.week&&r.dates.some(q=>sessions[q]&&(sessions[q].rounds||[]).some(R=>R.games.some(scored)))).map(r=>r.week)), n=(S.weeks|0)+(+d.gwn);
+    if(n<last){ toast(last===1?'One week is the least.':`Week ${last} already has scores.`); return true; } S.weeks=Math.min(52,n); gPlanDone(); return true; }
+  if(d.gseason){ ui.gdel=null; ui.season=d.gseason; sel=null; userPicked=false; ui.player=null; render(); toast(`Showing ${season().name}`); return true; }
   if(d.stab){ ui.stab=d.stab; ui.fregEdit=null; render(); return true; }
   if(d.gnw){ ui.nw=gNewDraft(); render(); return true; }
   if(d.gq!=null){ fReadInputs(); const W=ui.nw; if(!W) return true; const q=+d.gq;
@@ -1918,6 +1940,10 @@ function flowClick(d,t){
       snap(); R.done=true; ui.round=null; ui.fsc=null; saveSession(); if(ui.timer&&ui.timer.round===+d.r){ alarmStop(); ui.timer=null; } gFlip(()=>{ render(); window.scrollTo(0,0); });
       const nx=firstOpen(s); toast(nx<s.rounds.length?`Round ${nx+1} is up.`:'All rounds finished.',true); return true; }
     case 'gsync': cfg.mailSent=JSON.stringify(gMail()); saveCfg(); syncInvites(false); return true;
+    case 'gdel': if(cfg.seasons.length<2){ toast('This is your only session. Start a new one first.'); return true; } ui.gdel=season().id; ui.gdelc=false; render(); { const q=document.querySelector('.gdask'); if(q) q.scrollIntoView({block:'center',behavior:'smooth'}); } return true;
+    case 'gdelNo': ui.gdel=null; render(); return true;
+    case 'gdelCopy': saveSessionCopy(season()).then(ok=>{ if(ok) ui.gdelc=true; else toast('No copy was saved.'); render(); }); return true;
+    case 'gdelYes': { const S=season(); if(ui.gdel!==S.id) return true; const n=S.name; ui.gdel=null; deleteSession(S.id); render(); window.scrollTo(0,0); toast(`${n} deleted`); return true; }
     case 'gbackup': cfg.lastBackup=new Date().toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'}); saveCfg(); render(); saveBackup(); return true;
     case 'nwAdd': { const n=($('#nwN').value||'').trim().replace(/\s+/g,' '), e=($('#nwE').value||'').trim(); if(!n){ toast('Type a name.'); return true; }
       ui.nw.players.push({name:n,email:e}); render(); const f2=$('#nwN'); if(f2) f2.focus(); return true; }
@@ -1983,7 +2009,9 @@ function flowInit(){ if(!FLOW) return;
   document.addEventListener('focusin',e=>{ if(nb(e)&&e.target.matches('input')) gNames(e.target,true); });
   document.addEventListener('input',e=>{ if(nb(e)) gNames(e.target,true); });
   document.addEventListener('focusout',e=>{ const b=nb(e); if(b) setTimeout(()=>{ if(!b.contains(document.activeElement)) gNames(b.querySelector('input'),false); },180); });
-  document.addEventListener('change',e=>{ const id=e.target.dataset&&e.target.dataset.gsubin; if(id&&e.target.value) gSubIn(id,e.target.value); });
+  document.addEventListener('change',e=>{ if(e.target.id==='gStart'){ gSetStart(e.target.value); return; }
+    const pv=e.target.dataset&&e.target.dataset.gprev; if(pv&&e.target.value){ const f=e.target.value; if(sess().rounds.length){ gSubIn(pv,f); return; }
+      const ps=pickSubs(); if(!ps.includes(pv)) ps.push(pv); if(f!=='none') setSubFor(pv,f); saveCfg(); render(); availChanged(); toast(`${nameOf(pv)} ${f==='none'?'is in':'subs for '+nameOf(f)}`); return; } const id=e.target.dataset&&e.target.dataset.gsubin; if(id&&e.target.value) gSubIn(id,e.target.value); });
   let sw=null;
   document.addEventListener('pointerdown',e=>{ const t=e.target, w=t.closest&&t.closest('.gswipe');
     document.querySelectorAll('.gswipe.open').forEach(r=>{ if(r!==w) r.classList.remove('open'); });   /* taps inside an open row (its Delete included) leave it open */
@@ -1995,7 +2023,7 @@ function flowInit(){ if(!FLOW) return;
     sw.w.classList.toggle('far',sw.was&&dx<-80); },true);
   document.addEventListener('pointerup',()=>{ if(!sw) return; const {w,row,on,dx,was}=sw; sw=null; w.classList.remove('drag','far');
     if(!on) return;
-    if(was&&dx<-80){ row.style.transition=''; row.style.transform=`translateX(-${row.offsetWidth}px)`; const del=w.querySelector('.gdel'); setTimeout(()=>{ if(del) del.click(); },160); }
+    if(was&&dx<-80){ row.style.transition=''; row.style.transform=`translateX(-${row.offsetWidth}px)`; const del=w.querySelector('.gdask'); setTimeout(()=>{ if(del) del.click(); },160); }
     else { row.style.transition=''; row.style.transform=''; if(dx<-40) w.classList.add('open'); else if(dx>30) w.classList.remove('open'); else w.classList.toggle('open',was); }
     w.dataset.swiped='1'; setTimeout(()=>delete w.dataset.swiped,60); },true);
   document.addEventListener('click',e=>{ const w=e.target.closest&&e.target.closest('.gswipe'); if(w&&w.dataset.swiped&&!e.target.closest('.gdel')){ e.stopPropagation(); e.preventDefault(); return; }
@@ -2528,7 +2556,7 @@ function viewSetup(){
       </div></section>`:''}`;
   const P4=`    ${mode==='local'?`<section class="card"><h2 style="font-size:20px">Backup</h2><p class="note">Your sessions are saved on this device only. Save a backup after each week so you can restore it if this app's data is ever cleared.</p>
       <div class="row2"><button type="button" class="btn ghost" data-act="backup">Save backup</button><button type="button" class="btn ghost" data-act="restore">Restore</button></div>
-      ${restoreData?`<div class="confirm"><span>${esc(restoreInfo)}</span><div class="row2"><button type="button" class="btn danger" data-act="restoreYes">Replace with backup</button><button type="button" class="btn ghost small" data-act="restoreNo">Cancel</button></div></div>`:''}</section>`:''}`;
+      ${restoreData?`<div class="confirm"><span>${esc(restoreInfo)}</span><div class="row2"><button type="button" class="btn danger" data-act="restoreYes">${restoreData.kind==='session'?'Add it back':'Replace with backup'}</button><button type="button" class="btn ghost small" data-act="restoreNo">Cancel</button></div></div>`:''}</section>`:''}`;
   if(!setting&&!ro) return setupTabs({S,regs,opts,dayBtns,weeks,dis,delOK,P2,P4,listBox});
   const steps=[[setting?'Game days & weeks':'Session',P1,setting?'Days':'Session',IC.cal],['Courts & timing',P2,'Courts',IC.court],['Regular players',PR,'Players',IC.people]];
   if(!setting){ if(P3.trim()) steps.push(['App look',P3,'Look',IC.palette]); if(P4.trim()) steps.push(['Backup',P4,'Backup',IC.save]); }
@@ -3401,6 +3429,32 @@ function addLate(){
   ui.form=null; delete ui.draft[sel]; saveCfg();
   const {f,total}=rebuild(); toast(`${n} added${f<total?`. Rounds ${f+1}–${total} updated`:''}`);
 }
+/* A copy of one session (its days, scores and players). Restoring it adds the session back and leaves everything else alone. */
+const daysIn=S=>Object.values(sessions).filter(x=>sid(x)===S.id);
+async function saveSessionCopy(S){
+  const ds=clone(daysIn(S)), used=new Set([...(S.regulars||[]),...regularsOf(S)]); ds.forEach(x=>{ x.seasonId=S.id; [...(x.players||[]),...(x.out||[]),...(x.removed||[]),...Object.keys(x.subs||{}),...Object.values(x.subs||{})].forEach(p=>used.add(p)); (x.rounds||[]).forEach(R=>{ (R.sits||[]).forEach(p=>used.add(p)); R.games.forEach(g=>g.a.concat(g.b).forEach(p=>used.add(p))); }); });
+  const roster={}; used.forEach(p=>{ if(cfg.roster[p]) roster[p]=cfg.roster[p]; }); const emails={}; Object.keys(roster).forEach(p=>{ const e=emailOf(p); if(e) emails[p]=e; });
+  const name=`pickleball-${S.name.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')||'session'}-${todayISO()}.json`;
+  const c=clone(cfg); delete c.invite; c.seasons=[clone(S)]; c.roster=roster; c.emails=emails;
+  const data=JSON.stringify({app:'pickleball-round-robin',version:4,kind:'session',savedAt:new Date().toISOString(),cfg:c,emails,sessions:Object.fromEntries(ds.map(x=>[x.date,x]))}), file=new File([data],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file],title:name}); return true; }catch(e){ if(e&&e.name==='AbortError') return false; } }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); return true; }
+/* returns '' when added, or why not */
+function addSessionBack(v){
+  const S0=v.cfg.seasons[0], map={}, taken=new Set(Object.keys(cfg.roster));
+  if(cfg.seasons.some(x=>x.id===S0.id)) return `${S0.name} is already here.`;
+  const clash=Object.keys(v.sessions).filter(d=>sessions[d]&&(sessions[d].rounds||[]).length); if(clash.length) return `Another session already has games on ${fmtDate(clash[0],{month:'short',day:'numeric'})}.`;
+  Object.entries(v.cfg.roster||{}).forEach(([id,n])=>{ if(cfg.roster[id]===n){ map[id]=id; return; } const same=Object.keys(cfg.roster).find(k=>cfg.roster[k]===n); if(same){ map[id]=same; return; }
+    let k=id; if(taken.has(k)){ do{ k='p'+(cfg.nextId++); }while(taken.has(k)); } taken.add(k); map[id]=k; cfg.roster[k]=n; });
+  Object.keys(cfg.roster).forEach(k=>{ const m=/^p(\d+)$/.exec(k); if(m&&+m[1]>=cfg.nextId) cfg.nextId=+m[1]+1; });
+  const walk=o=>typeof o==='string'?(map[o]||o):Array.isArray(o)?o.map(walk):o&&typeof o==='object'?Object.fromEntries(Object.entries(o).map(([k,x])=>[map[k]||k,k==='name'||k==='id'||k==='seasonId'?x:walk(x)])):o;
+  cfg.seasons.push(walk(clone(S0))); Object.entries(clone(v.sessions)).forEach(([d,x])=>{ sessions[d]=walk(x); });
+  Object.entries(v.emails||{}).forEach(([id,e])=>{ const k=map[id]; if(k&&!emailOf(k)) setEmail(k,e); });
+  return ''; }
+function deleteSession(id){
+  const first=cfg.seasons[0].id; Object.values(sessions).forEach(x=>{ if(!x.seasonId) x.seasonId=first; });
+  Object.keys(sessions).forEach(d=>{ if(sessions[d].seasonId===id) delete sessions[d]; });
+  cfg.seasons=cfg.seasons.filter(x=>x.id!==id); ui.season=null; sel=null; userPicked=false; ui.round=null; ui.fsc=null; ui.fcl=null; ui.histOpen=undefined; ui.timer=null; saveCfg(); saveLocal(); }
 async function saveBackup(){
   const name=`pickleball-backup-${todayISO()}.json`;
   const data=JSON.stringify({app:'pickleball-round-robin',version:4,savedAt:new Date().toISOString(),cfg,sessions});
@@ -3559,7 +3613,8 @@ document.addEventListener('click',e=>{
     case 'backup': saveBackup(); return;
     case 'restore': $('#restoreFile').click(); return;
     case 'restoreNo': restoreData=null; render(); return;
-    case 'restoreYes': cfg=migrate(clone(restoreData.cfg)); sessions=clone(restoreData.sessions); restoreData=null; ui.season=null; sel=null; userPicked=false; ui.draft={}; saveLocal(); render(); toast('Backup restored'); return;
+    case 'restoreYes': if(restoreData.kind==='session'){ const nm=restoreData.cfg.seasons[0].name, id=restoreData.cfg.seasons[0].id, no=addSessionBack(restoreData); restoreData=null; if(!no){ ui.season=id; sel=null; userPicked=false; saveCfg(); saveLocal(); } render(); toast(no||`${nm} is back`); return; }
+      cfg=migrate(clone(restoreData.cfg)); sessions=clone(restoreData.sessions); restoreData=null; ui.season=null; sel=null; userPicked=false; ui.draft={}; saveLocal(); render(); toast('Backup restored'); return;
   }
 });
 document.addEventListener('input',e=>{
@@ -3592,7 +3647,7 @@ document.addEventListener('change',e=>{
   if(t.id==='restoreFile'){ const f=t.files&&t.files[0]; t.value=''; if(!f) return;
     f.text().then(txt=>{ const v=JSON.parse(txt); if(!v||typeof v.cfg!=='object'||typeof v.sessions!=='object') throw 0;
       const c=migrate(clone(v.cfg)), wk=Object.values(v.sessions).filter(x=>(x.rounds||[]).length).length;
-      restoreData=v; restoreInfo=`Backup from ${v.savedAt?new Date(v.savedAt).toLocaleString():'an unknown date'}: ${c.seasons.length} session${c.seasons.length>1?'s':''}, ${wk} scheduled week${wk===1?'':'s'}. Restoring replaces everything on this device.`; render(); })
+      restoreData=v; restoreInfo=v.kind==='session'?`Adds ${c.seasons[0].name} back with its days and scores. Everything else here stays as it is.`:`Backup from ${v.savedAt?new Date(v.savedAt).toLocaleString():'an unknown date'}: ${c.seasons.length} session${c.seasons.length>1?'s':''}, ${wk} scheduled week${wk===1?'':'s'}. Restoring replaces everything on this device.`; render(); })
     .catch(()=>toast('That file isn’t a Pickleball backup.')); return; }
 });
 document.addEventListener('keydown',e=>{
