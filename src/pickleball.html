@@ -823,11 +823,14 @@ html.flow #view .gseg2 button[aria-pressed="true"],html.flow #view .gseg3 button
 /* setup */
 .gsetup{flex:1;min-height:0;display:flex;gap:10px;margin-left:-20px}
 .gstrip2{width:92px;flex:none;display:flex;flex-direction:column;gap:6px;padding:6px 6px 6px 8px;background:var(--gst);border-radius:0 24px 24px 0;box-sizing:border-box;align-self:flex-start;position:sticky;top:12px}
-html.flow #view .gst{position:relative;min-height:62px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--gmu);transition:background .2s,color .2s}
+html.flow #view .gst{position:relative;min-height:58px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--gmu);transition:background .2s,color .2s}
 html.flow #view .gst span{font-size:13px;font-weight:800}
 html.flow #view .gst.on{background:#fff;color:var(--ggr);box-shadow:0 1px 2px rgba(38,53,36,.08),0 4px 10px rgba(38,53,36,.12)}
 html.flow #view .gst.on span{font-weight:900;color:var(--gin)}
 .gst i{position:absolute;left:-8px;top:28%;bottom:28%;width:5px;border-radius:0 4px 4px 0;background:var(--glme);opacity:0;transition:opacity .2s}.gst.on i{opacity:1}
+.gsep{display:block;height:2px;margin:4px 10px;border-radius:2px;background:#D5C98C;opacity:.7}
+html.flow #view .gsess.on{border-color:var(--ggr);box-shadow:var(--gshg)}
+.gshow{font-style:normal;font-size:12px;font-weight:900;color:#fff;background:var(--ggr);border-radius:999px;padding:4px 9px;margin-right:4px}
 .gpane{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
 .gph h2{font-size:23px;font-weight:900;line-height:1.15}.gph p{font-size:15px;font-weight:700;color:var(--gmu);margin-top:2px}
 .gwks{display:flex;flex-direction:column;gap:6px}
@@ -1043,7 +1046,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.21-5';
+const APP_VERSION='2026.12.21-6';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1326,6 +1329,7 @@ const GP={back:'<path d="M15 5l-7 7 7 7"/>',go:'<path d="M9 5l7 7-7 7"/>',
   mail:'<path d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 7l9 6 9-6"/>',
   backup:'<path d="M12 15V4M7 9l5-5 5 5M5 20h14"/>',
   newS:'<path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8v8M8 12h8"/>',
+  session:'<path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="1.6"/>',
   help:'<path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>'};
 const gsvg=(p,w=26,sw=2.2,c='currentColor')=>`<svg aria-hidden="true" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const fHas=()=>!!(cfg.onboarded||Object.keys(cfg.roster).length||Object.values(sessions).some(x=>(x.rounds||[]).length));
@@ -1485,7 +1489,7 @@ function viewFlowStandings(){
 }
 
 /* ---- Setup: side tabs ---- */
-const GTABS=[['weeks','Weeks'],['courts','Courts'],['times','Times'],['mail','Emails'],['players','Players'],['backup','Backup'],['newS','New'],['help','Help']];
+const GTABS=[['session','Session'],['weeks','Weeks'],['courts','Courts'],['times','Times'],['players','Players'],['mail','Emails'],['newS','New'],['-',''],['backup','Backup'],['help','Help']];
 const GWQ=['','What should we call it?','When does it start?','Which days do you play?','How many weeks?','Who’s in it?','All set?'];
 const GDAYN=['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'];
 function gNewDates(){ const has=fHas(), S=season(), days=has?daysOf(S):[dowOf(todayISO())], out=[]; let d=has?addDays(seasonEnd(S),1):todayISO();
@@ -1495,11 +1499,14 @@ function gNewDraft(){ const S=season(), L=gNewDates(), m=String(S.name||'').matc
 function fDraftPlan(){ const W=ui.nw; return W.date?seasonPlan({startDate:W.date,weeks:W.weeks,days:W.days.length?W.days:[dowOf(W.date)],skip:[]}).flatMap(r=>r.dates):[]; }
 function gCanNext(W){ return W.q===1?!!W.name.trim():W.q===2?!!W.date:W.q===3?W.days.length>0:true; }
 function viewFlowSetup(){
-  const has=fHas(), S=season(), W=ui.nw; let st=ui.stab||(has?'weeks':'newS'); if(W) st='newS'; ui.stab=st;
-  const strip=GTABS.map(([k,l])=>`<button type="button" role="tab" class="gst${k===st?' on':''}" data-stab="${k}" aria-selected="${k===st}"><i aria-hidden="true"></i>${gsvg(GP[k==='mail'?'mail':k==='newS'?'newS':k],26,2.2)}<span>${l}</span></button>`).join('');
+  const has=fHas(), S=season(), W=ui.nw; let st=ui.stab||(has?'session':'newS'); if(W) st='newS'; ui.stab=st;
+  const strip=GTABS.map(([k,l])=>k==='-'?'<i class="gsep" aria-hidden="true"></i>':`<button type="button" role="tab" class="gst${k===st?' on':''}" data-stab="${k}" aria-selected="${k===st}"><i aria-hidden="true"></i>${gsvg(GP[k==='mail'?'mail':k==='newS'?'newS':k],26,2.2)}<span>${l}</span></button>`).join('');
   const dayLine=daysOf(S).map(k=>GDAYN[k]).join(', ');
-  const T={weeks:['Weeks',`${dayLine} · ${clock(0)}`],courts:['Courts','How many we play on'],times:['Round times','For this session'],mail:['Emails','What goes out to players'],players:['Players','Registered for this session'],backup:['Backup','Keeps scores safe'],newS:['New session','Start the next one'],help:['Help','Rules and how it works']}[st];
+  const T={session:['Session','Names, and which one is showing'],weeks:['Weeks',`${dayLine} · ${clock(0)}`],courts:['Courts','How many we play on'],times:['Round times','For this session'],mail:['Emails','What goes out to players'],players:['Players','Registered for this session'],backup:['Backup','Keeps scores safe'],newS:['New session','Start the next one'],help:['Help','Rules and how it works']}[st];
   let title=T[0], sub=T[1], body='';
+  if(st==='session'){ const L=seasonsSorted().slice().reverse(), rng=x=>`${esc(gD(x.startDate))} – ${esc(gD(seasonEnd(x)))}`;
+    body=`<label class="glbl" for="seasonName">Name of the session showing</label><input class="gfield big" id="seasonName" type="text" autocomplete="off" value="${esc(S.name)}">
+      <p class="glbl">All sessions · tap one to show it</p><div class="gpeople">${L.map(x=>`<button type="button" class="gcard gperson gsess${x.id===S.id?' on':''}" data-gseason="${x.id}" aria-pressed="${x.id===S.id}"><span><b>${esc(x.name)}</b><small>${rng(x)}</small></span>${x.id===S.id?'<em class="gshow">Showing</em>':''}</button>`).join('')}</div>`; }
   if(st==='weeks'){ const t=todayISO(), plan=seasonPlan(S), end=seasonEnd(S); let curSet=false;
     body=`<div class="gwks">${plan.map(r=>{ const d=r.dates[0], x=sessions[d], played=!!(x&&(x.rounds||[]).some(R=>R.games.some(scored)))||(r.week&&r.dates[r.dates.length-1]<t), now=!played&&r.week&&!curSet&&d>=t; if(now) curSet=true;
       if(!r.week) return `<div class="gwk skip"><span class="gwn">–</span><span class="gwd"><b>${esc(gD(d))}</b><small>Skipped</small></span><button type="button" class="gwb undo" data-skip="${r.o}" aria-label="Undo skip of ${esc(gD(d))}">Undo</button></div>`;
@@ -1569,6 +1576,7 @@ function fReadInputs(){ const W=ui.nw; if(!W) return; const n=$('#nwName'); if(n
 let gSaveT=null;
 function gGo(k){ const s=sess(), i=ui.round==null?firstOpen(s):ui.round, R=s.rounds[i]; if(!R||k<0||k>=R.games.length||k===ui.fsc) return; ui.fslide=k>ui.fsc?'gsr':'gsl'; ui.fsc=k; render(); ui.fslide=''; }
 function flowClick(d,t){
+  if(d.gseason){ ui.season=d.gseason; sel=null; userPicked=false; ui.player=null; render(); toast(`Showing ${season().name}`); return true; }
   if(d.stab){ ui.stab=d.stab; ui.fregEdit=null; render(); return true; }
   if(d.gnw){ ui.nw=gNewDraft(); render(); return true; }
   if(d.gq!=null){ fReadInputs(); const W=ui.nw; if(!W) return true; const q=+d.gq;
