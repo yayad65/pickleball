@@ -686,14 +686,22 @@ html.flow #view h1,html.flow #view h2,html.flow #view p{margin:0}
 .gfill{flex:1}
 /* home */
 .ghome{flex:1;display:flex;flex-direction:column}
-.gbrand{text-align:center;font-size:15px;font-weight:700;color:var(--gmu)}
-.gmid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px}
-.gpills{display:flex;flex-direction:column;gap:16px}
-html.flow #view .gpill{background:#fff;border:2px solid var(--gli);border-radius:999px;box-shadow:var(--gsh);height:88px;display:flex;align-items:center;gap:18px;padding:0 22px 0 14px;text-align:left}
-html.flow #view .gpill[disabled]{opacity:.45;box-shadow:none}
-.gpic{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
-.gpl{font-size:25px;font-weight:900;flex:1}
-.gsess{text-align:center;color:var(--gmu);font-size:17px;font-weight:600}
+.gbrand{text-align:center;font-size:15px;font-weight:800;color:var(--gmu);letter-spacing:.3px}
+html.flow.athome #view{padding-top:max(30px,env(safe-area-inset-top))}
+.gmid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}
+html.flow #view .ghc{position:relative;overflow:hidden;height:130px;flex:none;border:2px solid var(--hb);border-radius:26px;background:linear-gradient(160deg,#FFFFFF 0%,var(--hf) 100%);box-shadow:var(--gsh);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;padding:0 22px;text-align:left;animation:ghup .5s ease-out calc(var(--i)*.08s) backwards;transition:transform .15s ease}
+html.flow #view .ghc:active{transform:scale(.97)}
+.h-rounds{--hb:#EBDB8E;--hf:#FBF3C8;--hi:#76640E}.h-players{--hb:#C5D6BA;--hf:#E4ECDD;--hi:#3B5A37}.h-standings{--hb:#DED2AE;--hf:#F2ECD9;--hi:#5E5539}.h-setup{--hb:#C9D8BF;--hf:#E6EDE0;--hi:#456541}
+.ghc b{position:relative;font-size:34px;font-weight:900;line-height:1;letter-spacing:-.4px;color:var(--gin)}
+.ghc small{position:relative;font-size:16px;font-weight:700;line-height:1.25;max-width:230px;color:var(--gmu)}
+.ghi{position:absolute;right:-18px;top:50%;margin-top:-66px;width:132px;height:132px;transform:rotate(-12deg);opacity:.16;color:var(--hi);pointer-events:none}
+.ghs{position:absolute;top:0;bottom:0;left:0;width:60%;background:linear-gradient(105deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 100%);transform:translateX(-120%);animation:ghsheen 5s ease-in-out calc(1s + var(--i)*.35s) infinite;pointer-events:none}
+html.flow #view .ghc.solid{border-color:#456541;background:linear-gradient(160deg,#557A50 0%,#456541 60%,#3A5737 100%);box-shadow:0 2px 3px rgba(47,72,44,.18),0 8px 18px rgba(47,72,44,.30)}
+.ghc.solid b{color:#fff}.ghc.solid small{color:var(--glm)}.ghc.solid .ghi{color:var(--glm);opacity:.22}
+html.flow #view .ghc[disabled]{filter:grayscale(1);opacity:.38;pointer-events:none}
+@keyframes ghup{from{opacity:0;transform:translateY(16px)}}
+@keyframes ghsheen{0%{transform:translateX(-120%)}35%,100%{transform:translateX(260%)}}
+@media (prefers-reduced-motion:reduce){html.flow #view .ghc,.ghs{animation:none!important}html.flow #view .ghc:active{transform:none}}
 /* page header */
 .gtop{display:flex;align-items:center;gap:10px}
 html.flow #view .gback{width:44px;height:44px;flex:none;border-radius:50%;background:#fff;border:2px solid var(--gli);display:flex;align-items:center;justify-content:center}
@@ -1062,7 +1070,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.21-13';
+const APP_VERSION='2026.12.21-14';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1358,12 +1366,11 @@ const gSwitch=(attr,on,label,sub,locked)=>`<button type="button" role="switch" c
 const gMail=()=>Object.assign({inv:1,rem:1,sum:1},cfg.mail||{});
 
 /* ---- Home: four big buttons ---- */
-function viewHome(){
-  const has=fHas(), S=season(), n=weekNo(sel);
-  const b=(t,label,ic,bg,fg,on)=>`<button type="button" class="gpill"${on?` data-tab="${t}"`:' disabled'}><span class="gpic" style="background:${bg}">${gsvg(GP[ic],30,2.4,fg)}</span><span class="gpl">${label}</span>${gsvg(GP.go,24,2.6,'#536150')}</button>`;
-  return `<div class="ghome"><p class="gbrand">Dink &amp; Drive</p><div class="gmid"><div class="gpills">
-    ${b('today','Rounds','rounds','#FAF1C2','#76640E',has)}${b('players','Players','players','#DDE7D6','#3B5A37',has)}${b('standings','Standings','standings','#EFEAD6','#5E5539',has)}${b('setup','Setup','setup','#E3EADC','#456541',true)}</div>
-    <p class="gsess">${has?`${esc(S.name)}${n?` · Week ${n} of ${S.weeks}`:''}`:'No session yet. Tap Setup to start one.'}</p></div></div>`;
+function viewHome(){   /* option C "Big words, faded icons"; greyed only before the very first session */
+  const has=fHas(), S=season();
+  const b=(t,label,sub,ic,on,i)=>`<button type="button" class="ghc h-${ic}${!has&&t==='setup'?' solid':''}" data-tab="${t}" style="--i:${i}"${on?'':' disabled'}><span class="ghi" aria-hidden="true">${gsvg(GP[ic],132,1.8)}</span>${on?'<span class="ghs" aria-hidden="true"></span>':''}<b>${label}</b><small>${sub}</small></button>`;
+  return `<div class="ghome"><p class="gbrand">Dink &amp; Drive</p><div class="gmid">
+    ${b('today','Rounds','Who plays where, then tap in scores','rounds',has,0)}${b('players','Players','Tap who’s here today','players',has,1)}${b('standings','Standings','Who’s winning, today and all session','standings',has,2)}${b('setup','Setup',has?`Manage ${esc(S.name)}`:'Create and start a new session','setup',true,3)}</div></div>`;
 }
 
 /* ---- Players: registered players as tiles (tap who isn't coming), email answers on each tile, subs for this week below; Done ---- */
