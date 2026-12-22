@@ -767,12 +767,12 @@ html.flow #view .gbt.on{box-shadow:0 0 0 3px var(--ggr),0 6px 14px rgba(47,72,44
 .gbck{position:absolute;right:-3px;top:-3px;width:18px;height:18px;border-radius:50%;background:var(--ggr);color:#fff;font-size:11px;line-height:18px;text-align:center;font-weight:900;font-style:normal}
 .gfadel,.gfader{position:absolute;top:0;bottom:0;width:64px;pointer-events:none}.gfadel{left:0;background:linear-gradient(to right,var(--gbg),rgba(250,247,235,0))}.gfader{right:0;background:linear-gradient(to left,var(--gbg),rgba(250,247,235,0))}
 .gscard{position:relative;flex:none;background:#fff;border:2px solid var(--gli);border-radius:28px;padding:14px 14px 2px;box-shadow:var(--gsh);touch-action:pan-y}
-.gteams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-html.flow #view .gteam{position:relative;height:84px;border-radius:42px;font-size:17px;font-weight:900;padding:18px 14px 6px;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;background:var(--gbg);color:var(--gin);border:2px solid var(--gli);box-shadow:var(--gsh);transition:background .25s,opacity .25s,transform .12s;line-height:1.15}
+.gteams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+html.flow #view .gteam{position:relative;height:76px;border-radius:20px;font-size:17px;font-weight:900;padding:6px 14px;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;background:var(--gbg);color:var(--gin);border:2px solid var(--gli);box-shadow:var(--gsh);transition:background .25s,opacity .25s,transform .12s;line-height:1.15}
 html.flow #view .gteam.on{background:var(--ggr);color:#fff;border-color:var(--ggr);box-shadow:var(--gshg)}
 html.flow #view .gteam.neu{background:#EEEAE2;border-color:#CBC2B2}
 html.flow #view .gteam.off{opacity:.75}
-.gbadge{position:absolute;top:-12px;right:-6px;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;animation:gpop .3s ease-out;box-sizing:border-box}
+.gbadge{position:absolute;top:-18px;right:-6px;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;animation:gpop .3s ease-out;box-sizing:border-box}
 .gbadge.win{background:var(--gin);color:var(--glm)}.gbadge.lose{background:var(--glm);color:var(--gin);border:2px solid var(--glme)}.gbadge.tie{background:#fff;color:var(--gin);border:2px solid #CBC2B2}
 .gdial{position:relative;height:316px}
 .gdc{position:absolute;left:50%;top:158px;width:0;height:0}
@@ -886,11 +886,17 @@ html.flow #view .gtile.warn small{color:#FFD8C2}
 html.flow #view p.glbl{margin:4px 0 -6px}
 
 /* serve / receive: a round badge on the outer top corner of each team (S left team, R right team); the score badge sits on the other corner */
-.gsrv{position:absolute;top:-12px;left:-6px;width:30px;height:30px;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;background:#fff;color:var(--gin);border:2px solid var(--gli);box-shadow:0 1px 3px rgba(38,53,36,.15)}
+.gsrv{position:absolute;top:-18px;left:-6px;width:30px;height:30px;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;background:#fff;color:var(--gin);border:2px solid var(--gli);box-shadow:0 1px 3px rgba(38,53,36,.15)}
 .gteam[data-fw="a"] .gsrv{background:var(--gball);border-color:var(--glme)}
 .gteam[data-fw="b"] .gsrv{left:auto;right:-6px}
 .gteam[data-fw="a"] .gbadge{right:6px}
 .gteam[data-fw="b"] .gbadge{right:auto;left:6px}
+
+.gswipe{position:relative;border-radius:16px;overflow:hidden}
+.gswipe .gsubr{position:relative;z-index:1;transition:transform .2s ease;touch-action:pan-y;border-radius:16px}
+.gswipe.open .gsubr{transform:translateX(-92px)}
+html.flow #view .gdel{position:absolute;right:0;top:0;bottom:0;width:100px;padding-left:8px;border-radius:0 16px 16px 0;background:#B4472B;color:#fff;font-size:15px;font-weight:900}
+.gswipe.out .gsubr{background:#F4F0E2}.gswipe.out .gsubt b{color:#6E7A68}.gswipe.out .gsubt small{color:#8C9585}
 /* bottom menu: glass, the current page in a raised lemon bubble */
 html.flow .nav{background:rgba(176,201,160,.35);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:0;border-top:1px solid rgba(255,255,255,.6);border-radius:22px 22px 0 0;box-shadow:none}
 html.flow .nav-in{background:transparent;box-shadow:none;margin:0 auto;padding:14px 8px calc(18px + env(safe-area-inset-bottom));display:flex;align-items:flex-start;gap:0;max-width:560px;border:0}
@@ -1053,7 +1059,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.21-10';
+const APP_VERSION='2026.12.21-11';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1360,6 +1366,8 @@ function viewHome(){
 /* ---- Players: registered players as tiles (tap who isn't coming), email answers on each tile, subs for this week below; Done ---- */
 function gReply(id){ if(!(cfg.invite&&cfg.invite.code)||sel<todayISO()) return ''; loadReplies(sel);
   const r=((ui.replies[sel]||{}).map||{})[nameOf(id)]; return yesSet(sel).includes(id)?'said':r==='in'?'in':r==='out'?'out':''; }
+/* a sub's row: swipe it left to show Delete (Delete is also reachable by keyboard) */
+const gSwipe=(id,delAttr,inner,out)=>`<div class="gswipe${out?' out':''}" data-sw="${id}"><button type="button" class="gdel" ${delAttr} aria-label="Delete ${esc(nameOf(id))}">Delete</button><div class="gcard gsubr">${inner}</div></div>`;
 function viewFlowPlayers(){
   const s=sess(), S=season(), built=s.rounds.length>0, regsAll=regularsOf(S), fm=pickFor();
   const tile=(id,on,attr,line,cls='')=>`<button type="button" class="gtile${cls}" ${attr} aria-pressed="${on}" aria-label="${esc(nameOf(id))}: ${line}"><b>${esc(fFirst(id,regsAll))}</b><small>${line}</small></button>`;
@@ -1371,8 +1379,8 @@ function viewFlowPlayers(){
       const line= on ? (r==='in'?'✓ Replied yes':r==='said'?'✓ Said yes':r==='out'?'Replied no':'✓ Coming') : (r==='out'?'Replied no':'Not coming');
       return tile(id,on,`data-pick="${id}"`,line,r==='out'&&on?' warn':''); }).join('');
     const forOpts=(cur,ex)=>`<option value="">No one in particular</option>${regsAll.slice().sort(byName).filter(r=>!Object.entries(fm).some(([k,v])=>v===r&&k!==ex)).map(r=>`<option value="${r}"${r===cur?' selected':''}>${esc(nameOf(r))}${pk.includes(r)?'':' (not coming)'}</option>`).join('')}`;
-    subs=ps.map(id=>`<div class="gcard gsubr"><div class="gsubt"><span><b>${esc(nameOf(id))}</b><small>${fm[id]?'Sub for '+esc(nameOf(fm[id])):'Sub · this week'}</small></span><button type="button" class="gx" data-unsub="${id}" aria-label="Remove ${esc(nameOf(id))}">&#215;</button></div>
-      <label class="gsel"><span>Subbing for</span><select data-subfor="${id}" aria-label="Who ${esc(nameOf(id))} is subbing for">${forOpts(fm[id]||'',id)}</select></label></div>`).join('');
+    subs=ps.map(id=>gSwipe(id,`data-unsub="${id}"`,`<div class="gsubt"><span><b>${esc(nameOf(id))}</b><small>${fm[id]?'Sub for '+esc(nameOf(fm[id])):'Sub · this week'}</small></span></div>
+      <label class="gsel"><span>Subbing for</span><select data-subfor="${id}" aria-label="Who ${esc(nameOf(id))} is subbing for">${forOpts(fm[id]||'',id)}</select></label>`)).join('');
     const recent=recentSubs();
     addSub=`<div class="gcard gsubadd"><input class="gfield" id="newSub" type="text" autocomplete="off" placeholder="Sub’s name" aria-label="Sub’s name">
       <label class="gsel"><span>Subbing for</span><select id="newSubFor" aria-label="Who the sub is replacing">${forOpts('','')}</select></label>
@@ -1384,8 +1392,8 @@ function viewFlowPlayers(){
     tiles=regsIn.slice().sort(byName).map(id=>{ const on=!s.out.includes(id), by=Object.entries(s.subs||{}).find(([,o])=>o===id);
       return tile(id,on,`data-id="${id}"`,on?'✓ Here':by?`${esc(fFirst(by[0],s.players))} subbing`:'Out',' toggle'); }).join('')
       + regsAll.filter(id=>!s.players.includes(id)).sort(byName).map(id=>tile(id,false,`data-flate="${id}"`,'Out')).join('');
-    subs=subIds.map(id=>{ const on=!s.out.includes(id), f=s.subs[id];
-      return `<div class="gcard gsubr"><div class="gsubt"><span><b>${esc(nameOf(id))}</b><small>${f&&f!=='none'?'Sub for '+esc(nameOf(f)):'Sub · this week'}</small></span><button type="button" class="gwb toggle${on?'':' off'}" data-id="${id}" aria-pressed="${on}" aria-label="${esc(nameOf(id))}: ${on?'here':'out'}">${on?'✓ Here':'Out'}</button></div></div>`; }).join('');
+    subs=subIds.slice().sort((x,y)=>(s.out.includes(x)?1:0)-(s.out.includes(y)?1:0)).map(id=>{ const on=!s.out.includes(id), f=s.subs[id];
+      return gSwipe(id,`data-gsubdel="${id}"`,`<div class="gsubt"><span><b>${esc(nameOf(id))}</b><small>${f&&f!=='none'?'Sub for '+esc(nameOf(f)):'Sub · this week'}</small></span><button type="button" class="gwb toggle${on?'':' off'}" data-id="${id}" aria-pressed="${on}" aria-label="${esc(nameOf(id))}: ${on?'here':'out'}">${on?'✓ Here':'Out'}</button></div>`,!on); }).join('');
     addSub=`<div class="gcard gsubadd"><input class="gfield" id="subName" type="text" autocomplete="off" placeholder="Sub’s name" aria-label="Sub’s name">
       <label class="gsel"><span>Subbing for</span><select id="subFor" aria-label="Who the sub is replacing"><option value="">No one, an extra player</option>${hereIds(s).filter(id=>!isSub(s,id)).sort(byName).map(id=>`<option value="${id}">${esc(nameOf(id))}</option>`).join('')}</select></label>
       <button type="button" class="gbtn dash" data-act="gsubB">+ Add sub</button></div>`;
@@ -1457,10 +1465,8 @@ function gScore(s,i,R){
     const live= isT || (!!D.w && (tie || v<(D.ws>T?T:D.ws) || (wb&&v===T-1))), on= isT?tie:D.l===v;
     return `<button type="button" class="gnum${isT?' t':''}${on?' on':''}${tie&&!isT?' neu':''}${D.w&&!isT?' pop':''}" ${isT?'data-fw="tie"':`data-fls="${v}"`} aria-label="${isT?'Tie game, time ran out':(tie?'Both teams scored ':'Losing team scored ')+v}" style="left:${x}px;top:${y}px;animation-delay:${(j*.03).toFixed(2)}s"${live?'':' disabled'}>${v}</button>`; }).join('');
   const ready=D.w&&D.l!=null, lose=D.w==='a'?'b':'a';
-  let big='Who won?', small=cap?'Tap a team, or Tie':'Tap the team that won', bigOn=false;
-  if(D.w&&!tie&&D.l==null){ big='Score?'; small=`What did ${esc(fFirst(g[lose][0],s.players))}’s team get`; }
-  if(tie&&D.l==null){ big='Tied at?'; small='Tap the score both teams had'; }
-  if(ready){ bigOn=true; big=tie?`${D.l}–${D.l}`:`${D.ws}–${D.l}`; small=tie?'Tie · time ran out':`${nm(D.w)} won`; }
+  let big='Who won?', small='', bigOn=false;
+  if(ready){ bigOn=true; big=tie?`${D.l}–${D.l}`:`${D.ws}–${D.l}`; }
   const rest=R.games.map((x,k)=>k).filter(k=>k!==ci), allSaved=R.games.every(scored);
   let save='Tap the winning team', sc='';
   if(D.w&&D.l==null) save=tie?'Tap the tied score':'Tap a number on the ball';
@@ -1473,7 +1479,7 @@ function gScore(s,i,R){
     <div class="gstrip" id="gstrip">${strip}<i class="gfadel"></i><i class="gfader"></i></div>
     <div class="gscard ${ui.fslide||''}" id="gscard"><div class="gteams">${team('a')}${team('b')}</div>
       <div class="gdial"><div class="gdc"><div class="gring"></div><div class="gball${ready?' thump':''}${ready?' glow':''}"><svg class="spin" viewBox="0 0 152 152" width="152" height="152" aria-hidden="true"><defs><radialGradient id="gsb" cx="36%" cy="30%" r="78%"><stop offset="0" stop-color="#FFF9D6"/><stop offset=".5" stop-color="#F4DC6E"/><stop offset="1" stop-color="#CDB444"/></radialGradient></defs><circle cx="76" cy="76" r="76" fill="url(#gsb)"/><g fill="#B39C2E" opacity=".55"><circle cx="76" cy="20" r="6.5"/><circle cx="76" cy="132" r="6.5"/><circle cx="20" cy="76" r="6.5"/><circle cx="132" cy="76" r="6.5"/><circle cx="37" cy="37" r="6.5"/><circle cx="115" cy="37" r="6.5"/><circle cx="37" cy="115" r="6.5"/><circle cx="115" cy="115" r="6.5"/><circle cx="76" cy="54" r="5.5"/><circle cx="76" cy="98" r="5.5"/><circle cx="54" cy="76" r="5.5"/><circle cx="98" cy="76" r="5.5"/></g></svg></div>
-        <div class="gcenter"><b class="${bigOn?'big':''}">${big}</b><small>${small}</small></div>${nums}</div></div>${ch}</div>
+        <div class="gcenter"><b class="${bigOn?'big':''}">${big}</b></div>${nums}</div></div>${ch}</div>
     <p class="gsum gsits">${sits}</p>
     <button type="button" class="gsave${sc}" data-act="fsave">${save}</button></div>`;
 }
@@ -1604,6 +1610,9 @@ function flowClick(d,t){
   if(d.frnd!=null){ ui.round=+d.frnd; ui.fsc=null; render(); window.scrollTo(0,0); return true; }
   if(d.fregedit!=null){ ui.fregEdit=d.fregedit||null; render(); return true; }
   if(d.fc){ cfg.courts=Math.max(1,Math.min(18,cfg.courts+(+d.fc))); saveCfg(); render(); return true; }
+  if(d.gsubdel){ const s=sess(), id=d.gsubdel, played=s.rounds.some(R=>R.games.some(g=>scored(g)&&g.a.concat(g.b).includes(id)));
+    if(played){ toast(`${nameOf(id)} has scores today. Tap Out instead.`); return true; }
+    snap(); s.players=s.players.filter(x=>x!==id); s.out=s.out.filter(x=>x!==id); if(s.subs) delete s.subs[id]; saveCfg(); const {f,total}=rebuild(); toast(`${nameOf(id)} deleted${f<total?`. Rounds ${f+1}–${total} updated`:''}`,true); return true; }
   if(d.flate){ const s=sess(), id=d.flate; snap(); if(!s.players.includes(id)) s.players.push(id); s.out=s.out.filter(x=>x!==id); saveCfg(); const {f,total}=rebuild(); toast(`${nameOf(id)} is in${f<total?`. Rounds ${f+1}–${total} updated`:''}`,true); return true; }
   if(d.fcourt!=null){ const s0=sess(), i0=ui.round==null?firstOpen(s0):ui.round; if(ui.fdr) delete ui.fdr[sel+':'+i0+':'+d.fcourt]; ui.fsc=+d.fcourt; ui.fslide=''; render(); window.scrollTo(0,0); return true; }
   if(d.fball!=null){ gGo(+d.fball); return true; }
@@ -1614,6 +1623,7 @@ function flowClick(d,t){
       const s=sess(), id=idFor(n); ui.fguest=false;
       if(!s.rounds.length){ if(regularsOf(season()).includes(id)){ toast(`${n} is already registered.`); render(); return true; } const ps=pickSubs(); if(!ps.includes(id)) ps.push(id); saveCfg(); render(); availChanged(); toast(`${n} added as a guest today`); return true; }
       snap(); if(!s.players.includes(id)) s.players.push(id); s.subs=s.subs||{}; if(!regularsOf(season()).includes(id)) s.subs[id]=s.subs[id]||'none'; s.out=s.out.filter(x=>x!==id); saveCfg(); const {f:ff,total}=rebuild(); toast(`${n} added${ff<total?`. Rounds ${ff+1}–${total} updated`:''}`,true); return true; }
+    case '__none': return true;
     case 'gsubB': { if(($('#subFor')||{}).value){ subIn(); return true; }
       const nm=(($('#subName')||{}).value||'').trim().replace(/\s+/g,' '); if(!nm){ toast('Type the sub’s name.'); return true; }
       const s=sess(), id=idFor(nm); if(hereIds(s).includes(id)){ toast(`${nm} is already playing today.`); return true; }
@@ -1668,6 +1678,14 @@ function flowInit(){ if(!FLOW) return;
     if(from==='gscard'&&e.target.closest('button')) return; const steps=from==='gstrip'?Math.max(1,Math.round(Math.abs(dx)/60)):1; gGo(ui.fsc+(dx<0?steps:-steps)); },true);
   document.addEventListener('input',e=>{ if(e.target.id==='nwName'&&ui.nw){ ui.nw.name=e.target.value.trim().replace(/\s+/g,' '); const b=document.querySelector('.gnext'); if(b){ const ok=!!ui.nw.name; b.classList.toggle('lemon',ok); b.classList.toggle('dash',!ok); b.toggleAttribute('aria-disabled',!ok); } } });
   window.addEventListener('resize',()=>{ if(ui.tab==='today') render(); });
+  let sw=null;
+  document.addEventListener('pointerdown',e=>{ const row=e.target.closest&&e.target.closest('.gswipe .gsubr'); document.querySelectorAll('.gswipe.open').forEach(r=>{ if(!row||r!==row.parentNode) r.classList.remove('open'); });
+    if(!row||e.target.closest('select,input')) { sw=null; return; } sw={row,x:e.clientX,y:e.clientY,dx:0,on:false}; },true);
+  document.addEventListener('pointermove',e=>{ if(!sw) return; const dx=e.clientX-sw.x, dy=e.clientY-sw.y; if(!sw.on){ if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)) sw.on=true; else return; }
+    sw.dx=dx; const base=sw.row.parentNode.classList.contains('open')?-92:0; sw.row.style.transition='none'; sw.row.style.transform=`translateX(${Math.max(-120,Math.min(0,base+dx))}px)`; },true);
+  document.addEventListener('pointerup',()=>{ if(!sw) return; const w=sw.row.parentNode, was=w.classList.contains('open'); sw.row.style.transition=''; sw.row.style.transform='';
+    if(sw.on){ if(sw.dx<-40) w.classList.add('open'); else if(sw.dx>30) w.classList.remove('open'); else w.classList.toggle('open',was); w.dataset.swiped='1'; setTimeout(()=>delete w.dataset.swiped,50); } sw=null; },true);
+  document.addEventListener('click',e=>{ const w=e.target.closest&&e.target.closest('.gswipe'); if(w&&w.dataset.swiped){ e.stopPropagation(); e.preventDefault(); } },true);
 }
 function goRound(k,dir){ ui.swap=null; if(ui.timer&&ui.timer.rang) alarmStop(); const s=sess(); const N=s.rounds.length; if(!N) return; k=Math.max(0,Math.min(N-1,k)); const cur= ui.round==null?Math.min(firstOpen(s),N-1):ui.round; if(k===cur) return; ui.slide= dir|| (k>cur?'left':'right'); const d2=ui.slide==='left'?1:-1; cardTurn(d2,()=>{ ui.round=k; render(); centerRail(); }); }
 function centerRail(){ const r=document.getElementById('rail'); const c=r&&r.querySelector('.sel'); if(c) r.scrollLeft=c.offsetLeft-r.clientWidth/2+c.clientWidth/2; }
