@@ -824,6 +824,7 @@ html.flow #view .gmt{padding:0;background:none;border:0;display:flex;justify-con
 html.flow #view .gkb{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 2px;background:none;border:0;color:var(--gin);font-size:18px;text-align:left}.gkb b{flex:1;font-weight:900}.gkb[aria-expanded="true"] svg:last-child{transform:rotate(180deg)}
 .gkp{scroll-margin:14px}.gkw{display:flex;flex-direction:column;gap:12px;border-top:2px solid var(--gst);padding-top:14px}.gkw>small{font-size:15px;font-weight:700;color:var(--gmu)}.gkw .gsel>span{min-width:36px}.gk2{display:grid;grid-template-columns:1fr auto;gap:8px}.gk2 .gbtn{gap:8px}.gkst{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:700;color:var(--gmu)}.gkst b{color:var(--gin);font-weight:900}.gkst span{text-align:right}.gklk{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px}html.flow #view .gklk .glink{margin:0;padding:6px 0}
 /* previous subs */
+.gsbx em{font-style:normal;font-size:14px;font-weight:900;color:#fff;background:var(--ggr);border-radius:999px;min-width:24px;height:24px;line-height:24px;text-align:center}.gsbx .gsubadd{padding:0;border:0;box-shadow:none;background:none;border-radius:0}.gsbx .gsubr{background:var(--gbg)}.gsbx .glbl{margin:0}
 .gprev{display:flex;flex-wrap:wrap;gap:8px}.gpv{position:relative;display:inline-flex;align-items:center;height:44px;padding:0 15px;border-radius:999px;background:#fff;border:2px solid var(--gli);box-shadow:var(--gsh);font-size:16px;font-weight:800;color:var(--gin);cursor:pointer}.gpv:active{background:var(--gpa)}.gpv select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}.gpv:focus-within{border-color:var(--glme)}
 /* standings */
 .gstd{flex:1;display:flex;flex-direction:column;gap:12px}.gstd .grfoot{margin-top:auto}
@@ -1002,6 +1003,7 @@ html.flow #view .gsel select{flex:1;min-width:0;height:44px;border-radius:12px;b
 html.flow #view .gwb.toggle{width:auto;min-width:72px;background:var(--ggr);color:#fff;border-color:var(--ggr)}
 html.flow #view .gwb.toggle.off{background:#fff;color:var(--gmu);border-color:var(--gli)}
 html.flow #view .gtile.warn small{color:#FFD8C2}
+html.flow #view .gtile.said{background:#5C8455}html.flow #view .gtile.said small{color:#FFF9DC}
 html.flow #view .gtile.wait{background:transparent;color:var(--gin);border:2.5px dotted var(--ggr);box-shadow:none}
 html.flow #view .gtile.wait small{color:var(--gmu);font-size:12.5px;white-space:nowrap}
 html.flow #view p.glbl{margin:4px 0 -6px}
@@ -1202,7 +1204,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.22-15';
+const APP_VERSION='2026.12.22-16';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1521,7 +1523,7 @@ function viewHome(){   /* option C "Big words, faded icons"; greyed only before 
 
 /* ---- Players: registered players as tiles (tap who isn't coming), email answers on each tile, subs for this week below; Done ---- */
 function gReply(id){ if(!(cfg.invite&&cfg.invite.code)||sel<todayISO()) return ''; loadReplies(sel);
-  const w=((cfg.repWas||{})[sel]||{})[id], r=w!=null?w:((ui.replies[sel]||{}).map||{})[nameOf(id)]; return yesSet(sel).includes(id)||r==='told'?'said':r==='in'?'in':r==='out'?'out':r===''?'none':''; }
+  const w=((cfg.repWas||{})[sel]||{})[id], r=w!=null?w:((ui.replies[sel]||{}).map||{})[nameOf(id)]; return r==='in'?'in':yesSet(sel).includes(id)||r==='told'?'said':r==='out'?'out':'none'; }   /* not confirmed until the Sheet (or a tap) says otherwise */
 /* a sub's row: swipe it left to show Delete (Delete is also reachable by keyboard) */
 const gSwipe=(id,delAttr,inner,out)=>`<div class="gswipe${out?' out':''}" data-sw="${id}"><button type="button" class="gdel" ${delAttr} aria-label="Delete ${esc(nameOf(id))}">Delete</button><div class="gcard gsubr">${inner}</div></div>`;
 /* everyone who has subbed before (not registered in this session, not already playing that day), for the name box */
@@ -1550,13 +1552,13 @@ const gPrev=(ids,opts)=>ids.length?`<p class="glbl">Previous subs</p><div class=
 function viewFlowPlayers(){
   const s=sess(), S=season(), built=s.rounds.length>0, regsAll=regularsOf(S), fm=pickFor();
   const tile=(id,on,attr,line,cls='')=>`<button type="button" class="gtile${cls}" ${attr} aria-pressed="${on}" aria-label="${esc(nameOf(id))}: ${line}"><b>${esc(fFirst(id,regsAll))}</b><small>${line}</small></button>`;
-  let tiles='', subs='', addSub='', removedHtml='', n=0;
+  let tiles='', subs='', addSub='', removedHtml='', n=0, nsub=0;
   if(!built){
     const pk=pickSet(), ps=pickSubs();
     pk.filter(id=>!regsAll.includes(id)).forEach(id=>{ pk.splice(pk.indexOf(id),1); if(!ps.includes(id)) ps.push(id); });   /* only registered players in the list; anyone else is a sub */
     tiles=regsAll.slice().sort(byName).map(id=>{ const on=pk.includes(id), r=gReply(id);
       const line= on ? (r==='in'?'✓ Replied yes':r==='said'?'✓ Said yes':r==='out'?'Replied no':r==='none'?'Not confirmed':'✓ Coming') : (r==='out'?'Replied no':'Not coming');
-      return tile(id,on,`data-pick="${id}"`,line,on&&r==='out'?' warn':on&&r==='none'?' wait':''); }).join('');
+      return tile(id,on,`data-pick="${id}"`,line,on&&r==='out'?' warn':on&&r==='none'?' wait':on&&r==='said'?' said':''); }).join('');
     const forOpts=(cur,ex)=>`<option value="">No one in particular</option>${regsAll.slice().sort(byName).filter(r=>!Object.entries(fm).some(([k,v])=>v===r&&k!==ex)).map(r=>`<option value="${r}"${r===cur?' selected':''}>${esc(nameOf(r))}${pk.includes(r)?'':' (not coming)'}</option>`).join('')}`;
     subs=ps.map(id=>gSwipe(id,`data-unsub="${id}"`,`<div class="gsubt"><span><b>${esc(nameOf(id))}</b><small>${fm[id]?'Sub for '+esc(nameOf(fm[id])):'Sub · this week'}</small></span></div>
       <label class="gsel"><span>Subbing for</span><select data-subfor="${id}" aria-label="Who ${esc(nameOf(id))} is subbing for">${forOpts(fm[id]||'',id)}</select></label>`)).join('');
@@ -1564,7 +1566,7 @@ function viewFlowPlayers(){
       <label class="gsel"><span>Subbing for</span><select id="newSubFor" aria-label="Who the sub is replacing">${forOpts('','')}</select></label>
       <button type="button" class="gbtn dash" data-act="addSub">+ Add sub</button></div>`;
     removedHtml=gPrev(gKnownSubs(),forOpts('','').replace(/^<option value="">.*?<\/option>/,''));
-    n=pk.length+ps.length;
+    n=pk.length+ps.length; nsub=ps.length;
   } else {
     const gone=s.removed||[], regsIn=s.players.filter(id=>!isSub(s,id)), subIds=s.players.filter(id=>isSub(s,id)&&!gone.includes(id)&&!s.out.includes(id));
     tiles=regsIn.slice().sort(byName).map(id=>{ const on=!s.out.includes(id), by=Object.entries(s.subs||{}).find(([k,o])=>o===id&&!s.out.includes(k));
@@ -1576,13 +1578,13 @@ function viewFlowPlayers(){
       <label class="gsel"><span>Subbing for</span><select id="subFor" aria-label="Who the sub is replacing"><option value="">No one, an extra player</option>${gForOpts(s)}</select></label>
       <button type="button" class="gbtn dash" data-act="gsubB">+ Add sub</button></div>`;
     { const off=gone.concat(s.players.filter(id=>isSub(s,id)&&s.out.includes(id))); removedHtml=gPrev([...new Set(off.concat(gKnownSubs()))].sort(byName),gForOpts(s)); }
-    n=hereIds(s).length;
+    n=hereIds(s).length; nsub=subIds.length;
   }
   const c=Math.min(cfg.courts,Math.floor(n/4)), so=n-c*4;
   return `${gTop('Players')}<p class="gsum">${n<4?'Need at least 4 players':`${n} ${built?'here':'playing'} · ${c} court${c===1?'':'s'} · ${so?so+' sit out each round':'nobody sits out'}`}</p>
     ${regsAll.length||built?`<div class="gtiles">${tiles}</div>`:'<p class="ghint">No registered players yet. Add them in Setup › Players.</p>'}
-    ${addSub}${subs?`<div class="gpeople">${subs}</div>`:''}
-    ${removedHtml}<div class="gfill"></div>
+    <div class="gcard gcur gkp gsbx"><button type="button" class="gkb" data-act="gsubs" aria-expanded="${!!ui.gsubs}">${gsvg(GP.players,24,2.2)}<b>Subs</b>${nsub?`<em aria-label="${nsub} this week">${nsub}</em>`:''}${gsvg(GP.down,20,2.8)}</button>${ui.gsubs?`<div class="gkw">${subs?`<div class="gpeople">${subs}</div>`:''}${addSub}${removedHtml}</div>`:''}</div>
+    <div class="gfill"></div>
     <button type="button" class="gbtn lemon" ${built?'data-tab="today"':'data-act="build"'}>Done · go to Rounds</button>`;
 }
 /* ---- Rounds: the courts first, then tap a court to score it ---- */
@@ -1943,7 +1945,7 @@ function gPick(id){ const pk=pickSet(), i=pk.indexOf(id), ys=yesSet(sel), j=ys.i
   Object.keys(W).forEach(k=>{ if(k<todayISO()) delete W[k]; }); const D=W[sel]=W[sel]||{};
   if(i<0){ pk.push(id); if(D[id]!=null){ if(R&&R.map){ R.map[nm]=D[id]; R.at=Date.now(); } delete D[id]; } }
   else if(gReply(id)==='none') ys.push(id);
-  else { const q=R&&R.map?R.map[nm]:null; if(q!=null) D[id]=q==='told'?'':q; pk.splice(i,1); if(j>=0) ys.splice(j,1); }
+  else { const q=R&&R.map?R.map[nm]:null; D[id]=q==null||q==='told'?'':q; pk.splice(i,1); if(j>=0) ys.splice(j,1); }
   saveCfg(); render(); availChanged(); }
 function flowClick(d,t){
   if(d.pick){ gPick(d.pick); return true; }
@@ -2005,6 +2007,7 @@ function flowClick(d,t){
       snap(); R.done=true; ui.round=null; ui.fsc=null; saveSession(); if(ui.timer&&ui.timer.round===+d.r){ alarmStop(); ui.timer=null; } gFlip(()=>{ render(); window.scrollTo(0,0); });
       const nx=firstOpen(s); toast(nx<s.rounds.length?`Round ${nx+1} is up.`:'All rounds finished.',true); return true; }
     case 'gsync': gMailSet(gMail()); ui.gsyncing=true; render(); syncInvites(false).then(()=>{ ui.gsyncing=false; render(); }); return true;
+    case 'gsubs': ui.gsubs=!ui.gsubs; render(); if(ui.gsubs){ const q=document.querySelector('.gsbx'); if(q) q.scrollIntoView({block:'start',behavior:'smooth'}); } return true;
     case 'gkeep': ui.gkeep=!ui.gkeep; ui.confirm=null; render(); if(ui.gkeep){ const q=document.querySelector('.gkp'); if(q) q.scrollIntoView({block:'start',behavior:'smooth'}); } return true;
     case 'gcode': ui.editCode=true; render(); { const f=$('#gCode'); if(f) f.focus(); } return true;
     case 'gcodeNo': ui.editCode=false; render(); return true;
@@ -3478,7 +3481,7 @@ function paperBits(){ if(THEME!=='paper'||document.querySelector('.pbits')) retu
   d.innerHTML='<i style="top:84px;right:-16px;width:84px;height:20px;border-radius:999px;background:linear-gradient(90deg,#C63A72 0 40%,#E6B12A 40% 72%,#E68DB2 72%);--r:-14deg"></i><i style="top:46%;left:-10px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE29A,#F2A93B 55%,#C77416);--dx:10px"></i><i style="bottom:120px;right:10px;width:20px;height:20px;border-radius:6px;background:#8DAEE8;--r:12deg;--dx:-6px"></i><i style="bottom:200px;left:12px;width:7px;height:16px;border-radius:4px;background:#3F8A6B;box-shadow:none;--r:20deg"></i>';
   document.body.prepend(d); }
 function goTab(t){ if(t==='rounds') t='today'; const from=ui.tab; ui.fsc=null; if(FLOW){ ui.fguest=false; if(t==='setup') ui.fs='setup'; }
-  if(FLOW){ ui.podIn=t==='standings'; ui.tab=t; ui.round=null; ui.sub=null; ui.sheet=false; ui.player=null; ui.form=null; ui.confirm=null; render(); window.scrollTo(0,0); return; }
+  if(FLOW){ ui.podIn=t==='standings'; ui.gsubs=false; ui.tab=t; ui.round=null; ui.sub=null; ui.sheet=false; ui.player=null; ui.form=null; ui.confirm=null; render(); window.scrollTo(0,0); return; }
   if(PAPER&&from!==t){ const dir=TAB_ORDER.indexOf(t)>TAB_ORDER.indexOf(from)?1:-1; if(t==='standings') ui.animPod=true; pageTurn(dir,()=>{ ui.tab=t; ui.round=null; ui.sub=null; ui.sheet=false; ui.player=null; ui.form=null; ui.confirm=null; render(); window.scrollTo(0,0); }); return; }
   ui.tab=t; ui.round=null; ui.sub=null; ui.sheet=false; ui.player=null; ui.form=null; ui.confirm=null; render(); window.scrollTo(0,0); }
 function subIn(){
