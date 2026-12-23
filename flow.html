@@ -854,7 +854,8 @@ html.flow #view .gwin .gsb.sm{width:40px;height:40px;box-shadow:none}
 html.flow #view .grst{flex:none;width:42px;height:42px;border-radius:50%;background:#fff;color:#6A5A10;border:2px solid var(--gli);display:flex;align-items:center;justify-content:center}
 /* the round's name opens the list of rounds */
 html.flow #view .grnb{font:inherit;color:inherit;background:none;border:0;padding:4px 0;display:inline-flex;align-items:center;gap:5px}.grnb svg{margin-top:4px;opacity:.55;transition:transform .2s}.grnb[aria-expanded="true"] svg{transform:rotate(180deg)}
-.grm{position:fixed;inset:0;z-index:8}.grml{position:absolute;min-width:216px;overflow:auto;background:#fff;border:2px solid var(--gli);border-radius:22px;box-shadow:0 14px 36px rgba(38,53,36,.28);padding:7px;animation:grmin .16s ease-out}@keyframes grmin{from{opacity:0;transform:translateY(-6px)}}
+.grmf{position:sticky;bottom:-7px;display:grid;grid-template-columns:1fr 1fr;gap:7px;background:#fff;margin:5px -7px -7px;padding:7px;border-top:2px solid var(--gst)}html.flow #view .grml .grmf button{font:inherit;font-size:14.5px;font-weight:800;color:var(--gin);background:var(--gbg);border:1.5px solid var(--gli);border-radius:14px;min-height:46px;padding:0 10px;white-space:nowrap;display:flex;align-items:center;justify-content:center}html.flow #view .grml .grmf button:disabled{opacity:.4}
+.grml button{scroll-margin-bottom:72px}.grm{position:fixed;inset:0;z-index:8}.grml{position:absolute;min-width:216px;overflow:auto;background:#fff;border:2px solid var(--gli);border-radius:22px;box-shadow:0 14px 36px rgba(38,53,36,.28);padding:7px;animation:grmin .16s ease-out}@keyframes grmin{from{opacity:0;transform:translateY(-6px)}}
 html.flow #view .grml button{width:100%;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:0;border-radius:14px;background:none;font-size:17px;font-weight:800;color:var(--gin);text-align:left}
 html.flow #view .grml button:disabled{color:#A9AFA2;opacity:1;font-weight:700}html.flow #view .grml button.at{background:var(--gpa)}html.flow #view .grml button.cur{font-weight:900}
 .grml span{flex:1}.grml small{font-size:13px;font-weight:800;color:#9A5B12}.grml i{width:18px;text-align:center;font-style:normal;font-size:15px;font-weight:900;color:var(--ggr)}.grml u{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ggr);text-decoration:none}
@@ -1204,7 +1205,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.23-1';
+const APP_VERSION='2026.12.23-2';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1604,7 +1605,7 @@ function gTimer(i,R,courts){
 function gRoundMenu(btn){ const V=document.querySelector('#view'), old=V.querySelector('.grm'); if(old){ old.remove(); btn.setAttribute('aria-expanded','false'); return; }
   const s=sess(), N=s.rounds.length, cur=firstOpen(s), at=ui.round==null?cur:ui.round, q=btn.getBoundingClientRect(), m=document.createElement('div'); m.className='grm';
   m.innerHTML=`<div class="grml" role="menu" style="left:${Math.max(12,q.left-10)}px;top:${q.bottom+8}px;max-height:${Math.max(200,(window.innerHeight||800)-q.bottom-110)}px">${s.rounds.map((R,j)=>{ const past=j<cur||R.done, miss=past?R.games.filter(g=>!scored(g)).length:0;
-    return `<button type="button" role="menuitem" class="${past?'past':j===cur?'cur':''}${j===at?' at':''}" ${past||j===cur?`data-gr="${j===cur?'now':j}"`:'disabled'}><span>Round ${j+1}</span>${miss?`<small>${miss} missing</small>`:''}<i aria-label="${past?(miss?'':'finished'):j===cur?'current':'not yet'}">${past?(miss?'':'✓'):j===cur?'<u></u>':''}</i></button>`; }).join('')}</div>`;
+    return `<button type="button" role="menuitem" class="${past?'past':j===cur?'cur':''}${j===at?' at':''}" ${past||j===cur?`data-gr="${j===cur?'now':j}"`:'disabled'}><span>Round ${j+1}</span>${miss?`<small>${miss} missing</small>`:''}<i aria-label="${past?(miss?'':'finished'):j===cur?'current':'not yet'}">${past?(miss?'':'✓'):j===cur?'<u></u>':''}</i></button>`; }).join('')}${readOnly?'':`<div class="grmf"><button type="button" data-act="grrm" aria-label="Remove Round ${N}"${N<2||s.rounds[N-1].done||hasScores(s.rounds[N-1])?' disabled':''}>&#8722; Round ${N}</button><button type="button" data-act="gradd" aria-label="Add Round ${N+1}">+ Round ${N+1}</button></div>`}</div>`;
   V.appendChild(m); btn.setAttribute('aria-expanded','true'); const a=m.querySelector('.at'); if(a) a.scrollIntoView({block:'nearest'}); }
 /* bottom right: on to the next round once every court has a score, or back from an old round */
 function gFootBtn(s,i,R){ const N=s.rounds.length, cur=firstOpen(s);
@@ -1642,7 +1643,7 @@ function viewFlowRounds(){
   const s=sess();
   if(!s.rounds.length) return `${gTop('Rounds')}<p class="ghint">No rounds yet. Mark who’s here first.</p><div class="gfill"></div><button type="button" class="gbtn lemon" data-tab="players">Go to Players</button>`;
   const N=s.rounds.length, cur=firstOpen(s);
-  if(cur>=N&&ui.round==null) return `${gTop(gRnd('All done'))}<p class="ghint">All ${N} rounds are scored. Tap the title to open one again.</p><div class="gfill"></div><button type="button" class="gbtn lemon" data-tab="standings">See standings</button>`;
+  if(cur>=N&&ui.round==null) return `${gTop(gRnd('All done'))}<p class="ghint">All ${N} rounds are scored. Tap the title to open one again.</p><div class="gfill"></div>${readOnly?'':`<button type="button" class="gbtn ghost" data-act="gradd">+ Add a round</button>`}<button type="button" class="gbtn lemon" data-tab="standings">See standings</button>`;
   const i= ui.round==null ? cur : Math.max(0,Math.min(N-1,ui.round)), R=s.rounds[i];
   if(ui.fsc!=null&&R.games[ui.fsc]) return gScore(s,i,R);
   ui.fsc=null;
@@ -2007,6 +2008,8 @@ function flowClick(d,t){
       snap(); R.done=true; ui.round=null; ui.fsc=null; saveSession(); if(ui.timer&&ui.timer.round===+d.r){ alarmStop(); ui.timer=null; } gFlip(()=>{ render(); window.scrollTo(0,0); });
       const nx=firstOpen(s); toast(nx<s.rounds.length?`Round ${nx+1} is up.`:'All rounds finished.',true); return true; }
     case 'gsync': gMailSet(gMail()); ui.gsyncing=true; render(); syncInvites(false).then(()=>{ ui.gsyncing=false; render(); }); return true;
+    case 'gradd': case 'grrm': { const n=sess().rounds.length; d.act==='gradd'?addRound():rmRound(); if(sess().rounds.length===n) return true;
+      if(ui.timer&&ui.timer.round>=sess().rounds.length){ alarmStop(); ui.timer=null; } ui.round=null; ui.fsc=null; render(); window.scrollTo(0,0); return true; }
     case 'gsubs': ui.gsubs=!ui.gsubs; render(); if(ui.gsubs){ const q=document.querySelector('.gsbx'); if(q) q.scrollIntoView({block:'start',behavior:'smooth'}); } return true;
     case 'gkeep': ui.gkeep=!ui.gkeep; ui.confirm=null; render(); if(ui.gkeep){ const q=document.querySelector('.gkp'); if(q) q.scrollIntoView({block:'start',behavior:'smooth'}); } return true;
     case 'gcode': ui.editCode=true; render(); { const f=$('#gCode'); if(f) f.focus(); } return true;
