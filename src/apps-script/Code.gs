@@ -231,14 +231,20 @@ function playerEmail(p, d, kind) {
     '<p style="font-size:13px;color:#5C6378">This link is just for you.</p><p>Thanks,<br>' + esc(sign) + '</p>');
   return { subject: subject, html: html };
 }
+function tellFailed(d, bad) {
+  try { MailApp.sendEmail({ to: me(), subject: 'Couldn\'t email ' + bad.length + ' player' + (bad.length === 1 ? '' : 's') + ' for ' + niceDate(d, 'short'), name: String(setting('Your name') || 'Yasser'),
+    htmlBody: wrap('<p>These emails didn\'t go out:</p><ul>' + bad.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p>Check the address in the app. Everyone else got theirs.</p>') }); } catch (x) {}
+}
 function sendBatch(d, kind) {
-  var rs = replies(d), mk = marks(d), n = 0;
+  var rs = replies(d), mk = marks(d), n = 0, bad = [];
   activePlayers(d).forEach(function (p) {
     if (mk.out[p.name]) return;
     if (mk.yes[p.name]) return;
     if (kind !== 'invite' && rs[p.token]) return;
-    var m = playerEmail(p, d, kind); send(p.email, m.subject, m.html, kind, p.name); n++;
+    try { var m = playerEmail(p, d, kind); send(p.email, m.subject, m.html, kind, p.name); n++; }
+    catch (x) { bad.push(p.name + ' (' + p.email + ')'); try { log('not sent: ' + kind, p.email, String(x && x.message || x).slice(0, 200)); } catch (y) {} }
   });
+  if (bad.length) tellFailed(d, bad);
   return n;
 }
 function tally(d) {
@@ -288,7 +294,7 @@ function tick() {
   try {
     refreshConnectionCode();
     var n = nowNY();
-    gameDates().filter(function (d) { var k = daysTo(d); return k >= 1 && k <= 7; }).sort().forEach(function (d) { tickDay(d, n); });
+    gameDates().filter(function (d) { var k = daysTo(d); return k >= 1 && k <= 7; }).sort().forEach(function (d) { try { tickDay(d, n); } catch (x) { try { log('problem', me(), d + ': ' + String(x && x.message || x).slice(0, 200)); } catch (y) {} } });
   } finally { lock.releaseLock(); }
 }
 /* one game day: ask Yasser, then the first email, then whatever reminder is due, then the summary */
@@ -297,14 +303,14 @@ function tickDay(d, n) {
   var askAt = addDays(d, -sc.invite.days) + ' ' + pad2(Math.max(0, Math.min(numSet('Ask me to approve at (hour)', 8), sc.invite.hour))) + ':00';
   if (!s.asked && !s.approved && now >= askAt) { askApproval(d); markDay(d, COL.asked, now); }
   var ok = s.approved === 'all' || s.approved === 'invite';
-  if (ok && !s.invite && now >= dueAt(d, sc.invite)) { sendBatch(d, 'invite'); markDay(d, COL.invite, now); s.invite = now; }
+  if (ok && !s.invite && now >= dueAt(d, sc.invite)) { markDay(d, COL.invite, now); SpreadsheetApp.flush(); sendBatch(d, 'invite'); s.invite = now; }
   if (!s.invite) return;
   if (s.approved === 'all') {
     /* a reminder goes out once its time comes, but only if that time is after the last email that went out;
        so approving late, or a missed run, never sends two emails back to back */
     var last = [s.invite, s.follow, s.rem1, s.rem2].map(stampOf).sort().pop();
     var due = followUps(d).filter(function (x) { return !s[x.kind] && x.at > last && x.at <= now; }).pop();
-    if (due) { sendBatch(d, due.kind); markDay(d, COL[due.kind], now); }
+    if (due) { markDay(d, COL[due.kind], now); SpreadsheetApp.flush(); sendBatch(d, due.kind); }
   }
   var sumAt = addDays(d, -1) + ' ' + pad2(Math.max(18, sc.rem2.on && sc.rem2.days === 1 ? sc.rem2.hour : 18)) + ':00';
   if (!s.summary && now >= sumAt) { sendSummary(d); markDay(d, COL.summary, now); }
@@ -435,7 +441,7 @@ function doPost(e) {
   if (b.k !== key()) return json({ ok: false, error: 'This connection code is wrong. Copy it again from the Sheet.' });
   if (b.api === 'kset') return json(keeperSet(b));
   if (b.api === 'kget') return json(keeperGet(b));
-  if (b.api === 'replies') { var d = String(b.d || ''); var t = tally(d), rs = replies(d), mk = marks(d), byName = {}; activePlayers(d).forEach(function (p) { byName[p.name] = mk.out[p.name] ? 'out' : (rs[p.token] || (mk.yes[p.name] ? 'told' : '')); }); return json({ ok: true, date: d, replies: byName, counts: { in: t.yes.length, out: t.no.length + t.marked.length, none: t.none.length, subs: t.subs.length } }); }
+  if (b.api === 'replies') { var d = String(b.d || ''); var t = tally(d), rs = replies(d), mk = marks(d), byName = {}, raw = {}; activePlayers(d).forEach(function (p) { raw[p.name] = rs[p.token] || ''; byName[p.name] = mk.out[p.name] ? 'out' : (rs[p.token] || (mk.yes[p.name] ? 'told' : '')); }); return json({ ok: true, date: d, replies: byName, raw: raw, counts: { in: t.yes.length, out: t.no.length + t.marked.length, none: t.none.length, subs: t.subs.length } }); }
   if (b.api === 'day' || b.api === 'approve') {
     var dd = String(b.d || '');
     if (!dayState(dd)) return json({ ok: false, error: 'That game day is not on the list. Tap Update sheet first.' });
@@ -452,13 +458,20 @@ function doPost(e) {
   if (b.api !== 'sync') return json({ ok: false, error: 'Unknown request' });
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    var sh = sheet('Players'), cur = players(), byKey = {};
-    cur.forEach(function (p) { byKey[(p.email || p.name).toLowerCase()] = p; });
+    var sh = sheet('Players'), cur = players(), used = {}, tok = parseOr(PropertiesService.getScriptProperties().getProperty('TOKENS'), {});
+    var lk = function (x) { return String(x || '').trim().toLowerCase(); }, rows0 = [];
     var list = (b.players || []).filter(function (p) { return p && p.name; }).slice(0, 60);
-    var rows = list.map(function (p) {
-      var em = String(p.email || '').trim(), old = byKey[(em || p.name).toLowerCase()] || byKey[String(p.name).toLowerCase()];
+    /* same name and email first, then same name, then same email; one old link is never given to two people */
+    var want = [function (p, o) { return lk(o.name) === lk(p.name) && lk(o.email) === lk(p.email); }, function (p, o) { return lk(o.name) === lk(p.name); }, function (p, o) { return lk(p.email) && lk(o.email) === lk(p.email); }];
+    want.forEach(function (same) { list.forEach(function (p, i) { if (rows0[i]) return; for (var c = 0; c < cur.length; c++) if (cur[c].token && !used[cur[c].token] && same(p, cur[c])) { rows0[i] = cur[c].token; used[cur[c].token] = 1; return; } }); });
+    cur.forEach(function (o) { if (o.token) tok[lk(o.name) + '|' + lk(o.email)] = o.token; });
+    list.forEach(function (p, i) { var t = tok[lk(p.name) + '|' + lk(p.email)]; if (!rows0[i] && t && !used[t]) { rows0[i] = t; used[t] = 1; } });
+    var tk = Object.keys(tok); tk.slice(0, Math.max(0, tk.length - 80)).forEach(function (x) { delete tok[x]; });
+    try { PropertiesService.getScriptProperties().setProperty('TOKENS', JSON.stringify(tok)); } catch (x) {}
+    var rows = list.map(function (p, i) {
+      var em = String(p.email || '').trim();
       var days = (p.days || []).filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d); }).join(', ');
-      return [String(p.name).trim(), em, old && old.token ? old.token : Utilities.getUuid().replace(/-/g, '').slice(0, 16), 'TRUE', days ? "'" + days : ''];
+      return [String(p.name).trim(), em, rows0[i] || Utilities.getUuid().replace(/-/g, '').slice(0, 16), 'TRUE', days ? "'" + days : ''];
     });
     sh.getRange(1, 5).setValue('Game days');
     if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 5).clearContent();
