@@ -1203,7 +1203,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.22-16';
+const APP_VERSION='2026.12.23-1';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1699,7 +1699,7 @@ function gScore(s,i,R){
 /* places for a day (prize points, everyone counts, subs too) or a session (Rank%, registered players); same order as the other look's podium */
 function gPlaces(list,day,S,s){
   const D=standData(list,day,S); if(!D.rows.length) return {rows:[],subs:[],pz:false};
-  if(day&&s&&liveRounds(s).length){ const old=!!s.halfBye, DP=dayPrize(s), all=D.rows.map(t=>({...t,sub:!D.regSet.has(t.id),pz:old?t.prize:(DP.score[t.id]||0)}));
+  if(day&&s&&liveRounds(s).length){ const old=dayHalf(s), DP=dayPrize(s), all=D.rows.map(t=>({...t,sub:!D.regSet.has(t.id),pz:old?t.prize:(DP.score[t.id]||0)}));
     if(Math.max(...all.map(t=>t.pz))>0){ let k=0; const o=all.sort((x,y)=>y.pz-x.pz||x.rank-y.rank); o.forEach((t,i)=>{ if(i===0||t.pz!==o[i-1].pz) k=i+1; t.rank=k; }); return {rows:o,subs:[],pz:true}; } }
   return {rows:D.regRows,subs:D.subRows.map(t=>({...t,sub:true})),pz:false}; }
 function gStandBody(P){
@@ -1831,7 +1831,7 @@ function viewFlowSetup(){
       <li><b>Players</b>: on game day, tap a name to mark who’s here. Add a guest if someone fills in. Tap <b>Done</b> to make the rounds.</li>
       <li><b>Rounds</b>: a new round opens on the call list. Read out the big court (<b>S</b> serves, <b>R</b> receives) and tap it; the next one grows. Under them is who sits out. After the last court you go to the courts, and <b>Call list</b> brings it back. To score, tap a court, tap the team that won, then the other team’s score on the ball. It is saved right away; swipe to the next court. Tap the winning team again to start that court over. When every court has a score, tap <b>Next round</b>. To fix an old score, tap the round’s name at the top.</li>
       <li><b>Timer</b>: on the courts page, tap the time at the top to start it, tap again to pause. While it is paused, the round arrow next to it resets it. At zero the alarm rings until you tap <b>Stop alarm</b>.</li>
-      <li><b>Standings</b>: today’s prize order (points: a win is 1, a tie is ½, counting the same number of games for everyone), or the whole session. <b>History</b> has every past day.</li></ul></div>
+      <li><b>Standings</b>: today’s prize order (points: a win is 1, a tie or a bye is ½), or the whole session. <b>History</b> has every past day.</li></ul></div>
       <div class="gcard ghelp">${HELP_RULES}</div><p class="gfoot">Version ${APP_VERSION}${updateReady?' · <button type="button" class="glink sm" data-act="update">New version available. Tap to update</button>':''}</p>`;
   return `<div class="gtset">${gTop('Setup',has?gChip(esc(S.name)):'')}</div><div class="gsetup"><div class="gstrip2" role="tablist" aria-orientation="vertical" aria-label="Setup sections">${strip}</div>
     <div class="gpane" role="tabpanel"><div class="gph"><h2>${title}</h2><p>${sub}</p></div><div class="gpsc" data-pg="${st}${W?W.q:''}${esc(S.id)}">${body}</div></div></div>`;
@@ -2152,6 +2152,8 @@ let ANY_T=false;
    every round (playing or sitting out). Each player's first N games count: a win is 1, a tie is ½. Late arrivals and
    early leavers don't set N and get no make-up credit. */
 function liveRounds(s){ return (s&&s.rounds||[]).filter(r=>r.done||r.games.some(scored)); }
+/* New interface, from Dec 23, 2026: the day's prize is wins + ½ per tie + ½ per bye. Earlier days keep the rule they were played under. */
+const dayHalf=s=>!!s&&(s.halfBye!=null?!!s.halfBye:FLOW&&(s.date||'')>='2026-12-23');
 function dayPrize(s){
   const R=liveRounds(s), seen={}, games={};
   R.forEach(r=>{ r.sits.forEach(x=>{ seen[x]=(seen[x]||0)+1; });
@@ -2856,13 +2858,13 @@ const HELP_RULES=`
 <li>If time runs out and the score is level, the game is a <b>tie</b>.</li></ul></section>
 <section><h3>3. Win%</h3><p>Win% = (wins + ½ × ties) ÷ games played. It is each player’s own record, using every game they played.</p>
 <p class="ex">6 wins, 1 loss, 1 tie in 8 games → (6 + 0.5) ÷ 8 = <b>81.3%</b></p></section>
-<section><h3>4. The day’s prize</h3><ul>
+<section><h3>4. The day’s prize</h3>${FLOW?`<ul><li>A win is <b>1 point</b>. A tie is <b>½</b>. A bye (a round sat out) is <b>½</b>.</li><li>Subs can win the day’s prize.</li><li>Byes count only for the day’s prize, never for the session ranking.</li></ul><p class="ex">5 wins, 2 losses, 1 tie and 2 byes → 5 + ½ + 1 = 6½ points.`:`<ul>
 <li>Everyone is judged on the <b>same number of games</b>: the fewest games played by anyone who was there for every round (playing or sitting out).</li>
 <li>Each player’s <b>first</b> games of the day up to that number count: a win is 1 point, a tie is ½. Later games still count for everything else.</li>
 <li>Late arrivals and early leavers don’t set the number and get no make-up credit. They are judged on the games they played.</li>
 <li>Subs can win the day’s prize.</li>
 <li>Alternative (switch on Standings): wins + ½ per tie + ½ for each round sat out.</li></ul>
-<p class="ex">Two sit-outs per round: some played 8, some 7 → everyone’s first 7 games count.</p></section>
+<p class="ex">Two sit-outs per round: some played 8, some 7 → everyone’s first 7 games count.`}</p></section>
 <section><h3>5. Session ranking (regulars)</h3><ul>
 <li>Regulars are ranked over the whole session by <b>Rank%</b>.</li>
 <li>Rank% = (wins + ½ × ties) ÷ (games played + missed-day losses).</li>
@@ -2961,7 +2963,7 @@ function gameRows(list){
 }
 const GAME_HEAD=['Date','Session','Week','Round','Court','Playing to','Team 1 player A','Team 1 player B','Team 1 score','Team 2 score','Team 2 player A','Team 2 player B','Winner'];
 function standRows(list,withPrize,day){
-  const D=standData(list,day), dp=day&&list[0]?dayPrize(list[0]):null, pz=t=>list[0]&&list[0].halfBye?t.prize:(dp?dp.score[t.id]||0:0);
+  const D=standData(list,day), dp=day&&list[0]?dayPrize(list[0]):null, pz=t=>dayHalf(list[0])?t.prize:(dp?dp.score[t.id]||0:0);
   const row=(t,type)=>{ const r=[type,t.rank,nameOf(t.id),day||type==='Sub'?'':Math.round(t.rk*1000)/10,t.g,t.w,t.l,t.t,t.g?Math.round(t.pct*1000)/10:'',t.pf,t.pa,t.diff,t.g?+(t.avg.toFixed(1)):'',day||type==='Sub'?'':t.miss,t.sits,t.weeks]; if(withPrize) r.splice(3,0,pz(t)); return r; };
   return D.regRows.map(t=>row(t,'Regular')).concat(D.subRows.map(t=>row(t,'Sub')));
 }
@@ -3015,7 +3017,7 @@ async function buildFile(scope,fmt){
   let y=110;
   const day=scope==='day', S=season(), D=standData(list,day,S), PH=doc.internal.pageSize.getHeight(), GOLD=G?[205,180,68]:[230,177,42];
   const need=h=>{ if(y+h>PH-50){ doc.addPage(); y=60; } };
-  if(prize){ const d0=list[0], old=!!d0.halfBye, dp=dayPrize(d0), sc=t=>old?t.prize:(dp.score[t.id]||0), top=Math.max(0,...D.rows.map(sc));
+  if(prize){ const d0=list[0], old=dayHalf(d0), dp=dayPrize(d0), sc=t=>old?t.prize:(dp.score[t.id]||0), top=Math.max(0,...D.rows.map(sc));
     if(top>0){ const names=D.rows.filter(t=>sc(t)===top).map(t=>nameOf(t.id)+(D.regSet.has(t.id)?'':' (sub)'));
       doc.setFillColor(...(G?[251,245,208]:[251,236,236])); doc.setDrawColor(...(G?GOLD:RED)); doc.roundedRect(M,y,W-2*M,30,6,6,'FD');
       doc.setFont('helvetica','bold'); doc.setTextColor(...INK); doc.setFontSize(11); doc.text("Today's prize",M+12,y+19);
@@ -3026,7 +3028,7 @@ async function buildFile(scope,fmt){
       styles:{font:'helvetica',fontSize:9,cellPadding:4,textColor:INK,lineColor:LINE,lineWidth:0.5},
       headStyles:{fillColor:SOFT,textColor:INK,fontStyle:'bold'},alternateRowStyles:{fillColor:ALT}},opts||{})); y=doc.lastAutoTable.finalY+22; };
   const wl=t=>`${fmtW(t.w)}/${t.l}${ANY_T?'/'+(t.t||0):''}`, WLH=ANY_T?'W/L/T':'W/L', pct=v=>pctTxt(v), sg=v=>v>0?'+'+v:String(v);
-  const dp0=prize?dayPrize(list[0]):null, pz=t=>list[0]&&list[0].halfBye?t.prize:(dp0?dp0.score[t.id]||0:0);
+  const dp0=prize?dayPrize(list[0]):null, pz=t=>dayHalf(list[0])?t.prize:(dp0?dp0.score[t.id]||0:0);
   /* regulars */
   const rh=day?['#','Player',...(prize?['Prize']:[]),'GP',WLH,'Win%','PF','PA','+/-','Avg']:['#','Player','Rank%','GP',WLH,'Win%','PF','PA','+/-','Avg','Missed'];
   const rr=D.regRows.map(t=>day?[t.rank,nameOf(t.id),...(prize?[fmtW(pz(t))]:[]),t.g,wl(t),t.g?pct(t.pct):'-',t.pf,t.pa,sg(t.diff),t.g?t.avg.toFixed(1):'-']
@@ -3365,7 +3367,7 @@ function schedText(withScores){
 }
 function standText(title,list){ const rows=ranked(tally(list)); if(!rows.length) return [];
   return [title,...rows.map(t=>`${t.rank}. ${nameOf(t.id)}  ${wlTxt(t)}  (${pctTxt(t.pct)}%, ${sgn(t.diff)})`),'']; }
-function prizeText(){ const s=sessions[sel]; if(!s||!s.halfBye) return [];
+function prizeText(){ const s=sessions[sel]; if(!dayHalf(s)) return [];
   const rows=tally([s]); if(!rows.length) return []; const top=Math.max(...rows.map(t=>t.prize)); const w=rows.filter(t=>t.prize===top);
   return [`Most wins today, counting each sit-out as ½ win: ${w.map(t=>nameOf(t.id)).join(', ')} (${fmtW(top)})`,'']; }
 function resultsText(){
