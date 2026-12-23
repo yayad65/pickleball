@@ -835,6 +835,14 @@ html.flow #view .gkb{display:flex;align-items:center;gap:10px;width:100%;min-hei
 .gpd canvas{margin:-22px 0 1px}.gpd.s1{min-height:116px}.gpd.s2{min-height:100px}.gpd.s3{min-height:90px}
 .gpd b{font-weight:900;white-space:nowrap;letter-spacing:-.2px}.gpl{font-weight:800;white-space:nowrap;opacity:.78}.gpp{margin-top:auto;padding-top:3px;font-size:14px;font-weight:900;font-variant-numeric:tabular-nums}
 .gpd.m1{background:#FAECBE;border-color:#E2C46E;box-shadow:0 0 18px 3px rgba(242,194,48,.45)}.gpd.m2{background:#E6E9EE;border-color:#C4CAD4}.gpd.m3{background:#EEDAC6;border-color:#D6B496}
+.gpp small{display:block;font-size:11.5px;font-weight:800;opacity:.72;margin-top:1px}
+html.flow #view button.gpd{font-family:inherit;cursor:pointer;border:1.5px solid;padding:0 5px 8px}html.flow #view button.gpd.m1{background:#FAECBE;border-color:#E2C46E}html.flow #view button.gpd.m2{background:#E6E9EE;border-color:#C4CAD4}html.flow #view button.gpd.m3{background:#EEDAC6;border-color:#D6B496}
+html.flow #view button.grow{width:100%;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;background:#fff;padding:0 12px}
+.gplp{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));background:rgba(38,53,36,.42);animation:gplf .16s ease-out;outline:none;cursor:pointer}@keyframes gplf{from{opacity:0}}
+.gplw{width:100%;max-width:400px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#FFFDF4;color:#263524;border-radius:28px;padding:20px 18px 18px;box-shadow:0 24px 60px rgba(38,53,36,.4);text-align:center}
+.gplw h2{margin:0;font-size:25px;font-weight:900;line-height:1.1}.gplw p{margin:3px 0 0;font-size:14.5px;font-weight:700;color:#5D6B58}.gplw .bp{margin-top:12px}
+.gplt{display:flex;gap:7px;margin:14px 0 12px}.gplt div{flex:1;background:#F4EED2;border-radius:16px;padding:9px 2px 8px;min-width:0}.gplt b{display:block;font-size:19px;font-weight:900;white-space:nowrap;letter-spacing:-.3px}.gplt small{font-size:12px;font-weight:800;color:#5D6B58}
+.gplw ul{list-style:none;margin:0;padding:0;text-align:left}.gplw li{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;min-height:42px;padding:4px 2px;border-top:1.5px solid #EFE8C8}.gplw li i{font-style:normal;font-size:13px;font-weight:900;color:#5D6B58;text-align:center}.gplw li span{font-size:15.5px;font-weight:800;line-height:1.15;min-width:0}.gplw li small{display:block;font-size:12.5px;font-weight:700;color:#5D6B58}.gplw li .by{color:#5D6B58}.gplw li em{font-style:normal;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.gplw li em b{display:inline-block;min-width:18px;text-align:right;font-weight:900}.gplw li em b.pc{min-width:46px}.gplw li em.W b{color:#3C6B37}.gplw li em.L b{color:#A8442A}
 .gpod.enter .gpd{animation:pgrow .6s cubic-bezier(.3,1.35,.55,1) both}.gpod.enter .gpd.s2{animation-delay:.1s}.gpod.enter .gpd.s3{animation-delay:.2s}
 .grow.p{grid-template-columns:30px 1fr 34px 62px 42px}.gpt{text-align:center;font-size:17px;font-weight:900}.grow.ghead.p span:nth-child(3){text-align:center}.grow.ghead.p span:nth-child(4){text-align:center}.grow.ghead.p span:nth-child(5){text-align:right}.gstd .grow.ghead{margin-bottom:-6px}
 @media (max-width:400px){html.flow #view .gstd .gtl{font-size:24px}html.flow #view .gstsw button{padding:0 10px;font-size:13px}}
@@ -1206,7 +1214,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.23-3';
+const APP_VERSION='2026.12.23-4';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1719,10 +1727,27 @@ function gStandBody(P){
   const df=x=>(x>0?'+':'')+x, two=id=>{ const w=nameOf(id).trim().split(/\s+/); return w.length>1?[w.slice(0,-1).join(' '),w[w.length-1]]:[w[0],'']; };
   const W3=(Math.min(window.innerWidth||390,560)-40-16)/3-14, top=P.rows.slice(0,3), rest=P.rows.slice(3);
   const pod=t=>{ if(!t) return '<span></span>'; const k=top.indexOf(t), m=Math.min(t.rank,3), [f,l]=two(t.id), z=[52,44,40][k];
-    return `<div class="gpd m${m} s${k+1}"><canvas class="pball" data-metal="${['gold','silver','bronze'][m-1]}" data-num="${t.rank}" data-sz="${z}" role="img" aria-label="Place ${t.rank}"></canvas><b style="font-size:${gFit(f,k?20:23,W3,12)}px">${esc(f)}</b><span class="gpl" style="font-size:${gFit(l||' ',14,W3,10)}px">${esc(l)||'&nbsp;'}</span><span class="gpp">${P.pz?`${fmtW(t.pz)} pts`:`${fmtW(t.w)}-${t.l}-${t.t}`}</span></div>`; };
-  const row=t=>`<div class="grow${P.pz?' p':''}"><span class="grk">${t.sub&&!P.pz?'':t.rank}</span><span class="gnm">${esc(nameOf(t.id))}${t.sub?'<small> · sub</small>':''}</span>${P.pz?`<span class="gpt">${fmtW(t.pz)}</span>`:''}<span class="gwl">${fmtW(t.w)}-${t.l}-${t.t}</span><span class="gdf${t.diff<0?' neg':''}">${df(t.diff)}</span></div>`;
+    return `<button type="button" class="gpd m${m} s${k+1}" data-player="${t.id}"><canvas class="pball" data-metal="${['gold','silver','bronze'][m-1]}" data-num="${t.rank}" data-sz="${z}" role="img" aria-label="Place ${t.rank}"></canvas><b style="font-size:${gFit(f,k?20:23,W3,12)}px">${esc(f)}</b><span class="gpl" style="font-size:${gFit(l||' ',14,W3,10)}px">${esc(l)||'&nbsp;'}</span><span class="gpp">${P.pz?`${fmtW(t.pz)} pts<small>${fmtW(t.w)}-${t.l}-${t.t}</small>`:`${fmtW(t.w)}-${t.l}-${t.t}`}</span></button>`; };
+  const row=t=>`<button type="button" class="grow${P.pz?' p':''}" data-player="${t.id}"><span class="grk">${t.sub&&!P.pz?'':t.rank}</span><span class="gnm">${esc(nameOf(t.id))}${t.sub?'<small> · sub</small>':''}</span>${P.pz?`<span class="gpt">${fmtW(t.pz)}</span>`:''}<span class="gwl">${fmtW(t.w)}-${t.l}-${t.t}</span><span class="gdf${t.diff<0?' neg':''}">${df(t.diff)}</span></button>`;
   return `<div class="gpod${ui.podIn?' enter':''}">${pod(top[1])}${pod(top[0])}${pod(top[2])}</div>
     ${rest.length||P.subs.length?`<div class="grow ghead${P.pz?' p':''}"><span></span><span></span>${P.pz?'<span>Pts</span>':''}<span>W-L-T</span><span>+/-</span></div><div class="grows">${rest.map(row).join('')}${P.subs.map(row).join('')}</div>`:''}`; }
+/* a player's stats over the standings on screen; a tap anywhere closes it */
+function gPlayerPop(id){
+  const h=ui.sub==='hview'&&ui.hv, S=h?(cfg.seasons.find(x=>x.id===ui.hv.s)||season()):season(), day=h?!!ui.hv.d:ui.scope!=='season', D=day?sessions[h?ui.hv.d:sel]:null;
+  const list=day?[D].filter(Boolean):h?weeksOfSeason(S).filter(x=>(x.rounds||[]).length):exportList('season'), P=day?gDayPlaces(D,S):gPlaces(list,false,S), t=P.rows.concat(P.subs).find(x=>x.id===id); if(!t) return;
+  const wl=x=>`${fmtW(x.w)}-${x.l}-${x.t}`, big=(v,l)=>`<div><b>${v}</b><small>${l}</small></div>`, nm=x=>esc(shortName(x)), pc=v=>`${Math.round(v*100)}%`, ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
+  let rows='';
+  if(day) rows=liveRounds(D).map(R=>{ const k=D.rounds.indexOf(R)+1, g=R.games.find(g=>g.a.includes(id)||g.b.includes(id));
+      if(!g) return R.sits.includes(id)?`<li><i>${k}</i><span class="by">Bye</span><em></em></li>`:'';
+      const A=g.a.includes(id), me=A?g.a:g.b, op=A?g.b:g.a, f=A?g.sa:g.sb, a=A?g.sb:g.sa, res=!scored(g)?'':isTie(g)?'T':f>a?'W':'L';
+      return `<li><i>${k}</i><span>${nm(me.find(x=>x!==id))}<small>vs ${op.map(nm).join(' &amp; ')}</small></span><em class="${res}">${res?`${f==null?'':`${f}–${a} `}<b>${res}</b>`:'–'}</em></li>`; }).join('');
+  else rows=playerWeeks(id,list,S).map(w=>`<li><i>${w.week?'W'+w.week:''}</i><span>${esc(gD(w.date))}</span><em>${w.played?`${wl(w)} <b class="pc">${pc(w.pct)}</b>`:'Missed'}</em></li>`).join('');
+  const o=document.createElement('div'); o.className='gplp'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label',nameOf(id)+' stats');
+  o.innerHTML=`<div class="gplw"><h2>${esc(nameOf(id))}</h2><p>${esc(day?gD(D.date):S.name)} · ${t.sub&&!P.pz?'Sub':ord(t.rank)+(t.sub?' · Sub':'')}</p>
+    <div class="gplt">${day&&P.pz?big(fmtW(t.pz),'Points'):''}${big(wl(t),'W-L-T')}${big(pc(t.pct),'Win%')}${big((t.diff>0?'+':'')+t.diff,'+/-')}</div>
+    <ul>${rows}</ul>${t.best&&t.best.w>1?`<p class="bp">Best partner: <b>${nm(t.best.id)}</b> · ${t.best.w} wins</p>`:''}</div>`;
+  const old=document.activeElement, key=e=>{ if(e.key==='Escape'||e.key==='Enter'||e.key===' '){ e.preventDefault(); shut(); } }, shut=()=>{ o.remove(); document.removeEventListener('keydown',key); if(old&&old.isConnected&&old.focus) old.focus({preventScroll:true}); };
+  o.addEventListener('click',e=>{ e.stopPropagation(); shut(); }); document.addEventListener('keydown',key); document.querySelectorAll('.gplp').forEach(x=>x.remove()); document.body.appendChild(o); o.tabIndex=-1; o.focus({preventScroll:true}); }
 const gDayPlaces=(s,S)=>gPlaces(s&&s.rounds&&s.rounds.length?[s]:[],true,S,s);
 function viewFlowStandings(){
   if(ui.podIn) setTimeout(()=>{ ui.podIn=false; },0);
@@ -1969,6 +1994,7 @@ function gAnswers(d){ const x=sessions[d], R=ui.replies[d]; if(sel!==d||!R||!R.r
     else if(q==='in'&&A[id]){ delete A[id]; if(i<0) pk.push(id); mv=true; } });
   if(ch) saveCfg(); if(mv) availChanged(d); return mv; }
 function flowClick(d,t){
+  if(d.player){ gPlayerPop(d.player); return true; }
   if(d.pick){ gPick(d.pick); return true; }
   if(d.gwd!=null){ const S=season(), k=+d.gwd, cur=daysOf(S); if(cur.length===1&&cur[0]===k){ toast('Keep at least one day.'); return true; } S.days=cur.includes(k)?cur.filter(x=>x!==k):cur.concat([k]).sort((a,b)=>a-b); gPlanDone(); return true; }
   if(d.gwn){ const S=season(), last=Math.max(1,...seasonPlan(S).filter(r=>r.week&&r.dates.some(q=>sessions[q]&&(sessions[q].rounds||[]).some(R=>R.games.some(scored)))).map(r=>r.week)), n=(S.weeks|0)+(+d.gwn);
