@@ -299,7 +299,11 @@ function tick() {
 }
 /* one game day: ask Yasser, then the first email, then whatever reminder is due, then the summary */
 function tickDay(d, n) {
-  var s = dayState(d), sc = schedule(), now = n.stamp; if (!s || !sc.invite.on) return;
+  var s = dayState(d), sc = schedule(), now = n.stamp; if (!s) return;
+  if (!sc.invite.on && !s.invite) {   /* first email turned off: nothing to players, but Yasser still gets his summary */
+    if (s.approved !== 'skip' && !s.summary && now >= addDays(d, -1) + ' 18:00') { markDay(d, COL.summary, now); sendSummary(d); }
+    return;
+  }
   var askAt = addDays(d, -sc.invite.days) + ' ' + pad2(Math.max(0, Math.min(numSet('Ask me to approve at (hour)', 8), sc.invite.hour))) + ':00';
   if (!s.asked && !s.approved && now >= askAt) { askApproval(d); markDay(d, COL.asked, now); }
   var ok = s.approved === 'all' || s.approved === 'invite';

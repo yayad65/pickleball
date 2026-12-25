@@ -839,8 +839,8 @@ html.flow #view button.gpd{font-family:inherit;cursor:pointer;border:1.5px solid
 html.flow #view button.grow{width:100%;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;background:#fff;padding:0 12px}
 .gplp{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));background:rgba(38,53,36,.42);animation:gplf .16s ease-out;outline:none;cursor:pointer}@keyframes gplf{from{opacity:0}}
 .gplw{width:100%;max-width:400px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#FFFDF4;color:#263524;border-radius:28px;padding:20px 18px 18px;box-shadow:0 24px 60px rgba(38,53,36,.4);text-align:center}
-.gplw h2{margin:0;font-size:25px;font-weight:900;line-height:1.1}.gplw p{margin:3px 0 0;font-size:14.5px;font-weight:700;color:#5D6B58}.gplw .bp{margin-top:12px}
-.gplt{display:flex;gap:7px;margin:14px 0 12px}.gplt div{flex:1;background:#F4EED2;border-radius:16px;padding:9px 2px 8px;min-width:0}.gplt b{display:block;font-size:19px;font-weight:900;white-space:nowrap;letter-spacing:-.3px}.gplt small{font-size:12px;font-weight:800;color:#5D6B58}
+.gplw h2{margin:0;font-size:25px;font-weight:900;line-height:1.1}.gplw p{margin:3px 0 0;font-size:14.5px;font-weight:700;color:#5D6B58}.gplw .bp{margin-top:12px}.gplw .mn{margin:-4px 0 10px;font-size:13px}
+.gplt{display:flex;gap:7px;margin:14px 0 12px}.gplt div{flex:1;background:#F4EED2;border-radius:16px;padding:9px 2px 8px;min-width:0}.gplt b{display:block;font-size:19px;font-weight:900;white-space:nowrap;letter-spacing:-.3px}.gplt div:nth-child(2):nth-last-child(3){flex:1.35}.gplt div:first-child:nth-last-child(4)~div b,.gplt div:first-child:nth-last-child(4) b{font-size:18px}.gplt small{font-size:12px;font-weight:800;color:#5D6B58}
 .gplw ul{list-style:none;margin:0;padding:0;text-align:left}.gplw li{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;min-height:42px;padding:4px 2px;border-top:1.5px solid #EFE8C8}.gplw li i{font-style:normal;font-size:13px;font-weight:900;color:#5D6B58;text-align:center}.gplw li span{font-size:15.5px;font-weight:800;line-height:1.15;min-width:0}.gplw li small{display:block;font-size:12.5px;font-weight:700;color:#5D6B58}.gplw li .by{color:#5D6B58}.gplw li em{font-style:normal;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.gplw li em b{display:inline-block;min-width:18px;text-align:right;font-weight:900}.gplw li em b.pc{min-width:46px}.gplw li em.W b{color:#3C6B37}.gplw li em.L b{color:#A8442A}
 .gpod.enter .gpd{animation:pgrow .6s cubic-bezier(.3,1.35,.55,1) both}.gpod.enter .gpd.s2{animation-delay:.1s}.gpod.enter .gpd.s3{animation-delay:.2s}
 .grow.p{grid-template-columns:30px 1fr 34px 62px 42px}.gpt{text-align:center;font-size:17px;font-weight:900}.grow.ghead.p span:nth-child(3){text-align:center}.grow.ghead.p span:nth-child(4){text-align:center}.grow.ghead.p span:nth-child(5){text-align:right}.gstd .grow.ghead{margin-bottom:-6px}
@@ -1213,7 +1213,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.23-4';
+const APP_VERSION='2026.12.24-1';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1259,7 +1259,7 @@ function sess(){ if(!sessions[sel]) sessions[sel]={date:sel,seasonId:season().id
 const nameOf=id=>cfg.roster[id]||'?';
 function idFor(name){
   const low=name.toLowerCase();
-  for(const [id,n] of Object.entries(cfg.roster)) if(n.toLowerCase()===low){ cfg.roster[id]=name; return id; }
+  for(const [id,n] of Object.entries(cfg.roster)) if(n.toLowerCase()===low){ if(!FLOW) cfg.roster[id]=name; return id; }
   const id='p'+(cfg.nextId++); cfg.roster[id]=name; return id;
 }
 const hereIds=s=>s.players.filter(id=>!s.out.includes(id));
@@ -1300,7 +1300,8 @@ function weekNo(d){ const f=planDates(season()).find(x=>x.date===d); return f?f.
 /* ---------- saving ---------- */
 const pend={}, busy={}, timers={};
 function setSync(t,warn){ const e=$('#sync'); e.textContent=t; e.classList.toggle('warn',!!warn); }
-function saveLocal(){ try{ localStorage.setItem(LOCAL,JSON.stringify({cfg,sessions})); }catch(e){} }
+let saveBad=0;
+function saveLocal(){ try{ localStorage.setItem(LOCAL,JSON.stringify({cfg,sessions})); saveBad=0; }catch(e){ if(FLOW&&Date.now()-saveBad>60000){ saveBad=Date.now(); setTimeout(()=>toast('This phone couldn’t save that. Make a backup now: Setup › Backup.'),50); } } }
 function queueWrite(path,data){
   saveLocal();
   if(mode!=='db'||readOnly){ if(mode==='local') setSync('Saved on phone'); return; }
@@ -1518,6 +1519,10 @@ const gD=d=>fmtDate(d,{weekday:'short',month:'short',day:'numeric'}).replace(','
 function gTop(title,chip,back){ return `<div class="gtop"><button type="button" class="gback" ${back||'data-tab="home"'} aria-label="${back?'Back':'Home'}">${back?gsvg(GP.back,22,2.6,'#263524'):gsvg(GP.home,24,2.3,'#263524')}</button><h1 class="gtl">${title}</h1>${chip||''}</div>`; }
 const gRnd=t=>`<button type="button" class="grnb" data-grm="1" aria-haspopup="true" aria-expanded="false">${t}${gsvg(GP.down,18,2.8)}</button>`;
 const gChip=t=>`<span class="gchip">${t}</span>`;
+const gRedo=()=>{ const s=sessions[sel], S=season(); if(!s||!s.rounds.length||s.date<todayISO()||seasonOfDate(s.date).id!==S.id) return ''; const f=lockedCount(s), left=s.rounds.slice(f), here=hereIds(s).length; if(here<4) return '';
+  const c=Math.min(cfg.courts,Math.floor(here/4)), n=Math.max(1,totalRounds()+(s.extra||0),f); if(n===s.rounds.length&&left.every(R=>R.games.length===c)) return '';
+  if(!left.length&&n<=s.rounds.length) return '';
+  return `<button type="button" class="gbtn lemon" data-act="gredo">${f?'Remake the rounds left':'Remake the rounds'}</button><p class="gtip">${esc(gD(s.date))} still has the old setup</p>`; };
 const gStep=(attrLess,attrMore,val,sub,lessL,moreL)=>`<div class="gcard gstepper"><button type="button" class="gsb" ${attrLess} aria-label="${lessL}">&#8722;</button><div class="gsv"><b>${val}</b>${sub?`<small>${sub}</small>`:''}</div><button type="button" class="gsb" ${attrMore} aria-label="${moreL}">+</button></div>`;
 const gSwitch=(attr,on,label,sub,locked)=>`<button type="button" role="switch" class="gsw" aria-checked="${on}" ${locked?'aria-disabled="true"':attr}><span class="gswt"><b>${label}</b><small>${sub}</small></span><span class="gtrack${on?' on':''}" aria-hidden="true"><i></i></span></button>`;
 /* the four emails: on or off, how many days before the game, and the hour. inv/rem/sum are for a Sheet script older than version 10 */
@@ -1525,6 +1530,7 @@ const G_MAILS=[['first','First email',2,10],['follow','Follow-up',1,10],['rem1',
 function gMail(){ const m=cfg.mail||{}; if(m.v===2) return clone(m); const M={v:2,inv:1,rem:1,sum:1};
   G_MAILS.forEach(([k,,d,h])=>{ M[k]={on:k==='first'?(m.inv===0?0:1):(m.rem===0?0:1),days:d,hour:h}; }); return M; }
 function gMailSet(M){ M.inv=M.first.on?1:0; M.rem=M.rem1.on||M.rem2.on?1:0; M.sum=1; cfg.mail=M; saveCfg(); }
+const gMailOn=(M,k)=>!!(M[k].on&&M.first.on);   /* nothing follows a first email that isn't sent */
 const hourTxt=h=>`${h%12||12} ${h<12?'AM':'PM'}`;
 
 /* ---- Home: four big buttons ---- */
@@ -1589,7 +1595,7 @@ function viewFlowPlayers(){
   } else {
     const gone=s.removed||[], regsIn=s.players.filter(id=>!isSub(s,id)), subIds=s.players.filter(id=>isSub(s,id)&&!gone.includes(id)&&!s.out.includes(id));
     tiles=regsIn.slice().sort(byName).map(id=>{ const on=!s.out.includes(id), by=Object.entries(s.subs||{}).find(([k,o])=>o===id&&!s.out.includes(k));
-      return tile(id,on,`data-id="${id}"`,on?'✓ Here':by?`${esc(fFirst(by[0],s.players))} subbing`:'Out',' toggle'); }).join('')
+      const no=on&&gLateNo(s,id); return tile(id,on,`data-id="${id}"`,no?'Replied no':on?'✓ Here':by?`${esc(fFirst(by[0],s.players))} subbing`:'Out',' toggle'+(no?' wait':'')); }).join('')
       + regsAll.filter(id=>!s.players.includes(id)).sort(byName).map(id=>tile(id,false,`data-flate="${id}"`,'Out')).join('');
     subs=subIds.slice().sort((x,y)=>(s.out.includes(x)?1:0)-(s.out.includes(y)?1:0)).map(id=>{ const on=!s.out.includes(id), f=s.subs[id];
       return gSwipe(id,`data-gsubdel="${id}"`,`<div class="gsubt"><span><b>${esc(nameOf(id))}</b><small>${f&&f!=='none'?'Sub for '+esc(nameOf(f)):'Sub · this week'}</small></span>${on?`<button type="button" class="gwb toggle" data-id="${id}" aria-pressed="true" aria-label="${esc(nameOf(id))}: here">✓ Here</button>`:gForBtn(s,id)}</div>`,!on); }).join('');
@@ -1602,7 +1608,7 @@ function viewFlowPlayers(){
   const c=Math.min(cfg.courts,Math.floor(n/4)), so=n-c*4;
   return `${gTop('Players')}<p class="gsum">${n<4?'Need at least 4 players':`${n} ${built?'here':'playing'} · ${c} court${c===1?'':'s'} · ${so?so+' sit out each round':'nobody sits out'}`}</p>
     ${regsAll.length||built?`<div class="gtiles">${tiles}</div>`:'<p class="ghint">No registered players yet. Add them in Setup › Players.</p>'}
-    ${ui.sheetFail&&sheetBehind()?'<p class="gwaitn">Not sent to the sheet yet</p>':''}<div class="gcard gcur gkp gsbx"><button type="button" class="gkb" data-act="gsubs" aria-expanded="${!!ui.gsubs}">${gsvg(GP.players,24,2.2)}<b>Subs</b>${nsub?`<em aria-label="${nsub} this week">${nsub}</em>`:''}${gsvg(GP.down,20,2.8)}</button>${ui.gsubs?`<div class="gkw">${subs?`<div class="gpeople">${subs}</div>`:''}${addSub}${removedHtml}</div>`:''}</div>
+    ${(ui.sheetFail||cfg.sheetHold)&&sheetBehind()?'<p class="gwaitn">Not sent to the sheet yet</p>':''}<div class="gcard gcur gkp gsbx"><button type="button" class="gkb" data-act="gsubs" aria-expanded="${!!ui.gsubs}">${gsvg(GP.players,24,2.2)}<b>Subs</b>${nsub?`<em aria-label="${nsub} this week">${nsub}</em>`:''}${gsvg(GP.down,20,2.8)}</button>${ui.gsubs?`<div class="gkw">${subs?`<div class="gpeople">${subs}</div>`:''}${addSub}${removedHtml}</div>`:''}</div>
     <div class="gfill"></div>
     <button type="button" class="gbtn lemon" ${built?'data-tab="today"':'data-act="build"'}>Done · go to Rounds</button>`;
 }
@@ -1743,8 +1749,8 @@ function gPlayerPop(id){
   else rows=playerWeeks(id,list,S).map(w=>`<li><i>${w.week?'W'+w.week:''}</i><span>${esc(gD(w.date))}</span><em>${w.played?`${wl(w)} <b class="pc">${pc(w.pct)}</b>`:'Missed'}</em></li>`).join('');
   const o=document.createElement('div'); o.className='gplp'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label',nameOf(id)+' stats');
   o.innerHTML=`<div class="gplw"><h2>${esc(nameOf(id))}</h2><p>${esc(day?gD(D.date):S.name)} · ${t.sub&&!P.pz?'Sub':ord(t.rank)+(t.sub?' · Sub':'')}</p>
-    <div class="gplt">${day&&P.pz?big(fmtW(t.pz),'Points'):''}${big(wl(t),'W-L-T')}${big(pc(t.pct),'Win%')}${big((t.diff>0?'+':'')+t.diff,'+/-')}</div>
-    <ul>${rows}</ul>${t.best&&t.best.w>1?`<p class="bp">Best partner: <b>${nm(t.best.id)}</b> · ${t.best.w} wins</p>`:''}</div>`;
+    <div class="gplt">${day&&P.pz?big(fmtW(t.pz),'Points'):!day&&!t.sub?big(pc(t.rk),'Rank%'):''}${big(wl(t),'W-L-T')}${big(pc(t.pct),'Win%')}${big((t.diff>0?'+':'')+t.diff,'+/-')}</div>
+    ${!day&&!t.sub&&t.miss?`<p class="mn">Rank% counts ${t.miss} missed day${t.miss===1?'':'s'}</p>`:''}<ul>${rows}</ul>${t.best&&t.best.w>1?`<p class="bp">Best partner: <b>${nm(t.best.id)}</b> · ${t.best.w} wins</p>`:''}</div>`;
   const old=document.activeElement, key=e=>{ if(e.key==='Escape'||e.key==='Enter'||e.key===' '){ e.preventDefault(); shut(); } }, shut=()=>{ o.remove(); document.removeEventListener('keydown',key); if(old&&old.isConnected&&old.focus) old.focus({preventScroll:true}); };
   o.addEventListener('click',e=>{ e.stopPropagation(); shut(); }); document.addEventListener('keydown',key); document.querySelectorAll('.gplp').forEach(x=>x.remove()); document.body.appendChild(o); o.tabIndex=-1; o.focus({preventScroll:true}); }
 const gDayPlaces=(s,S)=>gPlaces(s&&s.rounds&&s.rounds.length?[s]:[],true,S,s);
@@ -1798,7 +1804,7 @@ function viewFlowSetup(){
   const has=fHas(), S=season(), W=ui.nw; let st=ui.stab||(has?'session':'newS'); if(W) st='newS'; ui.stab=st;
   const strip=GTABS.map(([k,l])=>k==='-'?'<i class="gsep" aria-hidden="true"></i>':`<button type="button" role="tab" class="gst${k===st?' on':''}" data-stab="${k}" aria-selected="${k===st}"><i aria-hidden="true"></i>${gsvg(GP[k==='mail'?'mail':k==='newS'?'newS':k],26,2.2)}<span>${l}</span></button>`).join('');
   const dayLine=daysOf(S).map(k=>GDAYN[k]).join(', ');
-  const T={session:['Session setup',''],weeks:['Weeks',`${dayLine} · ${clock(0)}`],courts:['Courts','How many we play on'],times:['Round times','For this session'],mail:['Emails',''],players:['Players','Registered for this session'],backup:['Backup','Keeps scores safe'],newS:['New session','Start the next one'],help:['Help','Rules and how it works']}[st];
+  const T={session:['Session setup',''],weeks:['Weeks',`${dayLine} · ${clock(0)}`],courts:['Courts','How many we play on'],times:['Round times','Used for every session'],mail:['Emails',''],players:['Players','Registered for this session'],backup:['Backup','Keeps scores safe'],newS:['New session','Start the next one'],help:['Help','Rules and how it works']}[st];
   let title=T[0], sub=T[1], body='';
   if(st==='session'){ const L=seasonsSorted().slice().reverse().filter(x=>x.id!==S.id), rng=x=>`${esc(gD(x.startDate))} – ${esc(gD(seasonEnd(x)))}`, T0=playTo();
     body=`<div class="gcard gcur"><label class="glbl" for="seasonName">Current session</label><input class="gfield big" id="seasonName" type="text" autocomplete="off" value="${esc(S.name)}">
@@ -1818,15 +1824,15 @@ function viewFlowSetup(){
       <p class="gfoot">Last week: ${esc(gD(end))}${(S.skip||[]).length?' · moved for skipped week':''}</p>`; }
   if(st==='courts') body=`${gStep('data-fc="-1"','data-fc="1"',cfg.courts,cfg.courts===1?'court':'courts','One court less','One court more')}
       <div class="gminis">${Array.from({length:cfg.courts},(_,k)=>`<span class="gmini"><i></i><input class="gmb" type="text" inputmode="numeric" maxlength="4" data-cnum="${k}" value="${esc((cfg.courtNums||[])[k]||'')}" placeholder="${k+1}" aria-label="Number of court ${k+1}"></span>`).join('')}</div>
-      <p class="gtip">Tap to change</p>`;
+      <p class="gtip">Tap to change</p>${gRedo()}`;
   if(st==='times'){ const [h,m]=(cfg.startTime||'09:00').split(':').map(Number), len=x=>{ const H=Math.floor(x/60), M=x%60; return (H?H+' h':'')+(H&&M?' ':'')+(M?M+' min':''); };
     const box=(label,val,a1,a2,w)=>`<div class="gcard gtbox"><small>${label}</small><div>${`<button type="button" class="gsb" ${a1} aria-label="Less ${w}">&#8722;</button><b>${val}</b><button type="button" class="gsb" ${a2} aria-label="More ${w}">+</button>`}</div></div>`;
     body=`${box('First game',`${h%12||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`,'data-gst="-15"','data-gst="15"','start time')}${box('Play time',len(+cfg.session||0),'data-set="session" data-d="-15"','data-set="session" data-d="15"','play time')}${box('Each round',`${cfg.per} min`,'data-set="per" data-d="-1"','data-set="per" data-d="1"','round length')}
-      <div class="gtotal"><b>About ${totalRounds()} rounds</b><small>Done by ${esc(clock(totalRounds()))}</small></div>`; }
+      <div class="gtotal"><b>About ${totalRounds()} rounds</b><small>Done by ${esc(clock(totalRounds()))}</small></div>${gRedo()}`; }
   if(st==='mail'){ const M=gMail(), code=(cfg.invite&&cfg.invite.code)||'', con=!!code&&!ui.editCode, dirty=JSON.stringify(M)!==cfg.mailSent||sheetBehind(), dn=daysOf(S), one=dn.length===1;
     const dayL=n=>one?DOW[(dn[0]-n+7)%7]:`${n} day${n===1?'':'s'} before`;
     const pick=(k,f,v,opts,l)=>`<label class="gmp"><b>${opts.find(o=>o[0]===v)?opts.find(o=>o[0]===v)[1]:v}</b>${gsvg(GP.down,14,3)}<select data-gms="${k}.${f}" aria-label="${l}">${opts.map(o=>`<option value="${o[0]}"${o[0]===v?' selected':''}>${o[1]}</option>`).join('')}</select></label>`;
-    body=`<div class="gcard gcur gml"><p class="glbl">When to send</p>${G_MAILS.map(([k,l])=>{ const m=M[k]; return `<div class="gmr${m.on?'':' off'}${one?'':' two'}"><span>${l.replace('-','\u2011')}</span>${m.on?pick(k,'days',m.days,[1,2,3,4,5,6].map(n=>[n,dayL(n)]),l+' day')+pick(k,'hour',m.hour,Array.from({length:17},(_,x)=>[x+5,hourTxt(x+5)]),l+' time'):'<i></i>'}<button type="button" role="switch" class="gmt" data-gmail="${k}" aria-checked="${!!m.on}" aria-label="${l}"><span class="gtrack${m.on?' on':''}" aria-hidden="true"><i></i></span></button></div>`; }).join('')}</div>
+    body=`<div class="gcard gcur gml"><p class="glbl">When to send</p>${G_MAILS.map(([k,l])=>{ const m={...M[k],on:gMailOn(M,k)}; return `<div class="gmr${m.on?'':' off'}${one?'':' two'}"><span>${l.replace('-','\u2011')}</span>${m.on?pick(k,'days',m.days,[1,2,3,4,5,6].map(n=>[n,dayL(n)]),l+' day')+pick(k,'hour',m.hour,Array.from({length:17},(_,x)=>[x+5,hourTxt(x+5)]),l+' time'):'<i></i>'}<button type="button" role="switch" class="gmt" data-gmail="${k}" aria-checked="${!!m.on}" aria-label="${l}"><span class="gtrack${m.on?' on':''}" aria-hidden="true"><i></i></span></button></div>`; }).join('')}</div>
       <div class="gcard gcur"><div class="gshr"><p class="glbl">Google Sheet</p>${con?`<span class="gok">✓ Connected</span>`:''}</div>
         ${con?`<button type="button" class="gbtn ${dirty?'lemon':'ghost'}" data-act="gsync"${ui.gsyncing?' disabled':''}>${ui.gsyncing?'Updating…':'Update sheet'}</button><div class="gshr"><small>${dirty?'Not sent to the sheet yet':cfg.invite.synced?`Updated ${esc(cfg.invite.synced)}`:''}</small><button type="button" class="glink sm" data-act="gcode" aria-label="Connect a different sheet">Change</button></div>`
           :`<input class="gfield" id="gCode" type="url" autocomplete="off" spellcheck="false" placeholder="Paste the connection code" aria-label="Connection code from your Google Sheet"><button type="button" class="gbtn lemon" data-act="gconnect">Connect to sheet</button>${code?'<button type="button" class="gbtn ghost" data-act="gcodeNo">Cancel</button>':''}`}</div>
@@ -1977,14 +1983,20 @@ function gSetStart(v){ const S=season(); if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){ ren
   S.skip=(S.skip||[]).map(o=>o+diff).filter(o=>o>=0); S.startDate=v; if(one) S.days=[dowOf(v)]; gPlanDone(); }
 /* Players tiles before the rounds are made. No answer yet: tap = Said yes, again = Not coming, again = back. Everyone else: on / off.
    The Sheet reports a player he marked off as "out", so what they really answered is kept (cfg.repWas) while they're off. */
+function gBothIn(id){ const s=sess(), built=s.rounds.length>0, sb=built?Object.keys(s.subs||{}).find(k=>s.subs[k]===id&&hereIds(s).includes(k)):Object.keys(pickFor()).find(k=>pickFor()[k]===id&&pickSubs().includes(k)); if(!sb) return;
+  setTimeout(()=>{ const t=$('#toast'); t.innerHTML=`${esc(shortName(sb))} and ${esc(shortName(id))} are both in now. <button type="button" data-act="gsubgone" data-sb="${sb}">Take ${esc(shortName(sb))} out</button>`; t.classList.add('act','show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show','act'),9000); },120); }
 function gPick(id){ const pk=pickSet(), i=pk.indexOf(id), ys=yesSet(sel), j=ys.indexOf(id), nm=nameOf(id), R=ui.replies[sel], q=R&&R.map?R.map[nm]:null, raw=R&&R.raw, W=cfg.repWas=cfg.repWas||{}, AO=cfg.autoOut=cfg.autoOut||{};
   [W,AO,cfg.repSeen||{}].forEach(o=>Object.keys(o).forEach(k=>{ if(k<todayISO()) delete o[k]; })); const D=W[sel]=W[sel]||{}, A=AO[sel]=AO[sel]||{};
   if(i<0){ pk.push(id); delete A[id]; if(!raw&&D[id]!=null){ if(R&&R.map){ R.map[nm]=D[id]; R.at=Date.now(); } } delete D[id]; if((raw?q:R&&R.map&&R.map[nm])==='out'&&j<0) ys.push(id); }   /* answered no, but told you yes since */
   else if(gReply(id)==='none') ys.push(id);
   else { if(raw){ if(q==='out') A[id]=1; } else D[id]=q==null||q==='told'?'':q; pk.splice(i,1); if(j>=0) ys.splice(j,1); }
-  saveCfg(); render(); availChanged(); }
+  saveCfg(); render(); availChanged(); if(i<0) gBothIn(id); }
 /* new email answers, before the rounds are made: a no takes the player out of the count, a later yes brings them back.
    Only a change of answer does this, so a tap on the player's name is never undone by the same old answer. */
+const gLateNo=(s,id)=>s.rounds.some(R=>!R.done)&&s.date>=todayISO()&&gReply(id)==='out';
+function gLateTell(d){ const x=sessions[d], R=ui.replies[d]; if(sel!==d||!R||!x||!(x.rounds||[]).length) return; const T=ui.told=ui.told||{};
+  const n=hereIds(x).filter(id=>!isSub(x,id)&&gLateNo(x,id)&&!T[d+id]); if(!n.length) return; n.forEach(id=>T[d+id]=1);
+  toast(`${n.map(nameOf).join(' and ')} replied no. Tap ${n.length>1?'them':'the name'} on Players to take ${n.length>1?'them':'that player'} out.`); }
 function gAnswers(d){ const x=sessions[d], R=ui.replies[d]; if(sel!==d||!R||!R.raw||(x&&(x.rounds||[]).length)) return false;
   const pk=pickSet(), ys=yesSet(d), S=cfg.repSeen=cfg.repSeen||{}, seen=S[d]=S[d]||{}, AO=cfg.autoOut=cfg.autoOut||{}, A=AO[d]=AO[d]||{}; let ch=false, mv=false;
   regularsOf(season()).forEach(id=>{ const q=R.map[nameOf(id)]==='told'?'':R.map[nameOf(id)]||''; if(q===(seen[id]||'')) return; seen[id]=q; ch=true;
@@ -2017,7 +2029,7 @@ function flowClick(d,t){
     daysIn(S).forEach(x=>{ if(!x.date||x.date<todayISO()) return; (x.rounds||[]).forEach(R=>{ if(R.done||R.games.some(scored)) kept=kept||!R.done; else R.to=v; }); });   /* rounds with scores keep the score they were played to */
     saveCfg(); saveLocal(); render(); toast(`Games go to ${v}${kept?', from the next round':''}`); return true; }
   if(d.gwb){ season().wb2=!playWb(); saveCfg(); render(); return true; }
-  if(d.gmail){ const M=gMail(); M[d.gmail].on=M[d.gmail].on?0:1; gMailSet(M); render(); return true; }
+  if(d.gmail){ const M=gMail(); if(d.gmail!=='first'&&!M.first.on){ toast('Turn on First email first.'); return true; } M[d.gmail].on=M[d.gmail].on?0:1; gMailSet(M); render(); return true; }
   if(d.gh!=null){ ui.hv={s:d.ghs,d:d.gh}; ui.sub='hview'; ui.podIn=true; render(); window.scrollTo(0,0); return true; }
   if(d.grm){ gRoundMenu(t); return true; }
   if(d.gr!=null){ if(ui.fsc!=null) gTidy(ui.fsc); gFlip(()=>{ ui.round=d.gr==='now'?null:+d.gr; ui.fsc=null; render(); window.scrollTo(0,0); }); return true; }
@@ -2053,6 +2065,8 @@ function flowClick(d,t){
       snap(); R.done=true; ui.round=null; ui.fsc=null; saveSession(); if(ui.timer&&ui.timer.round===+d.r){ alarmStop(); ui.timer=null; } gFlip(()=>{ render(); window.scrollTo(0,0); });
       const nx=firstOpen(s); toast(nx<s.rounds.length?`Round ${nx+1} is up.`:'All rounds finished.',true); return true; }
     case 'gsync': gMailSet(gMail()); ui.gsyncing=true; render(); syncInvites(false).then(()=>{ ui.gsyncing=false; render(); }); return true;
+    case 'gsubgone': { const s=sess(), k=d.sb; $('#toast').classList.remove('show','act'); if(s.rounds.length){ if(!s.out.includes(k)) s.out.push(k); saveSession(); rebuild(); availChanged(); } else { const ps=pickSubs(), i=ps.indexOf(k); if(i>=0) ps.splice(i,1); delete pickFor()[k]; render(); availChanged(); } return true; }
+    case 'gredo': { snap(); const n=rebuild(); toast(n.f?`Rounds ${n.f+1} to ${sess().rounds.length} remade`:`All ${sess().rounds.length} rounds remade`,true); return true; }
     case 'gradd': case 'grrm': { const n=sess().rounds.length; d.act==='gradd'?addRound():rmRound(); if(sess().rounds.length===n) return true;
       if(ui.timer&&ui.timer.round>=sess().rounds.length){ alarmStop(); ui.timer=null; } ui.round=null; ui.fsc=null; render(); window.scrollTo(0,0); return true; }
     case 'update': fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(x=>{ if(!x.ok) throw 0; location.replace(location.pathname+'?v='+Date.now()); }).catch(()=>toast('No internet right now. Your app still works; try again later.')); return true;
@@ -2060,13 +2074,13 @@ function flowClick(d,t){
     case 'gkeep': ui.gkeep=!ui.gkeep; ui.confirm=null; render(); if(ui.gkeep){ const q=document.querySelector('.gkp'); if(q) q.scrollIntoView({block:'start',behavior:'smooth'}); } return true;
     case 'gcode': ui.editCode=true; render(); { const f=$('#gCode'); if(f) f.focus(); } return true;
     case 'gcodeNo': ui.editCode=false; render(); return true;
-    case 'gconnect': { const v=(($('#gCode')||{}).value||'').trim(); if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\?k=\w+$/.test(v)){ toast('That code doesn’t look right. Copy it again from the Sheet.'); return true; }
+    case 'gconnect': { delete cfg.sheetHold; const v=(($('#gCode')||{}).value||'').trim(); if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\?k=\w+$/.test(v)){ toast('That code doesn’t look right. Copy it again from the Sheet.'); return true; }
       cfg.invite=Object.assign({},cfg.invite,{code:v}); delete cfg.mailSent; delete cfg.sheetSent; saveCfg(); ui.editCode=false; render(); toast('Connected. Now tap Update sheet.'); return true; }
     case 'gdel': if(cfg.seasons.length<2){ toast('This is your only session. Start a new one first.'); return true; } ui.gdel=season().id; ui.gdelc=false; render(); { const q=document.querySelector('.gdask'); if(q) q.scrollIntoView({block:'center',behavior:'smooth'}); } return true;
     case 'gdelNo': ui.gdel=null; render(); return true;
     case 'gdelCopy': saveSessionCopy(season()).then(ok=>{ if(ok) ui.gdelc=true; else toast('No copy was saved.'); render(); }); return true;
     case 'gdelYes': { const S=season(); if(ui.gdel!==S.id) return true; const n=S.name; ui.gdel=null; deleteSession(S.id); render(); window.scrollTo(0,0); toast(`${n} deleted`); return true; }
-    case 'gbackup': cfg.lastBackup=new Date().toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'}); saveCfg(); render(); saveBackup(); return true;
+    case 'gbackup': saveBackup().then(ok=>{ if(!ok) return; cfg.lastBackup=new Date().toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}); saveCfg(); render(); }); return true;
     case 'nwAdd': { const n=($('#nwN').value||'').trim().replace(/\s+/g,' '), e=($('#nwE').value||'').trim(); if(!n){ toast('Type a name.'); return true; } if(e&&!emailOk(e)){ toast('That email doesn’t look right.'); return true; }
       ui.nw.players.push({name:n,email:e}); render(); const f2=$('#nwN'); if(f2) f2.focus(); return true; }
     case 'fregPasteOn': ui.fregPaste=true; render(); return true;
@@ -2146,7 +2160,7 @@ function flowInit(){ if(!FLOW) return;
     sw.w.classList.toggle('far',sw.was&&dx<-80); },true);
   document.addEventListener('pointerup',()=>{ if(!sw) return; const {w,row,on,dx,was}=sw; sw=null; w.classList.remove('drag','far');
     if(!on) return;
-    if(was&&dx<-80){ row.style.transition=''; row.style.transform=`translateX(-${row.offsetWidth}px)`; const del=w.querySelector('.gdask'); setTimeout(()=>{ if(del) del.click(); },160); }
+    if(was&&dx<-80){ row.style.transition=''; row.style.transform=`translateX(-${row.offsetWidth}px)`; const del=w.querySelector('.gdel'); w.classList.add('open'); setTimeout(()=>{ delete w.dataset.swiped; if(del) del.click(); },160); }
     else { row.style.transition=''; row.style.transform=''; if(dx<-40) w.classList.add('open'); else if(dx>30) w.classList.remove('open'); else w.classList.toggle('open',was); }
     w.dataset.swiped='1'; setTimeout(()=>delete w.dataset.swiped,60); },true);
   document.addEventListener('click',e=>{ const w=e.target.closest&&e.target.closest('.gswipe'); if(w&&w.dataset.swiped&&!e.target.closest('.gdel')){ e.stopPropagation(); e.preventDefault(); return; }
@@ -2410,6 +2424,7 @@ function loadReplies(d,force){
   fetch(m[1],{method:'POST',body:JSON.stringify({api:'replies',k:m[2],d})}).then(x=>x.json()).then(j=>{
     const was=JSON.stringify(ui.replies[d].map); ui.replies[d]={map:(j&&j.ok&&j.replies)||{},at:Date.now()};
     if(FLOW&&j&&j.ok&&j.raw){ const q={}; Object.keys(j.replies||{}).forEach(n=>{ q[n]=j.raw[n]||(j.replies[n]==='told'?'told':''); }); ui.replies[d]={map:q,raw:1,at:Date.now()}; if(gAnswers(d)){ if(sel===d&&ui.tab==='players') render(); return; } }
+    if(FLOW) gLateTell(d);
     if(JSON.stringify(ui.replies[d].map)!==was&&((sel===d&&ui.tab==='players')||ui.tab==='setup')) render(); })
   .catch(()=>{ ui.replies[d]=Object.assign({},ui.replies[d],{busy:false}); });
 }
@@ -2501,12 +2516,13 @@ function sheetSig(o){ const t=todayISO(), A={};
   Object.keys(o.avail||{}).sort().forEach(d=>{ const x=o.avail[d]||{}, v=[(x.out||[]).slice().sort(),(x.subs||[]).map(q=>q.name+'>'+(q.forName||'')).sort(),(x.in||[]).slice().sort()]; if(d>=t&&v.some(q=>q.length)) A[d]=v; });
   return JSON.stringify([(o.players||[]).map(p=>[p.name,p.email||'',p.days.filter(d=>d>=t).join()]).filter(p=>p[2]).sort(),(o.dates||[]).filter(d=>d>=t),A,o.courts,o.startTime]); }
 const sheetOn=()=>FLOW&&!!(cfg.invite&&cfg.invite.code);
-function sheetBehind(){ return sheetOn()&&!!cfg.sheetSent&&sheetSig(sheetData())!==sheetSig(cfg.sheetSent); }
+function sheetBehind(){ return sheetOn()&&!!cfg.sheetHold||sheetOn()&&!!cfg.sheetSent&&sheetSig(sheetData())!==sheetSig(cfg.sheetSent); }
 var sheetTimer=null, sheetBusy=false;
-function sheetSoon(ms){ if(!sheetOn()||mode!=='local') return; clearTimeout(sheetTimer); sheetTimer=setTimeout(()=>{ if(sheetBehind()) syncInvites(true); },ms||3000); }
+function sheetSoon(ms){ if(!sheetOn()||mode!=='local'||cfg.sheetHold) return; clearTimeout(sheetTimer); sheetTimer=setTimeout(()=>{ if(sheetBehind()) syncInvites(true); },ms||3000); }
 async function syncInvites(quiet){
   const code=(cfg.invite&&cfg.invite.code)||''; const m=code.match(/^(https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec)\?k=([\w]+)$/);
   if(!m){ if(!quiet) toast('That connection code doesn’t look right. Copy it again from the Sheet.'); return; }
+  if(FLOW&&quiet&&cfg.sheetHold) return;   /* after a restore he looks first, then taps Update sheet */
   if(FLOW&&sheetBusy&&quiet){ sheetSoon(4000); return; }
   const D=sheetData(), up=D.n; delete D.n;
   /* new interface: email days and times only change on the Sheet when Update sheet is tapped */
@@ -2517,7 +2533,7 @@ async function syncInvites(quiet){
   try{ const r=await fetch(m[1],{method:'POST',body:JSON.stringify(body),redirect:'follow'}); const j=await r.json(); sheetBusy=false;
     if(!j.ok){ toast(j.error||'The Sheet didn’t accept that.'); return; }
     if(sentMail&&(!sentMail.v||j.plan)) cfg.mailSent=JSON.stringify(sentMail); else if(sentMail&&!quiet) oldScript=true;
-    if(FLOW){ cfg.sheetSent=kept; ui.sheetFail=false; }
+    if(FLOW){ cfg.sheetSent=kept; delete cfg.sheetHold; ui.sheetFail=false; }
     cfg.invite.synced=new Date().toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}); saveCfg(); loadMailDay(true); if(ui.tab==='setup'||(FLOW&&ui.tab==='players')) (FLOW?scheduleRender:render)();
     if(oldScript){ toast('Players and days are sent. The new email times need the new sheet script first.'); return; }
     if(!quiet) toast(`Sent ${j.players} players for ${(up||1)} session${(up||1)===1?'':'s'}. Each game day emails only its own session’s players.${j.noEmail&&j.noEmail.length?` No email for ${j.noEmail.length}.`:''}${j.testMode?' Test mode is on.':''}`);
@@ -3612,9 +3628,9 @@ async function saveBackup(){
   const name=`pickleball-backup-${todayISO()}.json`;
   const data=JSON.stringify({app:'pickleball-round-robin',version:4,savedAt:new Date().toISOString(),cfg,sessions});
   const file=new File([data],name,{type:'application/json'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file],title:name}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
+  if(navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file],title:name}); return true; }catch(e){ if(e&&e.name==='AbortError') return false; } }
   const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=name; document.body.appendChild(a); a.click();
-  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); toast('Backup saved');
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); toast('Backup saved'); return true;
 }
 
 document.addEventListener('click',e=>{
@@ -3675,6 +3691,8 @@ document.addEventListener('click',e=>{
   if(d.scope){ ui.scope=d.scope; render(); return; }
   if(d.player){ ui.player=d.player; render(); window.scrollTo(0,0); return; }
   if(d.id&&t.classList.contains('toggle')){ snap(); const s=sess(), id=d.id; if(s.out.includes(id)) s.out=s.out.filter(x=>x!==id); else s.out.push(id);
+    if(FLOW&&!s.out.includes(id)&&gReply(id)==='out'){ const ys=yesSet(sel); if(!ys.includes(id)) ys.push(id); saveCfg(); }   /* back in after a no: he told you */
+    if(FLOW&&!s.out.includes(id)) gBothIn(id);
     const here=!s.out.includes(id), {f,total}=rebuild(); toast(`${nameOf(id)} ${here?'is in':'is out'}${f<total?`. Rounds ${f+1}–${total} updated`:''}`,true); return; }
   if(d.form){ ui.form= ui.form===d.form?null:d.form; render(); const f=$(ui.form==='late'?'#late':'#subFor'); if(ui.form&&f) f.focus(); return; }
   if(d.date){ sel=d.date; userPicked=true; ui.open=null; render(); return; }
@@ -3767,7 +3785,7 @@ document.addEventListener('click',e=>{
     case 'restore': $('#restoreFile').click(); return;
     case 'restoreNo': restoreData=null; render(); return;
     case 'restoreYes': if(restoreData.kind==='session'){ const nm=restoreData.cfg.seasons[0].name, id=restoreData.cfg.seasons[0].id, no=addSessionBack(restoreData); restoreData=null; if(!no){ ui.season=id; sel=null; userPicked=false; saveCfg(); saveLocal(); } render(); toast(no||`${nm} is back`); return; }
-      cfg=migrate(clone(restoreData.cfg)); sessions=clone(restoreData.sessions); restoreData=null; ui.season=null; sel=null; userPicked=false; ui.draft={}; saveLocal(); render(); toast('Backup restored'); return;
+      cfg=migrate(clone(restoreData.cfg)); sessions=clone(restoreData.sessions); restoreData=null; ui.season=null; sel=null; userPicked=false; ui.draft={}; if(FLOW&&sheetOn()&&cfg.invite.synced){ cfg.sheetHold=true; ui.replies={}; ui.pick={}; ui.pickSubs={}; ui.pickFor={}; } saveLocal(); render(); toast(FLOW&&cfg.sheetHold?'Backup restored. Check it, then tap Update sheet in Setup › Emails.':'Backup restored'); return;
   }
 });
 document.addEventListener('input',e=>{
@@ -3793,7 +3811,9 @@ document.addEventListener('change',e=>{
     cfg.courtNums=old; cfg.courtNums[+t.dataset.cnum]=t.value.replace(/[^0-9A-Za-z-]/g,'').slice(0,4); saveCfg(); render(); return; }
   if(t.id==='start'){ cfg.startTime=t.value||'09:00'; saveCfg(); render(); return; }
   if(t.id==='rpTitle'||t.id==='rpSub'||t.id==='rpBy'){ cfg.report=cfg.report||{}; cfg.report[{rpTitle:'title',rpSub:'sub',rpBy:'by'}[t.id]]=t.value.trim(); saveCfg(); render(); return; }
-  if(t.dataset&&t.dataset.fren){ const v=t.value.trim().replace(/\s+/g,' '); if(!v){ toast('A name is needed.'); return; } cfg.roster[t.dataset.fren]=v; saveCfg(); toast('Name saved'); return; }
+  if(t.dataset&&t.dataset.fren){ const v=t.value.trim().replace(/\s+/g,' '); if(!v){ toast('A name is needed.'); return; }
+    const same=FLOW&&Object.entries(cfg.roster).find(([k,n])=>k!==t.dataset.fren&&n.toLowerCase()===v.toLowerCase()); if(same){ t.value=nameOf(t.dataset.fren); toast(`There’s already a ${same[1]}. Add a middle initial or a nickname.`); return; }
+    cfg.roster[t.dataset.fren]=v; saveCfg(); toast('Name saved'); return; }
   if(t.dataset&&t.dataset.email){ const v=t.value.trim(); if(v&&!(FLOW?emailOk(v):EMAIL_RE.test(v))){ toast('That email doesn’t look right.'); return; } setEmail(t.dataset.email,(v.match(EMAIL_RE)||[''])[0]); saveCfg(); t.classList.toggle('missing',!v); toast(v?'Email saved':'Email removed'); return; }
   if(t.id==='inviteCode'){ cfg.invite=Object.assign({},cfg.invite,{code:t.value.trim()}); saveCfg(); render(); return; }
   if(t.id==='regFileIn'){ const f=t.files&&t.files[0]; t.value=''; if(f) importNamesFile(f); return; }
@@ -3821,7 +3841,7 @@ async function checkUpdate(){
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') checkUpdate(); });
 /* new interface: a new day moves on to the next game day; anything the Sheet missed is sent again */
 let dayWas=todayISO();
-function gDayCheck(){ const t=todayISO(); if(t!==dayWas&&!typing()){ dayWas=t; if(!ui.nw){ ui.season=null; sel=null; userPicked=false; ui.round=null; ui.fsc=null; ui.fcl=null; ui.replies={}; ui.timer=null; alarmStop(); sel=pickDefault(); render(); } } }
+function gDayCheck(){ const t=todayISO(); if(t!==dayWas&&!typing()&&!(ui.nw&&ui.tab==='setup'&&ui.stab==='newS')){ dayWas=t; { ui.season=null; sel=null; userPicked=false; ui.round=null; ui.fsc=null; ui.fcl=null; ui.replies={}; ui.timer=null; alarmStop(); sel=pickDefault(); render(); } } }
 if(FLOW){ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState!=='visible') return; gDayCheck(); gTimerKeep(); sheetSoon(1500); });
   window.addEventListener('online',()=>sheetSoon(800)); setInterval(()=>{ if(document.visibilityState==='visible'){ gDayCheck(); if(ui.sheetFail) sheetSoon(100); } },60000);
   if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:') navigator.serviceWorker.register('flow-sw.js',{scope:'flow.html'}).catch(()=>{}); }
