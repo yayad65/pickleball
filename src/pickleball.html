@@ -1203,7 +1203,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.30-1';
+const APP_VERSION='2026.12.30-2';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -2046,7 +2046,7 @@ function flowClick(d,t){
   if(d.gr!=null){ if(ui.fsc!=null) gTidy(ui.fsc); gFlip(()=>{ ui.round=d.gr==='now'?null:+d.gr; ui.fsc=null; render(); window.scrollTo(0,0); }); return true; }
   if(d.frnd!=null){ ui.round=+d.frnd; ui.fsc=null; render(); window.scrollTo(0,0); return true; }
   if(d.fregedit!=null){ ui.fregEdit=d.fregedit||null; render(); return true; }
-  if(d.fc){ cfg.courts=Math.max(1,Math.min(18,cfg.courts+(+d.fc))); saveCfg(); render(); return true; }
+  if(d.fc){ cfg.courts=Math.max(1,Math.min(18,cfg.courts+(+d.fc))); gCourtSort(); saveCfg(); render(); return true; }
   if(d.gsubdel){ const s=sess(), id=d.gsubdel; snap(); s.removed=(s.removed||[]).filter(x=>x!==id).concat([id]);
     if(!s.out.includes(id)) s.out.push(id); saveCfg(); const {f,total}=rebuild(); toast(`${nameOf(id)} removed from today${f<total?`. Rounds ${f+1}–${total} updated`:''}`,true); return true; }
   if(d.gnx){ const box=t.closest('.gnamebox');   /* first tap asks, second tap takes the name off the list for good; scores and past days stay */
@@ -3456,7 +3456,15 @@ function render(){
 
 /* ---------- court numbers: the numbers painted on the club's courts, in the order the app fills them.
    A game day that already has scores keeps the numbers it was played on (s.courtNums). ---------- */
-function courtNo(s,ci){ const keep=s&&s.courtNums&&!(FLOW&&s.date&&s.date>=todayISO()); const n=((keep?s.courtNums:null)||cfg.courtNums||[])[ci]; return n!=null&&String(n).trim()!==''?String(n).trim():String(ci+1); }
+function courtNo(s,ci){ const keep=s&&s.courtNums; const n=((keep?s.courtNums:null)||cfg.courtNums||[])[ci]; return n!=null&&String(n).trim()!==''?String(n).trim():String(ci+1); }
+/* new interface: courts always stand in number order. A day already played, or being played, keeps the courts it was played on */
+function gCourtKeep(){ const t=todayISO(), old=(cfg.courtNums||[]).slice(); Object.values(sessions).forEach(x=>{ const R=x.rounds||[]; if(x.courtNums||!R.length) return;
+    if(x.date===t||R.some(r=>r.games.some(g=>g.sa!=null||g.sb!=null))){ x.courtNums=old.slice(); queueWrite('sessions/'+x.date,x); } }); }
+function gCourtSort(){ const N=(cfg.courtNums||[]).slice(), n=+cfg.courts||1, val=v=>v!=null&&String(v).trim()!=='', A=Array.from({length:n},(_,i)=>N[i]), f=A.filter(val).map(v=>String(v).trim()).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  const B=f.concat(Array(n-f.length).fill('')); if(!A.some((v,i)=>(val(v)?String(v).trim():'')!==B[i])) return false; gCourtKeep(); cfg.courtNums=B.concat(N.slice(n)); return true; }
+function gCourtSet(k,v){ gCourtKeep(); const N=cfg.courtNums=(cfg.courtNums||[]).slice(), old=String(N[k]==null?'':N[k]).trim(), x=sessions[todayISO()]; N[k]=v;
+  if(x&&x.courtNums&&(x.rounds||[]).length&&firstOpen(x)<x.rounds.length){ let i=old?x.courtNums.findIndex(q=>String(q==null?'':q).trim()===old):k; if(i>=0){ x.courtNums[i]=v; queueWrite('sessions/'+x.date,x); } }   /* a wrong number fixed while playing shows on today's rounds too */
+  gCourtSort(); }
 const courtName=(s,ci)=>'Court '+courtNo(s,ci);
 /* ---------- text out ---------- */
 function schedText(withScores){
@@ -3507,7 +3515,8 @@ function rmRound(){
   snap(); s.rounds.pop(); s.extra=(s.extra||0)-1; ui.round=null; saveSession(); render(); centerRail(); toast(`Round ${N} removed.`,true);
 }
 function rebuild(){
-  const s=sess(), f=lockedCount(s), keep=s.rounds.slice(0,f), total=Math.max(1,totalRounds()+(s.extra||0),f), ids=hereIds(s);
+  const s=sess(), f=lockedCount(s); if(FLOW&&!f) delete s.courtNums;
+  const keep=s.rounds.slice(0,f), total=Math.max(1,totalRounds()+(s.extra||0),f), ids=hereIds(s);
   const tail= ids.length>=4 ? schedule(keep.map(toEng),f,total,ids,cfg.courts,350,priorPairs(sel)).map(r=>({games:r.games.map(g=>({a:g[0],b:g[1],sa:null,sb:null})),sits:r.sits,done:false,...newTo()})) : [];
   for(let i=0;i<f;i++) keep[i].done=keep[i].done||keep[i].games.every(scored);
   s.rounds=keep.concat(tail); ui.open=null; saveSession(); render();
@@ -3819,8 +3828,8 @@ document.addEventListener('change',e=>{
   if(t.id==='startDate'){ if(!t.value) return; season().startDate=t.value; userPicked=false; sel=null; saveCfg(); render(); return; }
   if(t.id==='seasonName'){ const v=t.value.trim(); if(!v){ render(); return; } season().name=v; saveCfg(); render(); return; }
   if(t.dataset&&t.dataset.cnum!=null){ const old=(cfg.courtNums||[]).slice();
-    if(FLOW){ const t0=todayISO(); Object.values(sessions).forEach(x=>{ if(x.date>=t0){ if(x.courtNums){ delete x.courtNums; queueWrite('sessions/'+x.date,x); } } else if(!x.courtNums&&(x.rounds||[]).some(r=>r.games.some(g=>g.sa!=null||g.sb!=null))){ x.courtNums=old.slice(); queueWrite('sessions/'+x.date,x); } }); }
-    else Object.values(sessions).forEach(x=>{ if(!x.courtNums&&(x.rounds||[]).some(r=>r.games.some(g=>g.sa!=null||g.sb!=null))){ x.courtNums=old.slice(); queueWrite('sessions/'+x.date,x); } });
+    if(FLOW){ gCourtSet(+t.dataset.cnum,t.value.replace(/[^0-9A-Za-z-]/g,'').slice(0,4)); saveCfg(); render(); return; }
+    Object.values(sessions).forEach(x=>{ if(!x.courtNums&&(x.rounds||[]).some(r=>r.games.some(g=>g.sa!=null||g.sb!=null))){ x.courtNums=old.slice(); queueWrite('sessions/'+x.date,x); } });
     cfg.courtNums=old; cfg.courtNums[+t.dataset.cnum]=t.value.replace(/[^0-9A-Za-z-]/g,'').slice(0,4); saveCfg(); render(); return; }
   if(t.id==='start'){ cfg.startTime=t.value||'09:00'; saveCfg(); render(); return; }
   if(t.id==='rpTitle'||t.id==='rpSub'||t.id==='rpBy'){ cfg.report=cfg.report||{}; cfg.report[{rpTitle:'title',rpSub:'sub',rpBy:'by'}[t.id]]=t.value.trim(); saveCfg(); render(); return; }
@@ -3867,7 +3876,7 @@ if(FLOW){ document.addEventListener('visibilitychange',()=>{ if(document.visibil
 function startLocal(){
   mode='local'; setTimeout(checkUpdate,1500);
   try{ const v=JSON.parse(localStorage.getItem(LOCAL)); if(v&&v.cfg){ cfg=migrate(v.cfg); sessions=v.sessions||{}; } }catch(e){}
-  if(FLOW){ gTimerBack(); if(sheetOn()&&!cfg.sheetSent&&cfg.invite.synced){ sel=pickDefault(); const D=sheetData(); delete D.n; cfg.sheetSent=D; saveLocal(); } sheetSoon(4000); }
+  if(FLOW){ gTimerBack(); if(gCourtSort()) saveCfg(); if(sheetOn()&&!cfg.sheetSent&&cfg.invite.synced){ sel=pickDefault(); const D=sheetData(); delete D.n; cfg.sheetSent=D; saveLocal(); } sheetSoon(4000); }
   render();
 }
 flowInit();
