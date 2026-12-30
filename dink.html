@@ -776,6 +776,11 @@ html.flow #view .gtile[aria-pressed="false"]{background:#fff;color:var(--gmu);bo
 html.flow #view .gtile[aria-pressed="false"] small{color:#7A8574;font-weight:700}
 html.flow #view .gtile.gguest{background:var(--gpa);color:#6A5A10;border:2px dashed var(--glme);box-shadow:none;font-size:17px;font-weight:900}
 /* rounds: courts view */
+.gbt0{flex:none;height:112px;display:flex;gap:10px}
+html.flow #view .gbtm{flex:1;min-width:0;height:112px;display:flex;align-items:center;justify-content:center;gap:12px;padding:0;background:#fff;border:3px solid var(--glme);border-radius:26px;box-shadow:var(--gsh);color:#16210F;font-size:104px;font-weight:900;line-height:1;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+html.flow #view .gbtm.off{background:var(--gpa);font-size:70px;color:var(--gmu)}.gbtm i{font-style:normal;font-size:34px;letter-spacing:0}
+html.flow #view .gbtm.say{font-size:48px;letter-spacing:-.5px;background:var(--glm)}html.flow #view .gbtm.alarm{background:#9A4B2F;border-color:#9A4B2F;color:#fff}
+html.flow #view .gbtr{flex:none;width:72px;height:112px;display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid var(--gli);border-radius:26px;color:var(--gin);box-shadow:var(--gsh)}
 .ggrid{flex:1;min-height:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center}
 html.flow #view .gcourt{position:relative;flex:none;border-radius:8px;background:#5B7D55;box-shadow:0 2px 4px rgba(38,53,36,.18),0 8px 18px rgba(38,53,36,.18)}
 html.flow #view .gcourt.saved{opacity:.6}
@@ -785,23 +790,21 @@ html.flow #view .gcourt.named.saved{opacity:.75}
 .gcn span{background:#5B7D55;padding:0 4px;white-space:nowrap}
 .gcsr{position:absolute;z-index:2;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--gin);background:#fff;border:1.5px solid #DDD6B0;box-shadow:0 1px 4px rgba(38,53,36,.3)}
 .gcsr.s{background:var(--glm);border-color:var(--glme)}
-/* call list: the court being called is the big one; tap it and the next one grows */
+/* call list: every court the same size, the next one to call has the gold edge */
 .gcalls{flex:1;display:flex;flex-direction:column;justify-content:center;gap:var(--cg)}
-html.flow #view .gcl{position:relative;flex:none;width:100%;height:var(--sh);box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:0 14px;background:#fff;border:2px solid var(--gli);border-radius:18px;box-shadow:var(--gsh);text-align:left;color:var(--gin);scroll-margin:80px 0 130px;transition:height .45s cubic-bezier(.3,1.25,.5,1),border-color .3s,box-shadow .3s,opacity .3s}
-html.flow #view .gcl.on{height:var(--bh);border-color:var(--glme);box-shadow:0 8px 20px rgba(38,53,36,.2)}
+html.flow #view .gcl{position:relative;flex:none;width:100%;height:var(--rh);box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 12px;background:#fff;border:2px solid var(--gli);border-radius:18px;box-shadow:var(--gsh);text-align:left;color:var(--gin);scroll-margin:80px 0 130px;transition:border-color .3s,box-shadow .3s,opacity .3s}
+html.flow #view .gcl.on{border-color:var(--glme);box-shadow:0 8px 20px rgba(38,53,36,.2)}
 html.flow #view .gcl.called:not(.on){opacity:.55}
 .gclb{position:relative;flex:none;width:var(--sz);height:var(--sz);border-radius:50%;background:var(--gball);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:calc(var(--sz)*.46);letter-spacing:-.5px;box-shadow:0 3px 8px rgba(38,53,36,.28);transition:width .45s cubic-bezier(.3,1.25,.5,1),height .45s cubic-bezier(.3,1.25,.5,1),font-size .45s cubic-bezier(.3,1.25,.5,1)}
-.gcl.on .gclb{width:var(--bz);height:var(--bz);font-size:calc(var(--bz)*.46)}
 .gclb i{position:absolute;right:-5px;top:-4px;width:20px;height:20px;border-radius:50%;background:var(--ggr);color:#fff;font-size:12px;line-height:20px;text-align:center;font-style:normal;letter-spacing:0;transform:scale(0);transition:transform .25s}
 .gcl.called .gclb i{transform:none}
-.gclt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;transition:gap .45s}.gcl.on .gclt{gap:10px}
+.gclt{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--lg)}.gcl.sit .gclt{gap:2px}
 .gclt span{display:flex;align-items:center;gap:8px;white-space:nowrap;font-weight:900;line-height:1.15;font-size:var(--fs);transition:font-size .45s cubic-bezier(.3,1.25,.5,1)}
-.gcl.on .gclt span{font-size:var(--fb)}
 .gclt span+span{color:var(--ggr)}
 .gclt em{flex:none;font-style:normal;width:var(--ss);height:var(--ss);font-size:calc(var(--ss)*.58);line-height:1;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#fff;color:var(--gin);border:1.5px solid #DDD6B0;transition:width .45s,height .45s,font-size .45s}
 .gclt span:first-child em{background:var(--glm);border-color:var(--glme)}
-.gcl.on .gclt em{width:var(--bs);height:var(--bs);font-size:calc(var(--bs)*.58)}
 .gcl.sit .gclb{background:#fff;color:#6A5A10;box-shadow:inset 0 0 0 2px var(--gli)}.gcl.sit .gclb svg{width:58%;height:58%}
+html.flow #view .gcl:not(.sit){flex:1 1 0;height:auto;min-height:58px}
 html.flow #view .gcl.sit{background:#EFE8CB;border-color:#DCD0A0;box-shadow:none}
 .gcl.sit .gclt span+span{color:var(--gin)}.gcl .gclt span.sl{font-size:13px;font-weight:800;color:#6A5A10}
 html.flow #view .gbtn.redline{background:transparent;color:#9A4B2F;border:2px solid #D9B5A3;height:52px;font-size:17px}html.flow #view .gbtn.red{background:#9A4B2F;color:#fff;border:0;height:56px;font-size:17px}
@@ -1216,7 +1219,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.27-1';
+const APP_VERSION='2026.12.29-1';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1623,11 +1626,18 @@ function gLayout(n,W,H){ const gap=n>8?8:12, R=1.8; let best=null;
 function gTimer(i,R,courts){
   if(ui.ringing&&!readOnly) return `<button type="button" class="gchip alarm" data-act="alarmStop">Stop alarm</button>`;
   if(readOnly||R.done||!courts) return '';
-  const T=ui.timer&&ui.timer.sel===sel&&ui.timer.round===i?ui.timer:null;
-  if(T&&T.rang) return `<button type="button" class="gchip" data-act="timerReset">Time’s up</button>`;
-  if(T) return `${T.paused!=null?`<button type="button" class="grst" data-act="timerReset" aria-label="Reset the timer to ${cfg.per} minutes">${gsvg(GP.reset,20,2.4)}</button>`:''}<button type="button" class="gchip" data-act="timerPause" aria-label="${T.paused!=null?'Resume':'Pause'} the timer">${T.paused!=null?'▶ ':''}<span id="tmr">${fmtT(timerLeft())}</span>${T.paused!=null?'':' left'}</button>`;
+  if(ui.timer&&ui.timer.sel===sel&&ui.timer.round===i) return '';   /* once started it is the big one above the courts */
   return `<button type="button" class="gchip" data-act="timerStart" data-r="${i}" aria-label="Start the ${cfg.per}-minute timer">▶ ${cfg.per}:00</button>`;
 }
+/* running: big numbers above the courts, readable from a distance. Tap to pause or go on; paused, it can be reset */
+const G_BT=112;
+function gBigTimer(i,R){ const T=ui.timer&&ui.timer.sel===sel&&ui.timer.round===i?ui.timer:null; if(!T||readOnly||R.done) return '';
+  if(ui.ringing) return `<div class="gbt0"><button type="button" class="gbtm say alarm" data-act="alarmStop">Stop alarm</button></div>`;
+  if(T.rang) return `<div class="gbt0"><button type="button" class="gbtm say" data-act="timerReset">Time’s up</button></div>`;
+  const P=T.paused!=null;
+  return `<div class="gbt0"><button type="button" class="gbtm${P?' off':''}" data-act="timerPause" aria-label="${P?'Resume':'Pause'} the timer">${P?'<i aria-hidden="true">▶</i>':''}<span id="tmr">${fmtT(timerLeft())}</span></button>${P?`<button type="button" class="gbtr" data-act="timerReset" aria-label="Reset the timer to ${cfg.per} minutes">${gsvg(GP.reset,30,2.6)}</button>`:''}</div>`; }
+/* the strips the iPhone keeps for itself at the top and bottom */
+function gInset(){ const h=window.innerHeight; if(gInset.h===h) return gInset.v; const e=document.createElement('div'); e.style.cssText='position:fixed;visibility:hidden;box-sizing:content-box;height:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)'; document.body.appendChild(e); const v=e.offsetHeight; e.remove(); gInset.h=h; return gInset.v=v; }
 /* Tap the round's name: the rounds as a list. Finished ones open again to fix a score, the current one has a dot, later ones are not open yet */
 function gRoundMenu(btn){ const V=document.querySelector('#view'), old=V.querySelector('.grm'); if(old){ old.remove(); btn.setAttribute('aria-expanded','false'); return; }
   const s=sess(), N=s.rounds.length, cur=firstOpen(s), at=ui.round==null?cur:ui.round, q=btn.getBoundingClientRect(), m=document.createElement('div'); m.className='grm';
@@ -1648,20 +1658,22 @@ function gCallOn(s,i,R){ const sig=gCallSig(i,R), C=ui.fcl;
   if(C&&C.sig===sig) return true;
   if(R.games.some(scored)||gCalled(sig)||(ui.timer&&ui.timer.sel===sel&&ui.timer.round===i)) return false;
   ui.fcl={sig,k:0,called:[]}; return true; }
-function gCalls(s,i,R){ const C=ui.fcl, sit=R.sits.length>0, n=R.games.length, W=Math.min(window.innerWidth||390,560)-40, few=n<=4, sth=few?64:50, sgap=few?14:10, H=Math.max(200,(window.innerHeight||844)-256)-(sit?sth+sgap+(n>6?6:n>4?8:10):0);
-  const gap=n>6?6:n>4?8:10, bh0=n<=2?190:few?168:n<=6?140:n<=8?(sit?94:112):104, sh=n>1?Math.max(42,Math.min(96,Math.floor((H-gap*(n-1)-bh0)/(n-1)))):0, bh=Math.max(94,Math.min(bh0,n>1&&n<=6?H-gap*(n-1)-sh*(n-1):bh0));
-  const bz=Math.min(82,Math.round(bh*.5)), sz=Math.round(sh*.68), bs=few?30:25, ss=sh>=70?22:sh>=56?19:16, fbm=few?30:25, fsm=sh>=80?21:sh>=60?18:15, pad=32+14;
-  const rows=R.games.map((g,ci)=>{ const no=courtNo(s,ci), nn=['a','b'].map(k=>g[k].map(x=>fFirst(x,s.players))), ln=nn.map(q=>q.join(' & ')), called=C.called.includes(ci), on=C.k===ci, fb=Math.min(...ln.map(t=>gFit(t,fbm,W-pad-bz-bs-10))), fs=Math.min(...ln.map(t=>gFit(t,fsm,W-pad-sz-ss-10)));
+function gCalls(s,i,R){ const C=ui.fcl, sit=R.sits.length>0, n=R.games.length, W=Math.min(window.innerWidth||390,560)-40, sth=n<=6?64:50;
+  /* who sits out is on top; the courts share the rest of the screen equally */
+  const gap=n>6?6:n>4?8:10, H=(window.innerHeight||844)-256-gInset()-(sit?sth+gap:0), h=Math.max(58,Math.floor((H-gap*(n-1))/n));
+  const bz=Math.max(40,Math.min(68,Math.round(h*.6))), ss=h>=100?26:h>=76?22:19, fm=Math.min(32,Math.floor(h*.29)), pad=28+12+8+10;
+  const LN=R.games.map(g=>['a','b'].map(k=>g[k].map(x=>fFirst(x,s.players)))), fs=Math.min(...LN.flat().map(q=>gFit(q.join(' & '),fm,W-pad-bz-ss,12)));
+  const rows=R.games.map((g,ci)=>{ const no=courtNo(s,ci), nn=LN[ci], ln=nn.map(q=>q.join(' & ')), called=C.called.includes(ci), on=C.k===ci;
     return `<button type="button" class="gcl${on?' on':''}${called?' called':''}" data-fcall="${ci}" aria-label="Court ${esc(no)}. Serving ${esc(ln[0].replace('&','and'))}. Receiving ${esc(ln[1].replace('&','and'))}">
-      <b class="gclb">${esc(no)}<i>✓</i></b><span class="gclt">${ln.map((t,j)=>`<span style="--fb:${fb}px;--fs:${fs}px"><em>${j?'R':'S'}</em><b class="gln">${nn[j].map(q=>`<b class="gpn">${esc(q)}</b>`).join(' <b class="gpa">&amp;</b> ')}</b></span>`).join('')}</span></button>`; }).join('');
+      <b class="gclb">${esc(no)}<i>✓</i></b><span class="gclt">${ln.map((t,j)=>`<span><em>${j?'R':'S'}</em><b class="gln">${nn[j].map(q=>`<b class="gpn">${esc(q)}</b>`).join(' <b class="gpa">&amp;</b> ')}</b></span>`).join('')}</span></button>`; }).join('');
   const sn=R.sits.map(x=>fFirst(x,s.players)), st=sn.length>1?sn.slice(0,-1).join(', ')+' & '+sn[sn.length-1]:sn[0]||'';
-  const sitC=sit?`<div class="gcl sit" style="height:${sth}px;margin-top:${sgap}px"><b class="gclb" style="width:${sth-20}px;height:${sth-20}px">${gsvg(GP.bench,24,2.2)}</b><span class="gclt"><span class="sl">Sitting out</span><span style="font-size:${gFit(st,few?19:16,W-pad-sth,12)}px">${esc(st)}</span></span></div>`:'';
+  const sitC=sit?`<div class="gcl sit" style="height:${sth}px"><b class="gclb" style="width:${sth-20}px;height:${sth-20}px">${gsvg(GP.bench,24,2.2)}</b><span class="gclt"><span class="sl">Sitting out</span><span style="font-size:${gFit(st,n<=6?21:17,W-46-sth,12)}px">${esc(st)}</span></span></div>`:'';
   return `${gTop(gRnd(`Round ${i+1}`),gTimer(i,R))}
-    <div class="gcalls" style="--cg:${gap}px;--sh:${sh}px;--bh:${bh}px;--sz:${sz}px;--bz:${bz}px;--ss:${ss}px;--bs:${bs}px">${rows}${sitC}</div>
+    <div class="gcalls" style="--cg:${gap}px;--rh:${h}px;--sz:${bz}px;--ss:${ss}px;--fs:${fs}px;--lg:${h>=130?12:h>=90?7:2}px">${sitC}${rows}</div>
     <div class="grfoot"><button type="button" class="gquiet" data-fcalls="off">${gsvg(GP.tcourt,24,1.9)}Go to courts</button></div>`; }
 function gCallTap(k){ const C=ui.fcl; if(!C||C.end) return; const n=document.querySelectorAll('.gcalls>.gcl:not(.sit)').length;
-  if(k!==C.k){ C.called=C.called.filter(x=>x!==k); C.k=k; }          /* tapping a small one makes it the big one, to call it again or out of order */
-  else { if(!C.called.includes(k)) C.called.push(k); let nx=-1; for(let j=1;j<n&&nx<0;j++) if(!C.called.includes((k+j)%n)) nx=(k+j)%n; if(nx<0) C.end=true; else C.k=nx; }
+  if(C.called.includes(k)){ C.called=C.called.filter(x=>x!==k); C.k=k; }          /* tapped by mistake: tap again to take the check off */
+  else { C.called.push(k); let nx=-1; for(let j=1;j<n&&nx<0;j++) if(!C.called.includes((k+j)%n)) nx=(k+j)%n; if(nx<0) C.end=true; else C.k=nx; }
   document.querySelectorAll('.gcl:not(.sit)').forEach((b,j)=>{ b.classList.toggle('on',j===C.k); b.classList.toggle('called',C.called.includes(j)); });
   if(C.end) setTimeout(()=>{ if(ui.fcl===C) gCallEnd(); },550);
   else if(n>8) setTimeout(()=>{ const b=document.querySelector('.gcl.on'); if(b) b.scrollIntoView({block:'nearest',behavior:'smooth'}); },460); }
@@ -1676,14 +1688,14 @@ function viewFlowRounds(){
   ui.fsc=null;
   if(gCallOn(s,i,R)) return gCalls(s,i,R);
   const n=R.games.length, done=R.games.filter(scored).length, all=done===n;
-  const W=Math.min(window.innerWidth||390,560)-40, L=gLayout(n,W,Math.max(180,(window.innerHeight||844)-256)), names=L.cw>=80, ball=names?Math.min(76,Math.round(L.cw*.44)):Math.max(26,Math.min(64,Math.round(L.cw*.62)));   /* narrower courts than this can’t hold readable names */
+  const W=Math.min(window.innerWidth||390,560)-40, bigT=gBigTimer(i,R), L=gLayout(n,W,Math.max(180,(window.innerHeight||844)-256-gInset()-(bigT?G_BT+14:0))), names=L.cw>=80, ball=names?Math.min(76,Math.round(L.cw*.44)):Math.max(26,Math.min(64,Math.round(L.cw*.62)));   /* narrower courts than this can’t hold readable names */
   const bd=Math.max(17,Math.min(28,Math.round(L.cw*.21))), nh=L.ch*.34-6, nf=Math.min(24,Math.floor(nh/2/1.12),Math.floor(L.cw*.18)), no3=(L.cw-ball)/4+1;
   const half=(g,k)=>`<span class="gcn" style="${k==='b'?'top':'bottom'}:5px;height:${nh.toFixed(1)}px">${g[k].map(x=>{ const t=fFirst(x,s.players); return `<span style="font-size:${gFit(t,nf,L.cw-14)}px;line-height:${Math.round(nf*1.12)}px">${esc(t)}</span>`; }).join('')}</span><span class="gcsr${k==='a'?' s':''}" aria-hidden="true" style="left:-${Math.round(bd*.32)}px;${k==='b'?'top':'bottom'}:-1px;width:${bd}px;height:${bd}px;font-size:${Math.round(bd*.58)}px">${k==='a'?'S':'R'}</span>`;
   const say=(g,k)=>g[k].map(x=>esc(fFirst(x,s.players))).join(' and ');
   const grid=R.games.map((g,ci)=>{ const ok=scored(g), no=courtNo(s,ci);
     return `<button type="button" class="gcourt${names?' named':''}${ok?' saved':''}" data-fcourt="${ci}" aria-label="Court ${esc(no)}, ${say(g,'a')} serving, ${say(g,'b')} receiving${ok?', saved':''}" style="width:${L.cw}px;height:${L.ch}px"><i class="gl1"></i><i class="gl2"></i><i class="gl3"></i><i class="gl4"></i><i class="gnet"></i>${names?half(g,'b')+half(g,'a'):''}
       <span class="gcb" style="width:${ball}px;height:${ball}px;margin:-${ball/2}px 0 0 -${ball/2}px;font-size:${Math.round(ball*(String(no).length>2?.34:.44))}px">${esc(no)}</span>${ok?`<span class="gck" style="${names?`top:calc(50% - ${Math.round(ball*.2)}px);right:${Math.max(1,Math.round(no3-ball*.2))}px;`:''}width:${Math.max(18,Math.round(ball*.4))}px;height:${Math.max(18,Math.round(ball*.4))}px;font-size:${Math.max(11,Math.round(ball*.24))}px">✓</span>`:''}</button>`; }).join('');
-  return `${gTop(gRnd(`Round ${i+1}`),gTimer(i,R,true))}
+  return `${gTop(gRnd(`Round ${i+1}`),bigT?'':gTimer(i,R,true))}${bigT}
     <div class="ggrid" style="gap:${L.gap}px;width:${L.cols*L.cw+L.gap*(L.cols-1)+1}px;max-width:100%;margin:0 auto">${grid}</div>
     ${!R.done&&i===cur&&!all&&!readOnly?`<div class="grfoot"><button type="button" class="gquiet" data-fcalls="on">${gsvg(GP.list,22,2.2)}Call list</button></div>`:`<div class="grfoot">${gFootBtn(s,i,R)}</div>`}`;
 }
