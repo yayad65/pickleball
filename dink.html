@@ -724,7 +724,7 @@ html.flow #view .ghc[disabled]{filter:grayscale(1);opacity:.38;pointer-events:no
 @keyframes ghsheen{0%{transform:translateX(-120%)}35%,100%{transform:translateX(260%)}}
 @media (prefers-reduced-motion:reduce){html.flow #view .ghc,.ghs,.ghball,.ghsh,.ghname{animation:none!important}html.flow #view .ghc:active{transform:none}}
 /* page header */
-.gtop{display:flex;align-items:center;gap:10px}
+.gtop{display:flex;align-items:center;gap:10px}.gwhen{margin-left:auto;font-size:16px;font-weight:800;color:var(--gmu);white-space:nowrap}
 html.flow #view .gback{width:44px;height:44px;flex:none;border-radius:50%;background:#fff;border:2px solid var(--gli);display:flex;align-items:center;justify-content:center}
 html.flow #view .gtl{flex:1;min-width:0;font-size:28px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0}
 html.flow #view .gchip{flex:none;font-size:15px;font-weight:800;color:#6A5A10;background:var(--gpa);border:2px solid var(--gli);padding:7px 12px;border-radius:999px;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -1219,7 +1219,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.29-2';
+const APP_VERSION='2026.12.30-1';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1618,7 +1618,7 @@ function viewFlowPlayers(){
     n=hereIds(s).length; nsub=subIds.length;
   }
   const c=Math.min(cfg.courts,Math.floor(n/4)), so=n-c*4;
-  return `${gTop('Players')}<p class="gsum">${n<4?'Need at least 4 players':`${n} ${built?'here':'playing'} · ${c} court${c===1?'':'s'} · ${so?so+' sit out each round':'nobody sits out'}`}</p>
+  return `${gTop('Players',sel!==todayISO()?`<span class="gwhen">${esc(gD(sel))}</span>`:'')}<p class="gsum">${n<4?'Need at least 4 players':`${n} ${built?'here':'playing'} · ${c} court${c===1?'':'s'} · ${so?so+' sit out each round':'nobody sits out'}`}</p>
     ${regsAll.length||built?`<div class="gtiles">${tiles}</div>`:'<p class="ghint">No registered players yet. Add them in Setup › Players.</p>'}
     ${(ui.sheetFail||cfg.sheetHold)&&sheetBehind()?'<p class="gwaitn">Not sent to the sheet yet</p>':''}<div class="gcard gcur gkp gsbx"><button type="button" class="gkb" data-act="gsubs" aria-expanded="${!!ui.gsubs}">${gsvg(GP.players,24,2.2)}<b>Subs</b>${nsub?`<em aria-label="${nsub} this week">${nsub}</em>`:''}${gsvg(GP.down,20,2.8)}</button>${ui.gsubs?`<div class="gkw">${subs?`<div class="gpeople">${subs}</div>`:''}${addSub}${removedHtml}</div>`:''}</div>
     <div class="gfill"></div>
@@ -1996,6 +1996,12 @@ function gTurnOpen(){
 function gGo(k){ if(gTn) gTn.finish(); const s=sess(), i=ui.round==null?firstOpen(s):ui.round, R=s.rounds[i]; if(!R||k<0||k>=R.games.length||k===ui.fsc) return;
   const T=matchMedia('(prefers-reduced-motion:reduce)').matches?null:gTurnOpen(); if(!T){ ui.fslide=''; ui.fsc=k; render(); return; }
   T.go(k>T.ci?1:-1,k,T.fx==='flip'?560:420); }
+/* Once today's rounds are all finished, Players is about the next game day. The other pages stay on today, unless the next day's rounds have been made */
+function gWhichDay(){
+  if(ui.backDay){ const x=sessions[sel]; if(sel!==ui.nextDay) ui.backDay=null; else if(ui.tab!=='players'){ if(!(x&&(x.rounds||[]).length)) sel=ui.backDay; ui.backDay=null; } }
+  if(ui.tab!=='players'||readOnly||ui.backDay) return; const s=sessions[sel];
+  if(!s||s.date!==todayISO()||!(s.rounds||[]).length||firstOpen(s)<s.rounds.length) return;
+  const nx=seasonDates().find(d=>d>sel); if(nx){ ui.backDay=sel; ui.nextDay=nx; sel=nx; } }
 function gPlanDone(){ sel=null; userPicked=false; ui.round=null; ui.fsc=null; saveCfg(); render(); }
 /* new first day: a one-day session moves to that weekday; skipped weeks stay skipped on the calendar */
 function gSetStart(v){ const S=season(); if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){ render(); return; }
@@ -2265,7 +2271,7 @@ function playerWeeks(id,list,S){
   list.filter(x=>liveRounds(x).length).sort((a,b)=>a.date<b.date?-1:1).forEach(d=>{
     const here=(d.players||[]).includes(id)&&!(d.out||[]).includes(id), t=tally([d]).find(r=>r.id===id);
     if(t&&t.g){ cw+=t.w; ct+=t.t; cg+=t.g; out.push({date:d.date,week:weekNoIn(S,d.date),played:true,w:t.w,l:t.l,t:t.t,g:t.g,pct:t.pct,diff:t.diff,cum:cg?(cw+0.5*ct)/cg:0}); }
-    else if(isReg&&!here&&d.date>=from) out.push({date:d.date,week:weekNoIn(S,d.date),played:false,missed:true,cum:cg?(cw+0.5*ct)/cg:null});
+    else if(isReg&&!here&&d.date>=from&&!(FLOW&&d.date===from&&!(d.players||[]).includes(id))) out.push({date:d.date,week:weekNoIn(S,d.date),played:false,missed:true,cum:cg?(cw+0.5*ct)/cg:null});
   });
   return out;
 }
@@ -2288,6 +2294,7 @@ function missedInfo(S,list){
   const regs=regularsOf(S), out={}, days=list.filter(x=>liveRounds(x).length).sort((a,b)=>a.date<b.date?-1:1);
   regs.forEach(id=>{ const from=(S.joined&&S.joined[id])||''; let miss=0, pen=0;
     days.forEach(d=>{ if(d.date<from) return; const here=(d.players||[]).includes(id)&&!(d.out||[]).includes(id);
+      if(FLOW&&d.date===from&&!(d.players||[]).includes(id)) return;   /* added that same day, after the line-up was made: starts with the next game day */
       if(here||d.rounds.some(r=>r.games.some(g=>scored(g)&&(g.a.includes(id)||g.b.includes(id))))) return;   /* marked out later, but played: not a missed day */
       miss++; pen+=dayPrize(d).N/2; });
     out[id]={miss,pen}; });
@@ -3444,6 +3451,7 @@ function render(){
   if(!sel) sel=pickDefault();
   const dates=seasonDates();
   if(!userPicked&&!dates.includes(sel)) sel=pickDefault();
+  if(FLOW) gWhichDay();
   const S=season(), n=weekNo(sel), i=dates.indexOf(sel);
   $('#eyebrow').textContent=S.name+(n?` · Week ${n} of ${S.weeks}`:'');
   $('#dayH').textContent=fmtDate(sel,{weekday:'short',month:'short',day:'numeric'});
