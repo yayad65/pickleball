@@ -710,7 +710,7 @@ html.flow #view h1,html.flow #view h2,html.flow #view p{margin:0}
 html.flow:has(#splash:not(.out)) .ghome *{animation-play-state:paused!important}   /* wait for the splash to turn away */
 html.flow.athome #view{padding-top:max(30px,env(safe-area-inset-top))}
 .gkc{text-align:center;padding:22px 18px;gap:8px;display:flex;flex-direction:column;align-items:center}.gkc h2{font-size:27px;font-weight:900;line-height:1.15;color:var(--gin);margin:0}.gkc p{margin:0;font-size:17px;font-weight:700;line-height:1.45;color:var(--gmu)}.gkok{width:72px;height:72px;border-radius:50%;background:var(--ggr);color:#fff;font-size:38px;font-weight:900;display:flex;align-items:center;justify-content:center}
-html.flow ol.gksteps{list-style:none;margin:14px 0;padding:18px;display:flex;flex-direction:column;gap:14px}.gksteps li{display:flex;align-items:center;gap:14px;font-size:18px;font-weight:800;line-height:1.25;color:var(--gin)}.gksteps b{flex:none;width:38px;height:38px;border-radius:50%;background:var(--glm);display:flex;align-items:center;justify-content:center;font-weight:900}
+.keep .ghome .gbtn{margin-top:12px}html.flow ol.gksteps{list-style:none;margin:14px 0;padding:18px;display:flex;flex-direction:column;gap:14px}.gksteps li{display:flex;align-items:center;gap:14px;font-size:18px;font-weight:800;line-height:1.25;color:var(--gin)}.gksteps b{flex:none;width:38px;height:38px;border-radius:50%;background:var(--glm);display:flex;align-items:center;justify-content:center;font-weight:900}
 .keep .ghome .gbtn+.gbtn{margin-top:12px}
 .gmid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding-top:clamp(12px,calc(100dvh - 770px),44px)}
 html.flow #view .ghc{position:relative;overflow:hidden;height:clamp(98px,calc((100dvh - 252px)/4),130px);flex:none;border:2px solid var(--hb);border-radius:26px;background:linear-gradient(160deg,#FFFFFF 0%,var(--hf) 100%);box-shadow:var(--gsh);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;padding:0 22px;text-align:left;animation:ghup .5s ease-out calc(var(--i)*.08s) backwards;transition:transform .15s ease}
@@ -1224,7 +1224,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.31-1';
+const APP_VERSION='2026.12.31-2';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1563,7 +1563,7 @@ const kOrg=()=>(KP.info&&KP.info.organizer)||'Yasser';
 function viewKeep(){
   if(!KP.ready) return `<div class="ghome">${gBrand()}<div class="gfill"></div><div class="gcard gkc"><p class="gkp1">${esc(KP.err||'Opening…')}</p></div><div class="gfill"></div></div>`;
   const U=KP.setup, s=sess(), N=s.rounds.length, n=s.rounds.filter(R=>R.games.length&&R.games.every(scored)).length, going=s.rounds.some(hasScores), who=U.keeper?String(U.keeper).trim().split(/\s+/)[0]:'', t=(U.times||[])[0]||'', C=cfg.courts;
-  if(KP.sent&&ui.kpage!=='fix') return `<div class="ghome">${gBrand()}<div class="gfill"></div><div class="gcard gkc"><span class="gkok">✓</span><h2>Scores sent</h2><p>Thank you${who?', '+esc(who):''}! ${esc(kOrg())} will add them to the standings. You can close this page.</p></div><div class="gfill"></div><button type="button" class="gbtn ghost" data-act="kfix">Fix a score</button></div>`;
+  if(KP.sent&&ui.kpage!=='fix') return `<div class="ghome">${gBrand()}<div class="gfill"></div><div class="gcard gkc"><span class="gkok">✓</span><h2>Scores sent</h2><p>Thank you${who?', '+esc(who):''}! ${esc(kOrg())} will add them to the standings. You can close this page.</p></div><div class="gfill"></div><button type="button" class="gbtn ghost" data-act="kfix">Fix a score</button><button type="button" class="gbtn lemon" data-tab="standings">See standings</button></div>`;
   return `<div class="ghome">${gBrand()}<div class="gfill"></div>
     <div class="gcard gkc"><h2>Thank you for keeping score${who?', '+esc(who):''}</h2><p>${esc(fmtDate(KDAY,{weekday:'long',month:'long',day:'numeric'}))}${t?' · '+esc(t):''}<br>${C} court${C===1?'':'s'} · ${N||U.total} rounds</p></div>
     <ol class="gcard gksteps"><li><b>1</b>Check who’s here</li><li><b>2</b>Tap a court after each game to add its score</li><li><b>3</b>Send the scores to ${esc(kOrg())}</li></ol>
@@ -1590,7 +1590,7 @@ function keepBlank(){ const U=KP.setup, P=U.players||[], per=+U.per||(()=>{ cons
   cfg=Object.assign(defaultCfg(),{seasons:[{id:'s1',name:(KP.info&&KP.info.event)||'Pickleball',startDate:KDAY,weeks:1,days:[dow],regulars:P.filter(p=>!p.sub).map(p=>p.id),to:+U.to||11,wb2:!!U.wb2,gameEnd:U.gameEnd}],
     courts:+U.courts||2,courtNums:(U.courtNums||[]).slice(),per,session:per*(+U.total||8),startTime:String((+t0[1]%12)+(/pm/i.test(t0[3]||'')?12:0)).padStart(2,'0')+':'+t0[2],roster:Object.fromEntries(P.map(p=>[p.id,p.name])),nextId:90001,onboarded:true});
   const here=U.here||[], R=U.rounds&&U.rounds.length?U.rounds.map(r=>({games:r.games.map(g=>({a:g.a.slice(),b:g.b.slice(),sa:null,sb:null})),sits:(r.sits||[]).slice(),to:r.to,wb2:!!r.wb2,done:false})):[];
-  sessions={[KDAY]:{date:KDAY,seasonId:'s1',players:P.map(p=>p.id).filter(id=>R.length||here.includes(id)),out:R.length?P.map(p=>p.id).filter(id=>!here.includes(id)):[],subs:Object.fromEntries(P.filter(p=>p.sub&&(R.length||here.includes(p.id))).map(p=>[p.id,'none'])),rounds:R}};
+  sessions={[KDAY]:{date:KDAY,seasonId:'s1',players:P.map(p=>p.id).filter(id=>R.length||here.includes(id)),out:R.length?P.map(p=>p.id).filter(id=>!here.includes(id)):[],subs:Object.fromEntries(P.filter(p=>p.sub&&(R.length||here.includes(p.id))).map(p=>[p.id,p.for||'none'])),rounds:R}};
   ui.pick={}; ui.pickSubs={}; ui.pickFor={}; KP.at=0; KP.sent=''; }
 async function keepStart(){ mode='local'; sel=KDAY; userPicked=true; ui.tab='home';
   const no=m=>{ KP.err=m; render(); }; if(!/^[\w-]{10,}$/.test(KSID)||!KTOK||!/^\d{4}-\d{2}-\d{2}$/.test(KDAY)) return no('This link is missing some parts. Please ask for the link again.');
@@ -1742,7 +1742,7 @@ function viewFlowRounds(){
   if(!s.rounds.length&&!readOnly&&(cfg.keeper||{})[sel]&&!cfg.keeper[sel].loaded) return `${gTop('Rounds')}<p class="ghint">A scorekeeper has the link for ${esc(gD(sel))}.</p><div class="gfill"></div><button type="button" class="gbtn ghost" data-tab="players">Go to Players</button><button type="button" class="gbtn lemon" data-act="keepGo">Get their scores</button>`;
   if(!s.rounds.length) return `${gTop('Rounds')}<p class="ghint">No rounds yet. Mark who’s here first.</p><div class="gfill"></div><button type="button" class="gbtn lemon" data-tab="players">Go to Players</button>`;
   const N=s.rounds.length, cur=firstOpen(s);
-  if(KEEP&&cur>=N&&ui.round==null) return `${gTop(gRnd('All done'))}<p class="ghint">All ${N} rounds are scored. Tap the title to check or change one.</p><div class="gfill"></div><button type="button" class="gbtn ghost" data-act="gradd">+ Add a round</button><button type="button" class="gbtn lemon" data-act="ksend"${KP.busy?' disabled':''}>${KP.busy?'Sending…':`Send to ${esc(kOrg())}`}</button>`;
+  if(KEEP&&cur>=N&&ui.round==null) return `${gTop(gRnd('All done'))}<p class="ghint">All ${N} rounds are scored. Tap the title to check or change one.</p><div class="gfill"></div><button type="button" class="gbtn ghost" data-act="gradd">+ Add a round</button><button type="button" class="gbtn ghost" data-tab="standings">See standings</button><button type="button" class="gbtn lemon" data-act="ksend"${KP.busy?' disabled':''}>${KP.busy?'Sending…':`Send to ${esc(kOrg())}`}</button>`;
   if(cur>=N&&ui.round==null) return `${gTop(gRnd('All done'))}<p class="ghint">All ${N} rounds are scored. Tap the title to open one again.</p><div class="gfill"></div>${readOnly?'':`<button type="button" class="gbtn ghost" data-act="gradd">+ Add a round</button>`}<button type="button" class="gbtn lemon" data-tab="standings">See standings</button>`;
   const i= ui.round==null ? cur : Math.max(0,Math.min(N-1,ui.round)), R=s.rounds[i];
   if(ui.fsc!=null&&R.games[ui.fsc]) return gScore(s,i,R);
@@ -1832,6 +1832,7 @@ function gPlayerPop(id){
 const gDayPlaces=(s,S)=>gPlaces(s&&s.rounds&&s.rounds.length?[s]:[],true,S,s);
 function viewFlowStandings(){
   if(ui.podIn) setTimeout(()=>{ ui.podIn=false; },0);
+  if(KEEP){ ui.scope='day'; const P=gDayPlaces(sess(),season()); return `<div class="gstd">${gTop('Standings',`<span class="gwhen">${esc(gD(sel))}</span>`)}${P.rows.length||P.subs.length?gStandBody(P):'<p class="ghint">No scores yet.</p>'}</div>`; }   /* the scorekeeper sees that day only */
   if(ui.sub==='history') return gHistory();
   if(ui.sub==='hview'&&ui.hv){ const S=cfg.seasons.find(x=>x.id===ui.hv.s)||season(), d=ui.hv.d, P=d?gDayPlaces(sessions[d],S):gPlaces(weeksOfSeason(S).filter(x=>(x.rounds||[]).length),false,S);
     return `<div class="gstd">${gTop(esc(d?gD(d):S.name),'','data-act="history"')}${gStandBody(P)}</div>`; }
@@ -2201,7 +2202,7 @@ function gSave(){
 function gTidy(ci){ const s=sess(), i=ui.round==null?firstOpen(s):ui.round, R=s.rounds[i], k=sel+':'+i+':'+ci, D=ui.fdr&&ui.fdr[k]; if(D&&!D.saved&&R&&R.games[ci]&&scored(R.games[ci])) delete ui.fdr[k]; }
 function flowInit(){ if(!FLOW) return;
   const nav=document.querySelector('.nav-in'); if(nav&&!nav.dataset.g){ nav.dataset.g='1';
-    nav.innerHTML=[['today','Rounds','rounds'],['players','Players','players'],['standings','Standings','standings'],['setup','Setup','setup']].slice(0,KEEP?2:4).map(([t,l,ic])=>`<button type="button" class="tab" data-tab="${t}" aria-label="${l}"><span class="nbw">${gsvg(GP[ic],26,2.2)}</span><span class="nbl">${l}</span></button>`).join(''); }
+    nav.innerHTML=[['today','Rounds','rounds'],['players','Players','players'],['standings','Standings','standings'],['setup','Setup','setup']].slice(0,KEEP?3:4).map(([t,l,ic])=>`<button type="button" class="tab" data-tab="${t}" aria-label="${l}"><span class="nbw">${gsvg(GP[ic],26,2.2)}</span><span class="nbl">${l}</span></button>`).join(''); }
   /* swipe the ball strip or the score card to move between courts */
   let P=null, eat=false;
   document.addEventListener('pointerdown',e=>{ if(P&&P.T) return; const el=e.isPrimary!==false&&e.target.closest&&e.target.closest('#gstrip,#gscard'); P=el?{id:e.pointerId,x:e.clientX,y:e.clientY,strip:el.id==='gstrip',lx:e.clientX,lt:e.timeStamp,t0:e.timeStamp,v:0,T:null}:null; eat=false; },true);
@@ -2902,10 +2903,10 @@ function keeperSetup0(d,who){
   if(x){ players=x.players.slice(); regs.forEach(id=>{ if(!players.includes(id)) players.push(id); }); here=hereIds(x); subs=x.subs||{}; }
   else { const A=cfg.avail&&cfg.avail[d], byName={}; Object.keys(cfg.roster).forEach(id=>byName[nameOf(id)]=id);
     const out=new Set(((A&&A.out)||[]).map(n=>byName[n]).filter(Boolean).concat(FLOW?Object.keys((cfg.autoOut||{})[d]||{}):[])), sb=((A&&A.subs)||[]).map(v=>byName[v.name]).filter(Boolean);
-    players=regs.concat(sb.filter(id=>!regs.includes(id))); here=players.filter(id=>!out.has(id)); sb.forEach(id=>{ subs[id]='none'; }); }
+    players=regs.concat(sb.filter(id=>!regs.includes(id))); here=players.filter(id=>!out.has(id)); sb.forEach(id=>{ subs[id]='none'; }); ((A&&A.subs)||[]).forEach(v=>{ const a=byName[v.name], f=byName[v.forName]; if(a&&f) subs[a]=f; }); }
   const rounds= x&&(x.rounds||[]).length ? x.rounds.map(R=>({games:R.games.map(g=>({a:g.a,b:g.b})),sits:R.sits||[],to:targetOf(R),wb2:!!R.wb2})) : null;
   const total= rounds?rounds.length:Math.max(1,totalRounds()+((x&&x.extra)||0));
-  return {v:1,keeper:who?nameOf(who):'',players:players.map(id=>({id,name:shortName(id),sub:!!subs[id]&&!regs.includes(id)})),here,rounds,total,
+  return {v:1,keeper:who?nameOf(who):'',players:players.map(id=>({id,name:shortName(id),sub:!!subs[id]&&!regs.includes(id),for:subs[id]&&subs[id]!=='none'&&!regs.includes(id)?subs[id]:''})),here,rounds,total,
     courts:+cfg.courts||2,courtNums:Array.from({length:+cfg.courts||2},(_,c)=>courtNo(x,c)),to:playTo(),wb2:playWb(),gameEnd:playEnd(),per:+cfg.per||15,times:Array.from({length:total},(_,i)=>clock(i)),prior:[...priorPairs(d)]};
 }
 function keeperErr(j){ return j&&j.error==='Unknown request' ? 'Your Google Sheet script needs the new version first.' : (j&&j.error)||'The Sheet didn’t accept that.'; }
@@ -2947,7 +2948,7 @@ function keeperLoad(d){
   here.forEach(id=>{ if(!base.includes(id)) base.push(id); });
   s.players=base; s.out=base.filter(id=>!here.includes(id)); s.subs=s.subs||{};
   Object.values(map).forEach(id=>{ if(!regs.includes(id)&&!s.subs[id]) s.subs[id]='none'; });
-  if(K.subs) Object.entries(K.subs).forEach(([k,v])=>{ const a=idm(k); if(v&&v!=='none'&&!regs.includes(a)&&here.includes(a)) s.subs[a]=idm(v); });
+  if(K.subs) Object.entries(K.subs).forEach(([k,v])=>{ const a=idm(k); if(v&&!regs.includes(a)&&here.includes(a)) s.subs[a]=v==='none'?(s.subs[a]||'none'):idm(v); });
   s.rounds=K.rounds.map(R=>({games:(R.games||[]).map(g=>{ const o={a:g.a.map(idm),b:g.b.map(idm),sa:g.sa==null?null:+g.sa,sb:g.sb==null?null:+g.sb}; if(g.tie) o.tie=true; return o; }),
     sits:(R.sits||[]).map(idm),to:+R.to||11,wb2:!!R.wb2,done:false}));
   s.rounds.forEach(R=>{ R.done=R.games.length>0&&R.games.every(scored); });
