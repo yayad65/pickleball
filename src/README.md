@@ -7,6 +7,6 @@
   Changing this file does nothing until the script is pasted into the Apps Script editor, saved, and deployed as a new version
   of the existing web app deployment (Deploy > Manage deployments > edit > New version), so the web app URL stays the same.
 - `rsvp.html` (repo root): the players' one-tap reply page linked from the emails.
-- `keeper.html`: source of the scorekeeper page for a stand-in when the organizer can't be there. `build_site.py` copies the app's pairing engine into it and writes `keeper.html` in the repo root.
+- The scorekeeper page (`keeper.html` in the repo root) is the new interface itself with `window.__KEEP=1`: opened from a link, for one day, with its own storage. See the "scorekeeper" block in `pickleball.html`.
 
 After building, bump `APP_VERSION` in `pickleball.html` so phones show "New version available".

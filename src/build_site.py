@@ -40,9 +40,8 @@ def flowify(s):
     s=s.replace(FONTS_PAPER,'https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Dancing+Script:wght@700&family=Outfit:wght@400;500;600;700;800;900&display=swap',1)
     return s.replace("document.documentElement.classList.add('paper');</script>","document.documentElement.classList.add('paper');window.__FLOW=1;document.documentElement.classList.add('flow');</script>",1)
 open(os.path.join(OUT,'flow.html'),'w',encoding='utf-8').write(site(flowify(src),'Dink &amp; Drive','#FAF7EB').replace('href="apple-touch-icon.png"','href="flow-touch-icon.png"',1).replace('href="manifest.webmanifest"','href="flow.webmanifest"',1))
-# Scorekeeper page: src/keeper.html with the app's own pairing engine copied in, so stand-ins get the same fair rounds.
-eng=src[src.index('/*ENGINE*/'):src.index('/*END*/')]
-kp=open(os.path.join(HERE,'keeper.html'),encoding='utf-8').read()
-assert '/*ENGINE*/' in kp
-open(os.path.join(OUT,'keeper.html'),'w',encoding='utf-8').write(kp.replace('/*ENGINE*/',eng,1))
+# Scorekeeper page: the new interface itself, opened for one day from Yasser's link (window.__KEEP).
+kp=site(flowify(src),'Scorekeeper','#FAF7EB').replace("window.__FLOW=1;","window.__FLOW=1;window.__KEEP=1;document.documentElement.classList.add('keep');",1)
+kp=kp.replace('<title>Dink &amp; Drive</title>','<title>Scorekeeper</title>\n<meta name="robots" content="noindex">',1).replace('href="apple-touch-icon.png"','href="flow-touch-icon.png"',1).replace('<link rel="manifest" href="manifest.webmanifest">\n','',1)
+open(os.path.join(OUT,'keeper.html'),'w',encoding='utf-8').write(kp)
 print('built')

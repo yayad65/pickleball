@@ -709,6 +709,9 @@ html.flow #view h1,html.flow #view h2,html.flow #view p{margin:0}
 @keyframes ghdrop{0%{transform:translateY(-80px);opacity:0;animation-timing-function:ease-in}15%{opacity:1}50%{transform:none;animation-timing-function:ease-out}70%{transform:translateY(-12px);animation-timing-function:ease-in}88%{transform:none;animation-timing-function:ease-out}94%{transform:translateY(-3px)}100%{transform:none}}
 html.flow:has(#splash:not(.out)) .ghome *{animation-play-state:paused!important}   /* wait for the splash to turn away */
 html.flow.athome #view{padding-top:max(30px,env(safe-area-inset-top))}
+.gkc{text-align:center;padding:22px 18px;gap:8px;display:flex;flex-direction:column;align-items:center}.gkc h2{font-size:27px;font-weight:900;line-height:1.15;color:var(--gin);margin:0}.gkc p{margin:0;font-size:17px;font-weight:700;line-height:1.45;color:var(--gmu)}.gkok{width:72px;height:72px;border-radius:50%;background:var(--ggr);color:#fff;font-size:38px;font-weight:900;display:flex;align-items:center;justify-content:center}
+html.flow ol.gksteps{list-style:none;margin:14px 0;padding:18px;display:flex;flex-direction:column;gap:14px}.gksteps li{display:flex;align-items:center;gap:14px;font-size:18px;font-weight:800;line-height:1.25;color:var(--gin)}.gksteps b{flex:none;width:38px;height:38px;border-radius:50%;background:var(--glm);display:flex;align-items:center;justify-content:center;font-weight:900}
+.keep .ghome .gbtn+.gbtn{margin-top:12px}
 .gmid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding-top:clamp(12px,calc(100dvh - 770px),44px)}
 html.flow #view .ghc{position:relative;overflow:hidden;height:clamp(98px,calc((100dvh - 252px)/4),130px);flex:none;border:2px solid var(--hb);border-radius:26px;background:linear-gradient(160deg,#FFFFFF 0%,var(--hf) 100%);box-shadow:var(--gsh);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;padding:0 22px;text-align:left;animation:ghup .5s ease-out calc(var(--i)*.08s) backwards;transition:transform .15s ease}
 html.flow #view .ghc:active{transform:scale(.97)}
@@ -1203,7 +1206,9 @@ function schedule(rounds,from,total,ids,courts,budget,prior){
 
 /* ---------- helpers & state ---------- */
 const $=s=>document.querySelector(s);
-const LOCAL='pickleball-league-v2';
+/* scorekeeper page (keeper.html): this same app, opened from Yasser's link, for one day. Its data is its own */
+const KEEP=window.__KEEP===1, KQ=new URLSearchParams(KEEP?location.search:''), KTOK=KQ.get('t')||'', KDAY=KQ.get('d')||'', KSID=KQ.get('s')||'';
+const LOCAL=KEEP?'keeper2-'+KTOK+'-'+KDAY:'pickleball-league-v2', PB=KEEP?'keep-':'pb-';
 const pad=n=>String(n).padStart(2,'0');
 const isoOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const todayISO=()=>isoOf(new Date());
@@ -1219,7 +1224,7 @@ function migrate(c){
   delete c.startDate; delete c.weeks; return c;
 }
 
-const APP_VERSION='2026.12.30-2';
+const APP_VERSION='2026.12.31-1';
 const THEME= window.__THEME==='dink' ? 'dink' : window.__THEME==='paper' ? 'paper' : 'classic';
 const FLOW= window.__FLOW===1;
 const PAPER= THEME==='paper' && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1290,6 +1295,7 @@ function clock(i){
   const H=Math.floor(t/60),M=t%60; return ((H+11)%12+1)+':'+pad(M)+(H<12?' AM':' PM');
 }
 function priorPairs(date){
+  if(KEEP) return new Map(KP.setup&&KP.setup.prior||[]);
   const m=new Map();
   for(const s of seasonWeeks()) if(s.date<date) for(const r of s.rounds||[]) for(const g of r.games){ inc(m,key(g.a[0],g.a[1])); inc(m,key(g.b[0],g.b[1])); }
   return m;
@@ -1307,7 +1313,7 @@ function weekNo(d){ const f=planDates(season()).find(x=>x.date===d); return f?f.
 const pend={}, busy={}, timers={};
 function setSync(t,warn){ const e=$('#sync'); e.textContent=t; e.classList.toggle('warn',!!warn); }
 let saveBad=0;
-function saveLocal(){ try{ localStorage.setItem(LOCAL,JSON.stringify({cfg,sessions})); saveBad=0; }catch(e){ if(FLOW&&Date.now()-saveBad>60000){ saveBad=Date.now(); setTimeout(()=>toast('This phone couldn’t save that. Make a backup now: Setup › Backup.'),50); } } }
+function saveLocal(){ if(KEEP&&!KP.ready) return; try{ if(KEEP) keepSoon(); localStorage.setItem(LOCAL,JSON.stringify(KEEP?{cfg,sessions,K:{setup:KP.setup,info:KP.info,base:KP.base,at:KP.at,sent:KP.sent}}:{cfg,sessions})); saveBad=0; }catch(e){ if(FLOW&&Date.now()-saveBad>60000){ saveBad=Date.now(); setTimeout(()=>toast('This phone couldn’t save that. Make a backup now: Setup › Backup.'),50); } } }
 function queueWrite(path,data){
   saveLocal();
   if(mode!=='db'||readOnly){ if(mode==='local') setSync('Saved on phone'); return; }
@@ -1496,11 +1502,11 @@ function timerPause(){ const T=ui.timer; if(!T) return; if(T.paused==null&&T.go&
   if(T.paused!=null){ T.go=0; T.end=Date.now()+T.paused; T.paused=null; startTick(); } else { T.paused=T.end-Date.now(); } render(); }
 /* new interface: the timer survives closing the app, and the screen stays on while it runs */
 let timerWas='', wakeAsk=false;
-function gTimerKeep(){ const T=ui.timer, v=T?JSON.stringify(T):''; if(v!==timerWas){ timerWas=v; try{ v?localStorage.setItem('pb-timer',v):localStorage.removeItem('pb-timer'); }catch(e){} }
+function gTimerKeep(){ const T=ui.timer, v=T?JSON.stringify(T):''; if(v!==timerWas){ timerWas=v; try{ v?localStorage.setItem(PB+'timer',v):localStorage.removeItem(PB+'timer'); }catch(e){} }
   const run=T&&T.paused==null&&!T.rang;
   if(run){ if((!wake||wake.released)&&!wakeAsk&&document.visibilityState==='visible'&&navigator.wakeLock){ wakeAsk=true; navigator.wakeLock.request('screen').then(w=>{ wake=w; }).catch(()=>{}).then(()=>{ wakeAsk=false; }); } }
   else if(wake&&!wake.released){ try{ wake.release(); }catch(e){} wake=null; } }
-function gTimerBack(){ try{ const T=JSON.parse(localStorage.getItem('pb-timer')||'null'); if(!T||T.sel!==todayISO()||!sessions[T.sel]||!(sessions[T.sel].rounds||[])[T.round]) return;
+function gTimerBack(){ try{ const T=JSON.parse(localStorage.getItem(PB+'timer')||'null'); if(!T||T.sel!==todayISO()||!sessions[T.sel]||!(sessions[T.sel].rounds||[])[T.round]) return;
     if(T.paused==null&&!T.rang&&Date.now()-T.end>60000) T.rang=true;   /* it ended a while ago: show it, don't ring */
     ui.timer=T; if(T.paused==null&&!T.rang) startTick();
     document.addEventListener('pointerdown',()=>{ if(!alarmEl&&!ui.ringing) alarmReady(); },{once:true,capture:true}); }catch(e){} }
@@ -1551,7 +1557,54 @@ function gBrand(){ const C=[['#FFF9D6','#F4DC6E','#B39C2E'],['#B5C8AC','#456541'
   return `<h1 class="gbrand"><svg viewBox="0 0 320 98" role="img" aria-label="Dink &amp; Drive"><defs>${C.map((c,i)=>`<radialGradient id="ghb${i}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${c[0]}"/><stop offset=".5" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>`).join('')}<radialGradient id="ghbs"><stop offset="0" stop-color="#263524" stop-opacity=".3"/><stop offset="1" stop-color="#263524" stop-opacity="0"/></radialGradient></defs>
     ${C.map((c,i)=>{ const x=116+i*44; return `<ellipse class="ghsh" style="--i:${i}" cx="${x}" cy="${y+R+2}" rx="18" ry="4" fill="url(#ghbs)"/><g class="ghball" style="--i:${i}"><circle cx="${x}" cy="${y}" r="${R}" fill="url(#ghb${i})"/>${H.map(h=>`<circle cx="${x+h[0]*R}" cy="${y+h[1]*R}" r="2" fill="#263524" fill-opacity=".28"/>`).join('')}<ellipse cx="${x-7}" cy="${y-10}" rx="5.6" ry="3.4" fill="#fff" fill-opacity=".7"/></g>`; }).join('')}
     <text class="ghname" x="160" y="84" text-anchor="middle">Dink &amp; Drive</text></svg></h1>`; }
-function viewHome(){   /* option C "Big words, faded icons"; greyed only before the very first session */
+/* ---- scorekeeper: start page, progress and sending ---- */
+const KP={ready:false,setup:null,info:null,base:'',at:0,sent:'',net:'',last:'',busy:false,t:null,err:''};
+const kOrg=()=>(KP.info&&KP.info.organizer)||'Yasser';
+function viewKeep(){
+  if(!KP.ready) return `<div class="ghome">${gBrand()}<div class="gfill"></div><div class="gcard gkc"><p class="gkp1">${esc(KP.err||'Opening…')}</p></div><div class="gfill"></div></div>`;
+  const U=KP.setup, s=sess(), N=s.rounds.length, n=s.rounds.filter(R=>R.games.length&&R.games.every(scored)).length, going=s.rounds.some(hasScores), who=U.keeper?String(U.keeper).trim().split(/\s+/)[0]:'', t=(U.times||[])[0]||'', C=cfg.courts;
+  if(KP.sent&&ui.kpage!=='fix') return `<div class="ghome">${gBrand()}<div class="gfill"></div><div class="gcard gkc"><span class="gkok">✓</span><h2>Scores sent</h2><p>Thank you${who?', '+esc(who):''}! ${esc(kOrg())} will add them to the standings. You can close this page.</p></div><div class="gfill"></div><button type="button" class="gbtn ghost" data-act="kfix">Fix a score</button></div>`;
+  return `<div class="ghome">${gBrand()}<div class="gfill"></div>
+    <div class="gcard gkc"><h2>Thank you for keeping score${who?', '+esc(who):''}</h2><p>${esc(fmtDate(KDAY,{weekday:'long',month:'long',day:'numeric'}))}${t?' · '+esc(t):''}<br>${C} court${C===1?'':'s'} · ${N||U.total} rounds</p></div>
+    <ol class="gcard gksteps"><li><b>1</b>Check who’s here</li><li><b>2</b>Tap a court after each game to add its score</li><li><b>3</b>Send the scores to ${esc(kOrg())}</li></ol>
+    ${N?`<p class="gsum">${n} of ${N} rounds scored${KP.net==='off'?' · no internet, kept on this phone':''}</p>`:''}<div class="gfill"></div>
+    ${going?`<button type="button" class="gbtn ghost" data-act="ksend"${KP.busy?' disabled':''}>${KP.busy?'Sending…':`Send to ${esc(kOrg())}`}</button>`:''}
+    <button type="button" class="gbtn lemon" data-tab="${N?'today':'players'}">${going?'Keep going':N?'Go to Rounds':'Start'}</button></div>`; }
+/* what goes back: the rounds the app loads, and the whole day so another phone can pick it up */
+function keepResult(){ const s=sess(), own=new Set((KP.setup.players||[]).map(p=>p.id));
+  return {v:2,at:KP.at,base:KP.base,here:hereIds(s),added:Object.keys(cfg.roster).filter(id=>!own.has(id)&&s.players.includes(id)).map(id=>({id,name:nameOf(id)})),subs:s.subs||{},s,
+    rounds:s.rounds.map(R=>({to:targetOf(R),wb2:!!R.wb2,sits:R.sits||[],games:R.games.map(g=>({a:g.a,b:g.b,sa:g.sa==null?null:g.sa,sb:g.sb==null?null:g.sb,tie:!!g.tie}))}))}; }
+const keepBody=()=>JSON.stringify(Object.assign(keepResult(),{at:0}));
+function keepSoon(){ if(!KP.ready) return; const b=keepBody(); if(b===KP.last&&KP.net!=='off') return; if(b!==KP.last) KP.at=Date.now(); KP.last=b; clearTimeout(KP.t); KP.t=setTimeout(()=>keepPush(false),1200); }
+async function keepPush(sent){ clearTimeout(KP.t);
+  try{ const r=await fetch('https://script.google.com/macros/s/'+KSID+'/exec',{method:'POST',body:JSON.stringify({api:'ksave',t:KTOK,d:KDAY,scores:keepResult(),sent:!!sent})}), j=await r.json();
+    if(!j.ok){ toast(j.error||'Couldn’t save.'); KP.net='err'; return false; }
+    if(KP.net==='off') toast('Back online. Scores saved.'); KP.net='ok'; return true; }
+  catch(e){ if(KP.net!=='off'&&!sent) toast('No internet right now. The scores are kept on this phone.'); KP.net='off'; KP.t=setTimeout(()=>keepPush(false),8000); return false; } }
+async function keepSend(){ const s=sess(), miss=s.rounds.filter(R=>R.games.some(g=>!scored(g))).length;
+  if(miss&&ui.confirm!=='ksend'){ ui.confirm='ksend'; toast(`${miss} round${miss===1?' has':'s have'} missing scores. Tap Send again to send anyway.`); return; }
+  ui.confirm=null; KP.busy=true; render(); const ok=await keepPush(true); KP.busy=false;
+  if(ok){ KP.sent=new Date().toISOString(); ui.kpage=''; ui.tab='home'; saveLocal(); render(); window.scrollTo(0,0); } else { render(); if(KP.net==='off') toast('Couldn’t send. Check the internet and tap Send again.'); } }
+const kHash=o=>{ const t=JSON.stringify(o); let h=5381; for(let i=0;i<t.length;i++) h=((h<<5)+h+t.charCodeAt(i))|0; return t.length+'.'+(h>>>0).toString(36); };
+function keepBlank(){ const U=KP.setup, P=U.players||[], per=+U.per||(()=>{ const m=(U.times||[]).slice(0,2).map(x=>{ const q=String(x).match(/(\d+):(\d+)/); return q?(+q[1]%12)*60+ +q[2]:0; }); return m.length>1?((m[1]-m[0]+720)%720)||15:15; })(), t0=String((U.times||[])[0]||'9:00 AM').match(/(\d+):(\d+)\s*(AM|PM)?/i)||[0,9,0,'AM'], dow=new Date(KDAY+'T12:00:00').getDay();
+  cfg=Object.assign(defaultCfg(),{seasons:[{id:'s1',name:(KP.info&&KP.info.event)||'Pickleball',startDate:KDAY,weeks:1,days:[dow],regulars:P.filter(p=>!p.sub).map(p=>p.id),to:+U.to||11,wb2:!!U.wb2,gameEnd:U.gameEnd}],
+    courts:+U.courts||2,courtNums:(U.courtNums||[]).slice(),per,session:per*(+U.total||8),startTime:String((+t0[1]%12)+(/pm/i.test(t0[3]||'')?12:0)).padStart(2,'0')+':'+t0[2],roster:Object.fromEntries(P.map(p=>[p.id,p.name])),nextId:90001,onboarded:true});
+  const here=U.here||[], R=U.rounds&&U.rounds.length?U.rounds.map(r=>({games:r.games.map(g=>({a:g.a.slice(),b:g.b.slice(),sa:null,sb:null})),sits:(r.sits||[]).slice(),to:r.to,wb2:!!r.wb2,done:false})):[];
+  sessions={[KDAY]:{date:KDAY,seasonId:'s1',players:P.map(p=>p.id).filter(id=>R.length||here.includes(id)),out:R.length?P.map(p=>p.id).filter(id=>!here.includes(id)):[],subs:Object.fromEntries(P.filter(p=>p.sub&&(R.length||here.includes(p.id))).map(p=>[p.id,'none'])),rounds:R}};
+  ui.pick={}; ui.pickSubs={}; ui.pickFor={}; KP.at=0; KP.sent=''; }
+async function keepStart(){ mode='local'; sel=KDAY; userPicked=true; ui.tab='home';
+  const no=m=>{ KP.err=m; render(); }; if(!/^[\w-]{10,}$/.test(KSID)||!KTOK||!/^\d{4}-\d{2}-\d{2}$/.test(KDAY)) return no('This link is missing some parts. Please ask for the link again.');
+  render(); let L=null, I=null; try{ L=JSON.parse(localStorage.getItem(LOCAL)||'null'); }catch(e){} if(!(L&&L.K&&L.K.setup)) L=null;
+  try{ I=await (await fetch('https://script.google.com/macros/s/'+KSID+'/exec?api=kinfo&t='+encodeURIComponent(KTOK)+'&d='+KDAY)).json(); }catch(e){}
+  if(I&&!I.ok) return no(I.error||'This link isn’t valid any more.');
+  if(!I){ if(!L) return no('Couldn’t connect. Check the internet and open the link again.'); I=Object.assign({},L.K.info,{setup:L.K.setup,scores:null,sent:L.K.sent}); KP.net='off'; }
+  const S=I.scores&&I.scores.v===2?I.scores:null; KP.setup=I.setup||{}; KP.info={event:I.event,organizer:I.organizer}; const base=kHash(KP.setup), useL=L&&(!S||(L.K.at||0)>=(S.at||0));
+  keepBlank();
+  const D=useL?{s:L.sessions[KDAY],at:L.K.at,base:L.K.base,cfg:L.cfg}:S?{s:S.s,at:S.at,base:S.base}:null;
+  if(D&&D.s&&(D.base===base||(D.s.rounds||[]).some(hasScores))){ sessions[KDAY]=clone(D.s); KP.at=D.at||0; if(D.cfg){ const names=Object.assign({},D.cfg.roster,cfg.roster); cfg=Object.assign(cfg,{roster:names,nextId:D.cfg.nextId||cfg.nextId,courts:D.cfg.courts,per:D.cfg.per,session:D.cfg.session}); if(L.cfg.seasons) cfg.seasons=L.cfg.seasons; } else (S.added||[]).forEach(p=>{ cfg.roster[p.id]=p.name; cfg.nextId=Math.max(cfg.nextId,(+String(p.id).slice(1)||0)+1); });
+    KP.sent=I.sent||''; }
+  KP.base=base; KP.ready=true; KP.last=keepBody(); gTimerBack(); if(KP.net==='off') keepSoon(); try{ localStorage.setItem(LOCAL,JSON.stringify({cfg,sessions,K:{setup:KP.setup,info:KP.info,base:KP.base,at:KP.at,sent:KP.sent}})); }catch(e){} render(); }
+function viewHome(){ if(KEEP) return viewKeep();   /* option C "Big words, faded icons"; greyed only before the very first session */
   const has=fHas(), S=season();
   const b=(t,label,sub,ic,on,i)=>`<button type="button" class="ghc h-${ic}${!has&&t==='setup'?' solid':''}" data-tab="${t}" style="--i:${i}"${on?'':' disabled'}><span class="ghi" aria-hidden="true">${gsvg(GP[ic],132,1.8)}</span>${on?'<span class="ghs" aria-hidden="true"></span>':''}<b>${label}</b><small>${sub}</small></button>`;
   return `<div class="ghome">${gBrand()}<div class="gmid">
@@ -1594,7 +1647,7 @@ function viewFlowPlayers(){
     const pk=pickSet(), ps=pickSubs();
     pk.filter(id=>!regsAll.includes(id)).forEach(id=>{ pk.splice(pk.indexOf(id),1); if(!ps.includes(id)) ps.push(id); });   /* only registered players in the list; anyone else is a sub */
     tiles=regsAll.slice().sort(byName).map(id=>{ const on=pk.includes(id), r=gReply(id);
-      const line= on ? (r==='in'?'✓ Replied yes':r==='said'?'✓ Said yes':r==='out'?'Replied no':r==='none'?'Not confirmed':'✓ Coming') : (r==='out'?'Replied no':'Not coming');
+      const line= KEEP ? (on?'✓ Here':'Not here') : on ? (r==='in'?'✓ Replied yes':r==='said'?'✓ Said yes':r==='out'?'Replied no':r==='none'?'Not confirmed':'✓ Coming') : (r==='out'?'Replied no':'Not coming');
       return tile(id,on,`data-pick="${id}"`,line,on&&r==='out'?' warn':on&&r==='none'?' wait':on&&r==='said'?' said':''); }).join('');
     const forOpts=(cur,ex)=>`<option value="">No one in particular</option>${regsAll.slice().sort(byName).filter(r=>!Object.entries(fm).some(([k,v])=>v===r&&k!==ex)).map(r=>`<option value="${r}"${r===cur?' selected':''}>${esc(nameOf(r))}${pk.includes(r)?'':' (not coming)'}</option>`).join('')}`;
     subs=ps.map(id=>gSwipe(id,`data-unsub="${id}"`,`<div class="gsubt"><span><b>${esc(nameOf(id))}</b><small>${fm[id]?'Sub for '+esc(nameOf(fm[id])):'Sub · this week'}</small></span></div>
@@ -1658,7 +1711,7 @@ function gFootBtn(s,i,R){ const N=s.rounds.length, cur=firstOpen(s);
 function gFit(t,max,w,min){ const c=gFit.c||(gFit.c=document.createElement('canvas').getContext('2d')); let f=max; for(;f>(min||9);f-=.5){ c.font=`900 ${f}px Nunito, sans-serif`; if(c.measureText(t).width<=w) break; } return f; }
 /* ---- Call list: read out court, serving, receiving. Which line-ups were already called is kept on this phone only ---- */
 const gCallSig=(i,R)=>sel+':'+i+':'+R.games.map(g=>g.a.join('+')+'/'+g.b.join('+')).join(',')+'|'+R.sits.join('+');
-function gCalled(sig,set){ try{ if(set) localStorage.setItem('pb-called',sig); else return localStorage.getItem('pb-called')===sig; }catch(e){} if(set) ui.fcld=sig; return ui.fcld===sig; }
+function gCalled(sig,set){ try{ if(set) localStorage.setItem(PB+'called',sig); else return localStorage.getItem(PB+'called')===sig; }catch(e){} if(set) ui.fcld=sig; return ui.fcld===sig; }
 function gCallOn(s,i,R){ const sig=gCallSig(i,R), C=ui.fcl;
   if(readOnly||R.done||i!==firstOpen(s)) return false;
   if(C&&C.sig===sig) return true;
@@ -1686,8 +1739,10 @@ function gCallTap(k){ const C=ui.fcl; if(!C||C.end) return; const n=document.que
 function gCallEnd(){ if(ui.fcl) gCalled(ui.fcl.sig,true); ui.round=null; const go=()=>{ ui.fcl=null; render(); window.scrollTo(0,0); }; if(ui.tab==='today') gFlip(go); else ui.fcl=null; }
 function viewFlowRounds(){
   const s=sess();
+  if(!s.rounds.length&&!readOnly&&(cfg.keeper||{})[sel]&&!cfg.keeper[sel].loaded) return `${gTop('Rounds')}<p class="ghint">A scorekeeper has the link for ${esc(gD(sel))}.</p><div class="gfill"></div><button type="button" class="gbtn ghost" data-tab="players">Go to Players</button><button type="button" class="gbtn lemon" data-act="keepGo">Get their scores</button>`;
   if(!s.rounds.length) return `${gTop('Rounds')}<p class="ghint">No rounds yet. Mark who’s here first.</p><div class="gfill"></div><button type="button" class="gbtn lemon" data-tab="players">Go to Players</button>`;
   const N=s.rounds.length, cur=firstOpen(s);
+  if(KEEP&&cur>=N&&ui.round==null) return `${gTop(gRnd('All done'))}<p class="ghint">All ${N} rounds are scored. Tap the title to check or change one.</p><div class="gfill"></div><button type="button" class="gbtn ghost" data-act="gradd">+ Add a round</button><button type="button" class="gbtn lemon" data-act="ksend"${KP.busy?' disabled':''}>${KP.busy?'Sending…':`Send to ${esc(kOrg())}`}</button>`;
   if(cur>=N&&ui.round==null) return `${gTop(gRnd('All done'))}<p class="ghint">All ${N} rounds are scored. Tap the title to open one again.</p><div class="gfill"></div>${readOnly?'':`<button type="button" class="gbtn ghost" data-act="gradd">+ Add a round</button>`}<button type="button" class="gbtn lemon" data-tab="standings">See standings</button>`;
   const i= ui.round==null ? cur : Math.max(0,Math.min(N-1,ui.round)), R=s.rounds[i];
   if(ui.fsc!=null&&R.games[ui.fsc]) return gScore(s,i,R);
@@ -1819,6 +1874,7 @@ function gKeeper(con){
     <div class="gk2"><button type="button" class="gbtn lemon" data-act="keepShare">${gsvg(GP.share,20,2.4)}Send link</button><button type="button" class="gbtn ghost" data-act="keepCopy">Copy</button></div>
     <div class="gkst"><b>Scores</b><span>${status}</span></div>
     ${ui.confirm==='keepLoad'?ask('This day already has scores. Replace them?','keepLoad','Replace'):RS.length?`<button type="button" class="gbtn ${K.loaded?'ghost':'green'}" data-act="keepLoad">${K.loaded?'Load again':'Load scores'}</button>`:''}
+    ${K.prev?`<div class="gnote">Practice scores: this day hasn’t been played yet.<button type="button" class="gbtn lemon" data-act="keepClear"${dis}>Clear the practice</button></div>`:''}
     ${ui.confirm==='keepFresh'?ask('Make a new link? The old one stops working and its scores are cleared.','keepFreshYes','New link'):`<div class="gklk"><button type="button" class="glink sm" data-act="keepMake"${dis}>${U.busy?'Sending…':'Send updated players'}</button><button type="button" class="glink sm" data-act="keepFresh">New link</button><button type="button" class="glink sm" data-act="keepCheck"${dis}>Check again</button></div>`}</div>`; }
 const gRestoreAsk=()=>`<div class="gnote gdask">${esc(restoreInfo)}<button type="button" class="gbtn lemon" data-act="restoreYes">${restoreData.kind==='session'?'Add it back':'Replace with this backup'}</button><button type="button" class="gbtn ghost" data-act="restoreNo">Cancel</button></div>`;
 function viewFlowSetup(){
@@ -2145,7 +2201,7 @@ function gSave(){
 function gTidy(ci){ const s=sess(), i=ui.round==null?firstOpen(s):ui.round, R=s.rounds[i], k=sel+':'+i+':'+ci, D=ui.fdr&&ui.fdr[k]; if(D&&!D.saved&&R&&R.games[ci]&&scored(R.games[ci])) delete ui.fdr[k]; }
 function flowInit(){ if(!FLOW) return;
   const nav=document.querySelector('.nav-in'); if(nav&&!nav.dataset.g){ nav.dataset.g='1';
-    nav.innerHTML=[['today','Rounds','rounds'],['players','Players','players'],['standings','Standings','standings'],['setup','Setup','setup']].map(([t,l,ic])=>`<button type="button" class="tab" data-tab="${t}" aria-label="${l}"><span class="nbw">${gsvg(GP[ic],26,2.2)}</span><span class="nbl">${l}</span></button>`).join(''); }
+    nav.innerHTML=[['today','Rounds','rounds'],['players','Players','players'],['standings','Standings','standings'],['setup','Setup','setup']].slice(0,KEEP?2:4).map(([t,l,ic])=>`<button type="button" class="tab" data-tab="${t}" aria-label="${l}"><span class="nbw">${gsvg(GP[ic],26,2.2)}</span><span class="nbl">${l}</span></button>`).join(''); }
   /* swipe the ball strip or the score card to move between courts */
   let P=null, eat=false;
   document.addEventListener('pointerdown',e=>{ if(P&&P.T) return; const el=e.isPrimary!==false&&e.target.closest&&e.target.closest('#gstrip,#gscard'); P=el?{id:e.pointerId,x:e.clientX,y:e.clientY,strip:el.id==='gstrip',lx:e.clientX,lt:e.timeStamp,t0:e.timeStamp,v:0,T:null}:null; eat=false; },true);
@@ -2522,7 +2578,7 @@ function availFor(d){
 }
 let availTimer=null;
 function availChanged(d){
-  d=d||sel; if(!d||d<todayISO()) return; const a=availFor(d); if(!a) return;
+  d=d||sel; if(!d||d<todayISO()||gPractice(d)) return; const a=availFor(d); if(!a) return;
   cfg.avail=cfg.avail||{}; const before=JSON.stringify(cfg.avail[d]||null); if(before===JSON.stringify(a)) return;
   cfg.avail[d]=a; Object.keys(cfg.avail).forEach(k=>{ if(k<todayISO()) delete cfg.avail[k]; }); if(cfg.yes) Object.keys(cfg.yes).forEach(k=>{ if(k<todayISO()) delete cfg.yes[k]; }); saveCfg();
   if(cfg.invite&&cfg.invite.code){ clearTimeout(availTimer); if(FLOW) sheetSoon(2500); else availTimer=setTimeout(()=>syncInvites(true),2500); }
@@ -2534,7 +2590,7 @@ function sheetData(){
   const up=cfg.seasons.filter(S=>planDates(S).some(x=>x.date>=today));
   (up.length?up:[season()]).forEach(S=>{
     const ds=planDates(S).map(x=>x.date).filter(d=>d>=today&&seasonOfDate(d).id===S.id);
-    ds.forEach(d=>{ if(!dates.includes(d)) dates.push(d); const a=withSeason(S,()=>availFor(d)); if(a) avail[d]=a; });
+    ds.forEach(d=>{ if(!dates.includes(d)) dates.push(d); const pr=gPractice(d), a=pr?pr.av:withSeason(S,()=>availFor(d)); if(a) avail[d]=a; });
     regularsOf(S).forEach(id=>{ (byId[id]=byId[id]||[]).push(...ds); });
   });
   return {n:up.length,players:Object.keys(byId).map(id=>({name:nameOf(id),email:emailOf(id),days:[...new Set(byId[id])].sort()})),dates:dates.sort(),avail,courts:cfg.courts,startTime:`${h%12||12}:${String(mi).padStart(2,'0')} ${h<12?'AM':'PM'}`};
@@ -2850,15 +2906,16 @@ function keeperSetup0(d,who){
   const rounds= x&&(x.rounds||[]).length ? x.rounds.map(R=>({games:R.games.map(g=>({a:g.a,b:g.b})),sits:R.sits||[],to:targetOf(R),wb2:!!R.wb2})) : null;
   const total= rounds?rounds.length:Math.max(1,totalRounds()+((x&&x.extra)||0));
   return {v:1,keeper:who?nameOf(who):'',players:players.map(id=>({id,name:shortName(id),sub:!!subs[id]&&!regs.includes(id)})),here,rounds,total,
-    courts:+cfg.courts||2,courtNums:Array.from({length:+cfg.courts||2},(_,c)=>courtNo(x,c)),to:playTo(),times:Array.from({length:total},(_,i)=>clock(i)),prior:[...priorPairs(d)]};
+    courts:+cfg.courts||2,courtNums:Array.from({length:+cfg.courts||2},(_,c)=>courtNo(x,c)),to:playTo(),wb2:playWb(),gameEnd:playEnd(),per:+cfg.per||15,times:Array.from({length:total},(_,i)=>clock(i)),prior:[...priorPairs(d)]};
 }
 function keeperErr(j){ return j&&j.error==='Unknown request' ? 'Your Google Sheet script needs the new version first.' : (j&&j.error)||'The Sheet didn’t accept that.'; }
 async function keeperMake(d,fresh){
   const K=(cfg.keeper=cfg.keeper||{}), who=ui.keepWho!=null?ui.keepWho:((K[d]&&K[d].who)||''), had=!!K[d];
+  if(K[d]&&K[d].prev) keeperUnload(d);
   ui.confirm=null; ui.keep[d]=Object.assign({},ui.keep[d],{busy:true}); render();
-  try{ const j=await sheetCall({api:'kset',d,setup:keeperSetup(d,who),fresh:!!fresh});
+  try{ const SU=keeperSetup(d,who), j=await sheetCall({api:'kset',d,setup:SU,fresh:!!fresh});
     if(!j.ok) toast(keeperErr(j));
-    else { K[d]=Object.assign({},K[d],{link:j.link,who,made:new Date().toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})});
+    else { K[d]=Object.assign({},K[d],{link:j.link,who,nums:SU.courtNums,made:new Date().toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})});
       if(fresh) delete K[d].loaded; ui.keepWho=null; saveCfg();
       toast(fresh?'New link made. The old link no longer works.':had?'Players and rounds updated. The link stays the same.':'Scorekeeper link ready. Tap Send link.'); }
   }catch(e){ toast('Couldn’t reach the Sheet. Check your connection.'); }
@@ -2871,21 +2928,32 @@ function keeperCheck(d,force){
     .catch(()=>{ ui.keep[d]=Object.assign({},ui.keep[d],{busy:false,err:'Couldn’t reach the Sheet.'}); })
     .then(()=>{ if(ui.tab==='setup'||(ui.tab==='today'&&sel===d)) render(); });
 }
+/* new interface: scores loaded for a day that hasn't come yet are practice. This puts the day back as it was */
+const KEEP_DAY=['avail','yes','autoOut','repSeen','repWas'], gPractice=d=>FLOW&&((cfg.keeper||{})[d]||{}).prev;   /* a practice day: the Sheet keeps hearing what it was told before the practice */
+function keeperUnload(d){ const K=(cfg.keeper||{})[d], P=K&&K.prev; if(!P) return; if(P.s) sessions[d]=P.s; else delete sessions[d];
+  (P.guests||[]).forEach(id=>{ if(!Object.values(sessions).some(x=>(x.players||[]).includes(id))) delete cfg.roster[id]; });
+  Object.entries(P.keep||{}).forEach(([k,v])=>{ if(v!=null) (cfg[k]=cfg[k]||{})[d]=v; else if(cfg[k]) delete cfg[k][d]; });
+  delete K.prev; delete K.loaded; [ui.pick,ui.pickSubs,ui.pickFor,ui.pickAu].forEach(o=>{ if(o) delete o[d]; }); undoBuf=null; ui.backDay=null; sel=null; userPicked=false; ui.round=null; saveCfg(); saveLocal(); if(sheetOn()) sheetSoon(1500); }
 function keeperLoad(d){
   const D=ui.keep[d]&&ui.keep[d].data, K=D&&D.scores;
   if(!K||!(K.rounds||[]).length){ toast('No scores to load yet.'); return; }
   const x=sessions[d]; if(x&&(x.rounds||[]).some(hasScores)&&ui.confirm!=='keepLoad'){ ui.confirm='keepLoad'; render(); return; }
   ui.confirm=null; ui.season=seasonOfDate(d).id; sel=d; userPicked=true; snap();
+  const early=FLOW&&d>todayISO(), KD=cfg.keeper[d], had0=new Set(Object.keys(cfg.roster)), prev=early?KD.prev||{s:sessions[d]?clone(sessions[d]):null,guests:[],av:withSeason(seasonOfDate(d),()=>availFor(d))||null,keep:Object.fromEntries(KEEP_DAY.map(k=>[k,cfg[k]&&cfg[k][d]!==undefined?clone(cfg[k][d]):null]))}:null;
+  if(prev) KD.prev=prev;
   const s=sess(), regs=regularsOf(season()), map={};
   (K.added||[]).forEach(p=>{ map[p.id]=idFor(String(p.name||'').trim()||'Guest'); });
   const idm=id=>map[id]||id, here=(K.here||[]).map(idm), base=(s.players||[]).length?s.players.slice():regs.slice();
   here.forEach(id=>{ if(!base.includes(id)) base.push(id); });
   s.players=base; s.out=base.filter(id=>!here.includes(id)); s.subs=s.subs||{};
   Object.values(map).forEach(id=>{ if(!regs.includes(id)&&!s.subs[id]) s.subs[id]='none'; });
+  if(K.subs) Object.entries(K.subs).forEach(([k,v])=>{ const a=idm(k); if(v&&v!=='none'&&!regs.includes(a)&&here.includes(a)) s.subs[a]=idm(v); });
   s.rounds=K.rounds.map(R=>({games:(R.games||[]).map(g=>{ const o={a:g.a.map(idm),b:g.b.map(idm),sa:g.sa==null?null:+g.sa,sb:g.sb==null?null:+g.sb}; if(g.tie) o.tie=true; return o; }),
     sits:(R.sits||[]).map(idm),to:+R.to||11,wb2:!!R.wb2,done:false}));
   s.rounds.forEach(R=>{ R.done=R.games.length>0&&R.games.every(scored); });
   s.extra=s.rounds.length-totalRounds();
+  if(prev){ prev.guests=[...new Set(prev.guests.concat(Object.values(map).filter(id=>!had0.has(id))))]; KD.prev=prev; } else delete KD.prev;
+  if(FLOW&&KD.nums) s.courtNums=KD.nums.slice();
   cfg.keeper[d].loaded=new Date().toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
   saveCfg(); saveSession(); ui.round=null; render();
   toast(`Scores loaded for ${fmtDate(d)}. See Rounds and Standings.`,true);
@@ -3804,11 +3872,14 @@ document.addEventListener('click',e=>{
     case 'keepMake': keeperMake(keeperDay(),false); return;
     case 'keepFresh': ui.confirm='keepFresh'; render(); return;
     case 'keepFreshYes': keeperMake(keeperDay(),true); return;
+    case 'ksend': keepSend(); return;
+    case 'kfix': ui.kpage='fix'; goTab('today'); return;
+    case 'keepClear': keeperMake(keeperDay(),true).then(()=>toast('Practice cleared. The day is back as it was, with a new link.')); return;
     case 'keepCheck': keeperCheck(keeperDay(),true); render(); return;
     case 'keepLoad': keeperLoad(keeperDay()); return;
     case 'keepShare': keeperShare(keeperDay()); return;
     case 'keepCopy': { const K=(cfg.keeper||{})[keeperDay()]; if(K) copy(K.link); return; }
-    case 'keepGo': ui.keepDay=sel; ui.stab='emails'; ui.ssub=ui.ssub||{}; ui.ssub.emails='keeper'; goTab('setup'); return;
+    case 'keepGo': if(FLOW){ ui.keepDay=sel; goTab('setup'); ui.stab='mail'; ui.gkeep=true; render(); const q=document.querySelector('.gkp'); if(q) q.scrollIntoView({block:'start'}); return; } ui.keepDay=sel; ui.stab='emails'; ui.ssub=ui.ssub||{}; ui.ssub.emails='keeper'; goTab('setup'); return;
     case 'newSeason': ui.modal='new'; render(); setTimeout(()=>{ const f=$('#nsName'); if(f){ f.focus(); f.select(); } },50); return;
     case 'openNew': ui.modal=d.first?'first':'new'; render(); return;
     case 'nsCancel': ui.modal=null; render(); return;
@@ -3872,6 +3943,7 @@ document.addEventListener('keydown',e=>{
 
 /* ---------- start ---------- */
 async function checkUpdate(){
+  if(KEEP) return;
   if(mode!=='local'||!/^https?:$/.test(location.protocol)) return;
   try{ const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const t=await r.text();
     const m=t.match(/APP_VERSION='([^']+)'/); if(m&&m[1]!==APP_VERSION){ updateReady=true; render(); } }catch(e){}
@@ -3885,10 +3957,10 @@ if(FLOW){ const inSetup=()=>!!document.querySelector('#view>.gsetup');
     if(!b||b.scrollHeight<=b.clientHeight+1) e.preventDefault(); },{passive:false});
   document.addEventListener('focusout',()=>setTimeout(()=>{ if(inSetup()&&!typing()&&window.scrollY) window.scrollTo(0,0); },80)); }
 let dayWas=todayISO();
-function gDayCheck(){ const t=todayISO(); if(t!==dayWas&&!typing()&&!(ui.nw&&ui.tab==='setup'&&ui.stab==='newS')){ dayWas=t; { ui.season=null; sel=null; userPicked=false; ui.round=null; ui.fsc=null; ui.fcl=null; ui.replies={}; ui.timer=null; alarmStop(); sel=pickDefault(); render(); } } }
+function gDayCheck(){ if(KEEP) return; const t=todayISO(); if(t!==dayWas&&!typing()&&!(ui.nw&&ui.tab==='setup'&&ui.stab==='newS')){ dayWas=t; { ui.season=null; sel=null; userPicked=false; ui.round=null; ui.fsc=null; ui.fcl=null; ui.replies={}; ui.timer=null; alarmStop(); sel=pickDefault(); render(); } } }
 if(FLOW){ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState!=='visible') return; gDayCheck(); gTimerKeep(); sheetSoon(1500); });
   window.addEventListener('online',()=>sheetSoon(800)); setInterval(()=>{ if(document.visibilityState==='visible'){ gDayCheck(); if(ui.sheetFail) sheetSoon(100); } },60000);
-  if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:') navigator.serviceWorker.register('flow-sw.js',{scope:'flow.html'}).catch(()=>{}); }
+  if(!KEEP&&'serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:') navigator.serviceWorker.register('flow-sw.js',{scope:'flow.html'}).catch(()=>{}); }
 function startLocal(){
   mode='local'; setTimeout(checkUpdate,1500);
   try{ const v=JSON.parse(localStorage.getItem(LOCAL)); if(v&&v.cfg){ cfg=migrate(v.cfg); sessions=v.sessions||{}; } }catch(e){}
@@ -3908,6 +3980,7 @@ function hideSplash(){ const sp=document.getElementById('splash'); if(!sp||sp.cl
     const f=now=>{ const k=1-Math.pow(1-Math.min(1,(now-st)/1800),3), m=Math.round(k*tot()); dial.textContent=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); if(k<1&&document.body.contains(dial)) requestAnimationFrame(f); }; setTimeout(()=>requestAnimationFrame(f),900); dial.textContent='00:00'; } }
   sp.addEventListener('click',hideSplash); sp.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' ') hideSplash(); }); setTimeout(hideSplash,4000); })();
 (async()=>{
+  if(KEEP){ keepStart(); return; }
   sel=pickDefault(); render();
   if(!(window.claude&&window.claude.use)){ startLocal(); return; }
   let d=null,u=null;
